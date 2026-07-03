@@ -39,8 +39,8 @@ function DashboardView({ stats, transactions, onTransactionClick, onViewAll, onO
 
             <main ref={scrollRef} className="flex-1 overflow-y-auto px-6 py-3 space-y-4 hide-scrollbar">
                 <section className="w-full flex flex-col gap-4">
-                    <div onClick={onOpenAnalytics} className="w-full bg-primary rounded-2xl p-6 shadow-glow text-white relative overflow-hidden flex flex-col justify-center h-[200px] group cursor-pointer active:scale-[0.99] transition-transform">
-                        <div className="absolute right-0 top-0 w-40 h-40 bg-white/10 rounded-full -mr-16 -mt-16 pointer-events-none group-hover:scale-110 transition-transform duration-500"></div>
+                    <div onClick={onOpenAnalytics} className="w-full bg-gradient-to-br from-primary to-primary-dark border border-white/20 rounded-3xl p-6 shadow-[0_8px_32px_-4px_rgba(244,37,140,0.3)] text-white relative overflow-hidden flex flex-col justify-center h-[200px] group cursor-pointer active:scale-[0.99] transition-transform">
+                        <div className="absolute right-0 top-0 w-40 h-40 bg-white/10 rounded-full -mr-16 -mt-16 pointer-events-none group-hover:scale-110 transition-transform duration-500 backdrop-blur-sm"></div>
                         <div className="relative z-10">
                             <div className="flex justify-between items-start">
                                 <span className="text-pink-100 text-sm font-medium uppercase tracking-wider">Balance Total</span>
@@ -51,34 +51,34 @@ function DashboardView({ stats, transactions, onTransactionClick, onViewAll, onO
                             <p className="text-[42px] font-bold tracking-tight leading-none mt-2">
                                 {isBalanceHidden ? '***' : `$${stats.totalBalance.toLocaleString()}`}
                             </p>
-                            <div className={`flex items-center gap-1.5 mt-4 text-xs w-fit px-3 py-1.5 rounded-lg backdrop-blur-sm ${stats.isBalanceUp ? 'bg-white/20' : 'bg-red-900/30'}`}>
+                            <div className={`flex items-center gap-1.5 mt-4 text-xs w-fit px-3 py-1.5 rounded-xl backdrop-blur-md border border-white/10 ${stats.isBalanceUp ? 'bg-white/20' : 'bg-red-900/30'}`}>
                                 <span className="material-symbols-outlined !text-[16px]">{stats.isBalanceUp ? 'trending_up' : 'trending_down'}</span>
                                 <span className="font-medium">{stats.balanceGrowth > 0 ? '+' : ''}{stats.balanceGrowth}% vs mes anterior</span>
                             </div>
                         </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
-                        <div onClick={() => onNavigateToTransactions && onNavigateToTransactions({ type: 'income', date: 'month' })} className="bg-white border border-pink-100 rounded-2xl p-5 shadow-soft flex flex-col justify-between h-[165px] cursor-pointer hover:shadow-md transition-shadow active:scale-[0.98]">
+                        <div onClick={() => onNavigateToTransactions && onNavigateToTransactions({ type: 'income', date: 'month' })} className="bg-white/80 backdrop-blur-xl border border-white/60 rounded-3xl p-5 shadow-sm flex flex-col justify-between h-[165px] cursor-pointer hover:shadow-md transition-shadow active:scale-[0.98]">
                             <div className="flex justify-between items-start">
-                                <div className="bg-green-100 text-green-600 w-10 h-10 flex items-center justify-center rounded-full">
+                                <div className="bg-green-100/80 text-green-600 w-10 h-10 flex items-center justify-center rounded-2xl">
                                     <span className="material-symbols-outlined !text-[24px]">arrow_downward</span>
                                 </div>
-                                <span className={`text-xs font-bold px-2 py-1 rounded-full ${stats.isIncomeUp ? 'text-green-600 bg-green-50' : 'text-red-600 bg-red-50'}`}>{stats.isIncomeUp ? '+' : ''}{stats.incomeGrowth}%</span>
+                                <span className={`text-xs font-bold px-2 py-1 rounded-xl ${stats.isIncomeUp ? 'text-green-600 bg-green-50' : 'text-red-600 bg-red-50'}`}>{stats.isIncomeUp ? '+' : ''}{stats.incomeGrowth}%</span>
                             </div>
                             <div><span className="text-text-muted text-sm font-medium block mb-1">Ingresos (Mes)</span><p className="text-text-main text-2xl font-bold leading-tight">${stats.currentIncome.toLocaleString()}</p></div>
                         </div>
-                        <div onClick={() => onNavigateToTransactions && onNavigateToTransactions({ type: 'expense', date: 'month' })} className="bg-white border border-pink-100 rounded-2xl p-5 shadow-soft flex flex-col justify-between h-[165px] cursor-pointer hover:shadow-md transition-shadow active:scale-[0.98]">
+                        <div onClick={() => onNavigateToTransactions && onNavigateToTransactions({ type: 'expense', date: 'month' })} className="bg-white/80 backdrop-blur-xl border border-white/60 rounded-3xl p-5 shadow-sm flex flex-col justify-between h-[165px] cursor-pointer hover:shadow-md transition-shadow active:scale-[0.98]">
                             <div className="flex justify-between items-start">
-                                <div className="bg-orange-100 text-orange-600 w-10 h-10 flex items-center justify-center rounded-full">
+                                <div className="bg-orange-100/80 text-orange-600 w-10 h-10 flex items-center justify-center rounded-2xl">
                                     <span className="material-symbols-outlined !text-[24px]">arrow_upward</span>
                                 </div>
-                                <span className={`text-xs font-bold px-2 py-1 rounded-full ${stats.isExpenseUp ? 'text-orange-600 bg-orange-50' : 'text-green-600 bg-green-50'}`}>{stats.isExpenseUp ? '+' : ''}{stats.expenseGrowth}%</span>
+                                <span className={`text-xs font-bold px-2 py-1 rounded-xl ${stats.isExpenseUp ? 'text-orange-600 bg-orange-50' : 'text-green-600 bg-green-50'}`}>{stats.isExpenseUp ? '+' : ''}{stats.expenseGrowth}%</span>
                             </div>
                             <div><span className="text-text-muted text-sm font-medium block mb-1">Gastos (Mes)</span><p className="text-text-main text-2xl font-bold leading-tight">${stats.currentExpense.toLocaleString()}</p></div>
                         </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
-                        <div onClick={onOpenAnalytics} className="relative bg-gradient-to-br from-purple-500 to-purple-700 rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all cursor-pointer active:scale-[0.98] flex flex-col justify-between h-[120px] group overflow-hidden">
+                        <div onClick={onOpenAnalytics} className="relative bg-gradient-to-br from-purple-500/90 to-purple-700/90 backdrop-blur-md border border-white/20 rounded-3xl p-6 shadow-[0_8px_20px_-4px_rgba(168,85,247,0.3)] hover:shadow-xl transition-all cursor-pointer active:scale-[0.98] flex flex-col justify-between h-[120px] group overflow-hidden">
                             <div className="absolute right-0 top-0 w-32 h-32 bg-white/10 rounded-full -mr-12 -mt-12 pointer-events-none"></div>
                             <div className="relative z-10 flex items-center justify-between">
                                 <span className="text-white text-sm font-bold">Analytics</span>
@@ -89,9 +89,9 @@ function DashboardView({ stats, transactions, onTransactionClick, onViewAll, onO
                                 <span className="material-symbols-outlined !text-[16px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
                             </div>
                         </div>
-                        <div onClick={onOpenProductionTasks} className="relative bg-gradient-to-br from-primary to-pink-600 rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all cursor-pointer active:scale-[0.98] flex flex-col justify-between h-[120px] group overflow-hidden">
+                        <div onClick={onOpenProductionTasks} className="relative bg-gradient-to-br from-primary/90 to-pink-600/90 backdrop-blur-md border border-white/20 rounded-3xl p-6 shadow-[0_8px_20px_-4px_rgba(244,37,140,0.3)] hover:shadow-xl transition-all cursor-pointer active:scale-[0.98] flex flex-col justify-between h-[120px] group overflow-hidden">
                             {(tasksInProgress > 0 || tasksPending > 0) && (
-                                <div className="absolute top-3 right-3 bg-white text-primary w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shadow-md z-20">
+                                <div className="absolute top-3 right-3 bg-white/90 backdrop-blur text-primary w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shadow-md z-20">
                                     {tasksInProgress + tasksPending}
                                 </div>
                             )}

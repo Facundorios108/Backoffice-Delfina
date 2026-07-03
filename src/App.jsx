@@ -543,7 +543,14 @@ export default function App() {
             const q = query(tasksRef, where('transactionId', '==', tx.id));
             const snapshot = await getDocs(q);
             
-            for (const taskDoc of snapshot.docs) {
+            // Ordenar por fecha de creación para mantener el orden correspondiente a tx.products
+            const sortedDocs = snapshot.docs.sort((a, b) => {
+                const timeA = a.data().createdAt?.toMillis?.() || 0;
+                const timeB = b.data().createdAt?.toMillis?.() || 0;
+                return timeA - timeB;
+            });
+
+            for (const taskDoc of sortedDocs) {
                 const taskData = taskDoc.data();
                 // Guardar metadata importante de cada tarea
                 savedTasksMetadata.push({
@@ -551,7 +558,8 @@ export default function App() {
                     status: taskData.status,
                     createdAt: taskData.createdAt,
                     notes: taskData.notes || '',
-                    // Identificadores para hacer match después
+                    productId: taskData.productId, // Nuevo ID único para mapeo robusto
+                    // Identificadores para debug
                     productType: taskData.productType,
                     color: taskData.color,
                     size: taskData.size,
@@ -617,7 +625,8 @@ export default function App() {
         // 1. Crear tareas de producción (con metadata restaurada si existe)
         try {
             const tasksRef = collection(db, 'artifacts', appId, 'users', user.uid, 'productionTasks');
-            for (const product of tx.products) {
+            for (let i = 0; i < tx.products.length; i++) {
+                const product = tx.products[i];
                 const designName = product.musculosaDesign === 'otro'
                     ? product.musculosaCustomDesign
                     : MUSCULOSA_DESIGNS.find(d => d.id === product.musculosaDesign)?.name;
@@ -626,14 +635,13 @@ export default function App() {
                 const colorName = MUSCULOSA_COLORS.find(c => c.id === product.musculosaColor)?.name || product.musculosaColor;
                 const sizeName = product.musculosaSize.toUpperCase();
 
-                // Intentar hacer match con tarea guardada anterior (para preservar status, fecha, notas al editar)
-                const matchingTask = savedTasksMetadata.find(saved => 
-                    saved.productType === product.productType &&
-                    saved.color === product.musculosaColor &&
-                    saved.size === product.musculosaSize &&
-                    saved.design === product.musculosaDesign &&
-                    (saved.customDesign || '') === (product.musculosaCustomDesign || '')
-                );
+                // Intentar hacer match por productId primero (más robusto)
+                let matchingTask = savedTasksMetadata.find(saved => saved.productId && saved.productId === product.id);
+                
+                // Fallback: si no se encontró por ID (tareas legacy), intentamos por índice 
+                if (!matchingTask) {
+                    matchingTask = savedTasksMetadata[i];
+                }
 
                 // Si hay match, restaurar metadata original; sino usar valores por defecto
                 const taskData = {
@@ -651,6 +659,7 @@ export default function App() {
                     description: tx.description || 'Sin descripción',
                     notes: matchingTask ? matchingTask.notes : '',
                     transactionId: tx.id,
+                    productId: product.id || null, // Guardamos el ID único del producto
                     priority: 'media',
                     createdAt: matchingTask ? matchingTask.createdAt : serverTimestamp()
                 };
@@ -1045,7 +1054,7 @@ export default function App() {
     }
 
     return (
-        <div className="relative flex min-h-screen w-full flex-col overflow-hidden pb-24 bg-background-light">
+        <div className="relative flex min-h-screen w-full flex-col overflow-hidden pb-32 bg-background-light">
             <div key={activeTab} className="flex-1 w-full h-full flex flex-col animate-[fade-in-up_0.3s_ease-out_forwards]">
                 {activeTab === 'stock' ? (
                     <StockView items={stockItems} onItemClick={openEditStock} onOpenHistory={() => setShowStockHistoryModal(true)} />
@@ -1059,13 +1068,13 @@ export default function App() {
             </div>
 
             {activeTab !== 'perfil' && (
-                <button onClick={handleFabClick} className="fixed bottom-24 right-6 h-14 w-14 rounded-full bg-primary text-white shadow-lg shadow-pink-500/40 flex items-center justify-center z-30 hover:bg-primary-dark transition-colors active:scale-95 group">
+                <button onClick={handleFabClick} className="fixed bottom-32 right-6 h-14 w-14 rounded-full bg-primary text-white shadow-lg shadow-pink-500/40 flex items-center justify-center z-30 hover:bg-primary-dark transition-all duration-300 active:scale-95 group">
                     <span className="material-symbols-outlined !text-[32px] group-hover:rotate-90 transition-transform duration-200">add</span>
                 </button>
             )}
 
-            <nav className="fixed bottom-0 w-full bg-white border-t border-gray-100 pb-safe pt-2 px-6 z-40">
-                <div className="flex justify-around items-end h-16 pb-2">
+            <nav className="fixed bottom-4 left-4 right-4 bg-white/70 backdrop-blur-xl border border-white/40 rounded-[2rem] shadow-glow pb-safe z-40 overflow-hidden">
+                <div className="flex justify-around items-center h-20 px-2 relative">
                     <NavButton icon="dashboard" label="Dashboard" isActive={activeTab === 'dashboard'} onClick={() => setActiveTab('dashboard')} />
                     <NavButton icon="receipt_long" label="Movimientos" isActive={activeTab === 'movimientos'} onClick={() => { setInitialTxFilters({ type: 'all', date: 'all' }); setActiveTab('movimientos'); }} />
                     <NavButton icon="inventory_2" label="Stock" isActive={activeTab === 'stock'} onClick={() => setActiveTab('stock')} />

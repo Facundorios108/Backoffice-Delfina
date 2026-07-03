@@ -26,6 +26,7 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
     const [quantity, setQuantity] = useState(initialData?.quantity || 1);
     const [products, setProducts] = useState(
         initialData?.products || [{
+            id: crypto.randomUUID(),
             productType: '',
             musculosaDesign: '',
             musculosaCustomDesign: '',
@@ -42,6 +43,7 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
                 // Agregar más productos
                 for (let i = products.length; i < quantity; i++) {
                     newProducts.push({
+                        id: crypto.randomUUID(),
                         productType: '',
                         musculosaDesign: '',
                         musculosaCustomDesign: '',
@@ -139,7 +141,10 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
         // Agregar información de productos para venta online
         if (category === 'online') {
             newTx.quantity = quantity;
-            newTx.products = products.slice(0, quantity);
+            newTx.products = products.slice(0, quantity).map(p => ({
+                ...p,
+                id: p.id || crypto.randomUUID() // Ensure legacy products get an ID on save
+            }));
         }
 
         onSave(newTx);
