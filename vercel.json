@@ -1,6 +1,18 @@
 {
   "routes": [
     {
+      "src": "/manifest.json",
+      "dest": "/api/manifest"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "dest": "/api/apple-touch-icon"
+    },
+    {
+      "src": "/apple-touch-icon-precomposed.png",
+      "dest": "/api/apple-touch-icon"
+    },
+    {
       "handle": "filesystem"
     },
     {
