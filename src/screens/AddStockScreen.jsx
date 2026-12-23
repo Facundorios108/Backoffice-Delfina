@@ -40,7 +40,7 @@ function AddStockScreen({ onClose, onSave, onDelete, initialData, isSaving = fal
 
     return (
         <div className="fixed inset-0 z-50 bg-background-light flex flex-col animate-slide-up">
-            <header className="flex items-center justify-between px-6 pt-8 pb-4 bg-background-light/95 backdrop-blur-md sticky top-0 z-20">
+            <header className="flex items-center justify-between px-6 pt-safe-6 pb-4 bg-background-light/95 backdrop-blur-md sticky top-0 z-20">
                 <button onClick={onClose} className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-pink-50 text-text-main transition-colors">
                     <span className="material-symbols-outlined">arrow_back</span>
                 </button>
@@ -53,7 +53,7 @@ function AddStockScreen({ onClose, onSave, onDelete, initialData, isSaving = fal
                         {/* Tipo de prenda */}
                         <div className="space-y-1.5">
                             <label className="text-sm font-medium text-text-main ml-1">Tipo de Prenda</label>
-                            <select value={name} onChange={e => setName(e.target.value)} className="block w-full px-4 py-3 border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary focus:border-primary sm:text-sm">
+                            <select value={name} onChange={e => setName(e.target.value)} className="block w-full px-4 py-3 border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary focus:border-primary text-base sm:text-sm">
                                 <option value="">Seleccionar tipo...</option>
                                 {PRODUCT_TYPES.map(type => (
                                     <option key={type.id} value={type.name}>{type.name}</option>
@@ -63,7 +63,7 @@ function AddStockScreen({ onClose, onSave, onDelete, initialData, isSaving = fal
                         {/* Colección */}
                         <div className="space-y-1.5">
                             <label className="text-sm font-medium text-text-main ml-1">Colección / Detalle</label>
-                            <input value={collection} onChange={e => setCollection(e.target.value)} className="block w-full px-4 py-3 border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary focus:border-primary sm:text-sm placeholder-gray-400" placeholder="Ej: Verano '24" />
+                            <input value={collection} onChange={e => setCollection(e.target.value)} className="block w-full px-4 py-3 border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary focus:border-primary text-base sm:text-sm placeholder-gray-400" placeholder="Ej: Verano '24" />
                         </div>
 
                         {/* Stock por Talle Row */}
@@ -72,19 +72,19 @@ function AddStockScreen({ onClose, onSave, onDelete, initialData, isSaving = fal
                             <div className="flex gap-3">
                                 <div className="flex-1">
                                     <label className="text-xs text-text-muted mb-1 block text-center">S</label>
-                                    <input type="number" value={stockS} onChange={e => setStockS(e.target.value)} className="block w-full px-2 py-3 text-center border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary focus:border-primary sm:text-sm placeholder-gray-300" placeholder="0" />
+                                    <input type="number" value={stockS} onChange={e => setStockS(e.target.value)} className="block w-full px-2 py-3 text-center border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary focus:border-primary text-base sm:text-sm placeholder-gray-300" placeholder="0" />
                                 </div>
                                 <div className="flex-1">
                                     <label className="text-xs text-text-muted mb-1 block text-center">M</label>
-                                    <input type="number" value={stockM} onChange={e => setStockM(e.target.value)} className="block w-full px-2 py-3 text-center border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary focus:border-primary sm:text-sm placeholder-gray-300" placeholder="0" />
+                                    <input type="number" value={stockM} onChange={e => setStockM(e.target.value)} className="block w-full px-2 py-3 text-center border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary focus:border-primary text-base sm:text-sm placeholder-gray-300" placeholder="0" />
                                 </div>
                                 <div className="flex-1">
                                     <label className="text-xs text-text-muted mb-1 block text-center">L</label>
-                                    <input type="number" value={stockL} onChange={e => setStockL(e.target.value)} className="block w-full px-2 py-3 text-center border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary focus:border-primary sm:text-sm placeholder-gray-300" placeholder="0" />
+                                    <input type="number" value={stockL} onChange={e => setStockL(e.target.value)} className="block w-full px-2 py-3 text-center border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary focus:border-primary text-base sm:text-sm placeholder-gray-300" placeholder="0" />
                                 </div>
                                 <div className="flex-1">
                                     <label className="text-xs text-text-muted mb-1 block text-center">XL</label>
-                                    <input type="number" value={stockXL} onChange={e => setStockXL(e.target.value)} className="block w-full px-2 py-3 text-center border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary focus:border-primary sm:text-sm placeholder-gray-300" placeholder="0" />
+                                    <input type="number" value={stockXL} onChange={e => setStockXL(e.target.value)} className="block w-full px-2 py-3 text-center border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary focus:border-primary text-base sm:text-sm placeholder-gray-300" placeholder="0" />
                                 </div>
                             </div>
                         </div>
@@ -115,7 +115,7 @@ function AddStockScreen({ onClose, onSave, onDelete, initialData, isSaving = fal
                         <input
                             value={historyDescription}
                             onChange={e => setHistoryDescription(e.target.value)}
-                            className="block w-full px-4 py-3 border-pink-100 rounded-xl bg-white text-text-main focus:ring-primary focus:border-primary sm:text-sm placeholder-gray-400"
+                            className="block w-full px-4 py-3 border-pink-100 rounded-xl bg-white text-text-main focus:ring-primary focus:border-primary text-base sm:text-sm placeholder-gray-400"
                             placeholder="Ej: Reposición de stock, corrección de inventario, etc."
                         />
                         <p className="text-xs text-text-muted">Esta nota se guardará en el historial para recordar el motivo del cambio</p>

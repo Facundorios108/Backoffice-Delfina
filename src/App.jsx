@@ -938,7 +938,7 @@ export default function App() {
 
     if (isLoading) {
         return (
-            <div className="flex h-screen w-full items-center justify-center bg-background-light text-primary">
+            <div className="flex min-h-dvh w-full items-center justify-center bg-background-light text-primary">
                 <div className="flex flex-col items-center gap-3">
                     <span className="material-symbols-outlined text-4xl animate-spin">sync</span>
                     <span className="text-sm font-medium">Cargando Delfina Concept...</span>
@@ -998,7 +998,7 @@ export default function App() {
     }
 
     return (
-        <div className="relative flex min-h-screen w-full flex-col overflow-hidden pb-32 bg-background-light">
+        <div className="relative flex min-h-dvh w-full max-w-lg mx-auto flex-col overflow-hidden pb-32 bg-background-light">
             <div key={activeTab} className="flex-1 w-full h-full flex flex-col animate-[fade-in-up_0.3s_ease-out_forwards]">
                 {activeTab === 'stock' ? (
                     <StockView items={stockItems} onItemClick={openEditStock} onOpenHistory={() => setShowStockHistoryModal(true)} />
@@ -1012,12 +1012,12 @@ export default function App() {
             </div>
 
             {activeTab !== 'perfil' && (
-                <button onClick={handleFabClick} className="fixed bottom-32 right-6 h-14 w-14 rounded-full bg-primary text-white shadow-lg shadow-pink-500/40 flex items-center justify-center z-30 hover:bg-primary-dark transition-all duration-300 active:scale-95 group">
+                <button onClick={handleFabClick} className="fixed bottom-[calc(6.5rem+max(1rem,env(safe-area-inset-bottom)))] right-6 h-14 w-14 rounded-full bg-primary text-white shadow-lg shadow-pink-500/40 flex items-center justify-center z-30 hover:bg-primary-dark transition-all duration-300 active:scale-95 group">
                     <span className="material-symbols-outlined !text-[32px] group-hover:rotate-90 transition-transform duration-200">add</span>
                 </button>
             )}
 
-            <nav className="fixed bottom-4 left-4 right-4 bg-white/70 backdrop-blur-xl border border-white/40 rounded-[2rem] shadow-glow pb-safe z-40 overflow-hidden">
+            <nav className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 right-4 max-w-md mx-auto bg-white/75 backdrop-blur-xl border border-white/40 rounded-[2rem] shadow-glow z-40 overflow-hidden">
                 <div className="flex justify-around items-center h-20 px-2 relative">
                     <NavButton icon="dashboard" label="Dashboard" isActive={activeTab === 'dashboard'} onClick={() => setActiveTab('dashboard')} />
                     <NavButton icon="receipt_long" label="Movimientos" isActive={activeTab === 'movimientos'} onClick={() => { setInitialTxFilters({ type: 'all', date: 'all' }); setActiveTab('movimientos'); }} />

@@ -50,7 +50,7 @@ function StockHistoryView({ onClose, history }) {
 
     return (
         <div className="fixed inset-0 z-50 bg-background-light flex flex-col animate-slide-up">
-            <header className="flex items-center justify-between px-6 pt-8 pb-4 bg-background-light/95 backdrop-blur-md sticky top-0 z-20">
+            <header className="flex items-center justify-between px-6 pt-safe-6 pb-4 bg-background-light/95 backdrop-blur-md sticky top-0 z-20">
                 <button onClick={onClose} className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-pink-50 text-text-main transition-colors">
                     <span className="material-symbols-outlined">arrow_back</span>
                 </button>

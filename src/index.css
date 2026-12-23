@@ -15,8 +15,24 @@
     font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
 }
 
+.pt-safe {
+    padding-top: env(safe-area-inset-top);
+}
+
+.pt-safe-4 {
+    padding-top: calc(1rem + env(safe-area-inset-top));
+}
+
+.pt-safe-6 {
+    padding-top: calc(1.5rem + env(safe-area-inset-top));
+}
+
 .pb-safe {
     padding-bottom: env(safe-area-inset-bottom);
+}
+
+.pb-safe-4 {
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
 }
 
 body {

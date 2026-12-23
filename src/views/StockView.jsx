@@ -123,7 +123,7 @@ function StockView({ items, onItemClick, onOpenHistory }) {
 
     return (
         <div className="flex flex-col h-full bg-background-light">
-            <header className="flex items-center justify-between px-8 pt-8 pb-4 bg-background-light/90 backdrop-blur-md sticky top-0 z-20">
+            <header className="flex items-center justify-between px-8 pt-safe-6 pb-4 bg-background-light/90 backdrop-blur-md sticky top-0 z-20">
                 <div className="flex flex-col">
                     <span className="text-text-muted text-sm font-medium">Gestión de Inventario</span>
                     <h2 className="text-text-main text-2xl font-bold tracking-tight">Delfina Concept</h2>
@@ -194,7 +194,7 @@ function StockView({ items, onItemClick, onOpenHistory }) {
                         <input
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            className="w-full pl-11 pr-4 py-3.5 rounded-2xl border-none bg-white shadow-soft text-sm text-text-main focus:ring-2 focus:ring-primary/50 placeholder-pink-300/70"
+                            className="w-full pl-11 pr-4 py-3.5 rounded-2xl border-none bg-white shadow-soft text-base sm:text-sm text-text-main focus:ring-2 focus:ring-primary/50 placeholder-pink-300/70"
                             placeholder="Buscar prendas..."
                             type="text"
                         />

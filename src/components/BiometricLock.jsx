@@ -206,7 +206,7 @@ export default function BiometricLock({ onUnlock, userName = 'Usuario' }) {
     };
 
     return (
-        <div className="fixed inset-0 z-[9999] bg-gradient-to-br from-pink-50 via-white to-pink-50 flex items-center justify-center p-6">
+        <div className="fixed inset-0 z-[9999] bg-gradient-to-br from-pink-50 via-white to-pink-50 flex items-center justify-center px-6 pt-safe-6 pb-safe-4">
             <div className="max-w-sm w-full space-y-8 text-center">
                 {/* Logo/Icon */}
                 <div className="flex flex-col items-center gap-4">

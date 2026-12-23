@@ -155,7 +155,7 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
 
     return (
         <div className="fixed inset-0 z-50 bg-background-light flex flex-col animate-slide-up">
-            <header className="flex items-center justify-between px-6 pt-8 pb-4 bg-background-light/95 backdrop-blur-md sticky top-0 z-20">
+            <header className="flex items-center justify-between px-6 pt-safe-6 pb-4 bg-background-light/95 backdrop-blur-md sticky top-0 z-20">
                 <button onClick={onClose} className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-pink-50 text-text-main transition-colors"><span className="material-symbols-outlined">arrow_back</span></button>
                 <h2 className="text-text-main text-lg font-bold tracking-tight">{isEditing ? 'Editar Movimiento' : 'Nuevo Movimiento'}</h2>
                 <button className="w-10 h-10 opacity-0 pointer-events-none"></button>
@@ -184,7 +184,7 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
                         />
                     </div>
                     <div className="bg-white rounded-2xl shadow-soft p-6 space-y-5 border border-pink-50">
-                        <div className="space-y-1.5"><label className="text-sm font-medium text-text-main ml-1">Fecha</label><input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="block w-full pl-4 py-3 border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary sm:text-sm" /></div>
+                        <div className="space-y-1.5"><label className="text-sm font-medium text-text-main ml-1">Fecha</label><input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="block w-full pl-4 py-3 border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary text-base sm:text-sm" /></div>
 
                         {category === 'online' && (
                             <>
@@ -205,7 +205,7 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
                                                 }
                                             }
                                         }}
-                                        className="block w-full pl-4 py-3 border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary sm:text-sm"
+                                        className="block w-full pl-4 py-3 border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary text-base sm:text-sm"
                                         placeholder="Ej: 2"
                                     />
                                     <p className="text-xs text-text-muted ml-1">Si vendes más de una prenda, completa los datos de cada una</p>
@@ -228,7 +228,7 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
                                                     <select
                                                         value={product.productType || ''}
                                                         onChange={(e) => updateProduct(index, 'productType', e.target.value)}
-                                                        className="block w-full pl-4 py-3 border-pink-100 rounded-xl bg-white text-text-main focus:ring-primary focus:border-primary sm:text-sm">
+                                                        className="block w-full pl-4 py-3 border-pink-100 rounded-xl bg-white text-text-main focus:ring-primary focus:border-primary text-base sm:text-sm">
                                                         <option value="">Seleccionar tipo...</option>
                                                         {PRODUCT_TYPES.map((type) => (
                                                             <option key={type.id} value={type.id}>{type.name}</option>
@@ -244,7 +244,7 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
                                                         <select
                                                             value={product.musculosaDesign || ''}
                                                             onChange={(e) => updateProduct(index, 'musculosaDesign', e.target.value)}
-                                                            className="block w-full pl-4 py-3 border-pink-100 rounded-xl bg-white text-text-main focus:ring-primary focus:border-primary sm:text-sm">
+                                                            className="block w-full pl-4 py-3 border-pink-100 rounded-xl bg-white text-text-main focus:ring-primary focus:border-primary text-base sm:text-sm">
                                                             <option value="">Seleccionar diseño...</option>
                                                             {MUSCULOSA_DESIGNS.map((design) => (
                                                                 <option key={design.id} value={design.id}>{design.name}</option>
@@ -259,7 +259,7 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
                                                                 type="text"
                                                                 value={product.musculosaCustomDesign || ''}
                                                                 onChange={(e) => updateProduct(index, 'musculosaCustomDesign', e.target.value)}
-                                                                className="block w-full pl-4 py-3 border-pink-100 rounded-xl bg-white text-text-main focus:ring-primary sm:text-sm"
+                                                                className="block w-full pl-4 py-3 border-pink-100 rounded-xl bg-white text-text-main focus:ring-primary text-base sm:text-sm"
                                                                 placeholder="Ej: Pato, Estrella..."
                                                             />
                                                         </div>
@@ -273,7 +273,7 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
                                                     <select
                                                         value={product.musculosaColor || ''}
                                                         onChange={(e) => updateProduct(index, 'musculosaColor', e.target.value)}
-                                                        className="block w-full pl-4 py-3 border-pink-100 rounded-xl bg-white text-text-main focus:ring-primary focus:border-primary sm:text-sm">
+                                                        className="block w-full pl-4 py-3 border-pink-100 rounded-xl bg-white text-text-main focus:ring-primary focus:border-primary text-base sm:text-sm">
                                                         <option value="">Seleccionar color...</option>
                                                         {MUSCULOSA_COLORS.map((color) => (
                                                             <option key={color.id} value={color.id}>{color.name}</option>
@@ -288,7 +288,7 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
                                                     <select
                                                         value={product.musculosaSize || ''}
                                                         onChange={(e) => updateProduct(index, 'musculosaSize', e.target.value)}
-                                                        className="block w-full pl-4 py-3 border-pink-100 rounded-xl bg-white text-text-main focus:ring-primary focus:border-primary sm:text-sm">
+                                                        className="block w-full pl-4 py-3 border-pink-100 rounded-xl bg-white text-text-main focus:ring-primary focus:border-primary text-base sm:text-sm">
                                                         <option value="">Seleccionar talle...</option>
                                                         {MUSCULOSA_SIZES.map((size) => (
                                                             <option key={size.id} value={size.id}>{size.name}</option>
@@ -304,10 +304,10 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
                             </>
                         )}
 
-                        <div className="space-y-1.5"><label className="text-sm font-medium text-text-main ml-1">Descripción {category !== 'online' && '(Opcional)'}</label><input type="text" value={desc} onChange={(e) => setDesc(e.target.value)} className="block w-full pl-4 py-3 border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary sm:text-sm" placeholder="Detalle adicional..." /></div>
+                        <div className="space-y-1.5"><label className="text-sm font-medium text-text-main ml-1">Descripción {category !== 'online' && '(Opcional)'}</label><input type="text" value={desc} onChange={(e) => setDesc(e.target.value)} className="block w-full pl-4 py-3 border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary text-base sm:text-sm" placeholder="Detalle adicional..." /></div>
                         <div className="space-y-1.5">
                             <label className="text-sm font-medium text-text-main ml-1">Método de Pago</label>
-                            <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)} className="block w-full pl-4 py-3 border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary focus:border-primary sm:text-sm">
+                            <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)} className="block w-full pl-4 py-3 border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary focus:border-primary text-base sm:text-sm">
                                 <option value="">Seleccionar...</option>
                                 {PAYMENT_METHODS.map((method) => (
                                     <option key={method.id} value={method.id}>{method.name}</option>

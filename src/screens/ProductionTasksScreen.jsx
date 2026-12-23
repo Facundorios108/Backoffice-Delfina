@@ -166,7 +166,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
 
     return (
         <div className="fixed inset-0 z-50 bg-background-light flex flex-col animate-slide-up">
-            <header className="flex items-center justify-between px-6 pt-8 pb-4 bg-background-light/95 backdrop-blur-md sticky top-0 z-20 border-b border-pink-100">
+            <header className="flex items-center justify-between px-6 pt-safe-6 pb-4 bg-background-light/95 backdrop-blur-md sticky top-0 z-20 border-b border-pink-100">
                 <button onClick={onClose} className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-pink-50 text-text-main transition-colors">
                     <span className="material-symbols-outlined">arrow_back</span>
                 </button>
@@ -225,7 +225,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                         <input
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-11 pr-4 py-3.5 rounded-2xl border-none bg-white shadow-soft text-sm text-text-main focus:ring-2 focus:ring-primary/50 placeholder-pink-300/70"
+                            className="w-full pl-11 pr-4 py-3.5 rounded-2xl border-none bg-white shadow-soft text-base sm:text-sm text-text-main focus:ring-2 focus:ring-primary/50 placeholder-pink-300/70"
                             placeholder="Buscar tareas..."
                             type="text"
                         />
@@ -310,7 +310,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                             value={notesValue}
                                                             onChange={(e) => setNotesValue(e.target.value)}
                                                             placeholder="Ej: Musculosa de Sofi, usar hilo rojo..."
-                                                            className="w-full px-3 py-2 rounded-xl border border-pink-200 bg-pink-50/50 text-sm text-text-main focus:ring-2 focus:ring-primary focus:border-primary resize-none"
+                                                            className="w-full px-3 py-2 rounded-xl border border-pink-200 bg-pink-50/50 text-base sm:text-sm text-text-main focus:ring-2 focus:ring-primary focus:border-primary resize-none"
                                                             rows="2"
                                                             autoFocus
                                                         />
@@ -427,7 +427,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                             value={notesValue}
                                                             onChange={(e) => setNotesValue(e.target.value)}
                                                             placeholder="Ej: Musculosa de Sofi, usar hilo rojo..."
-                                                            className="w-full px-3 py-2 rounded-xl border border-gray-300 bg-gray-50 text-sm text-text-main focus:ring-2 focus:ring-gray-500 focus:border-gray-500 resize-none"
+                                                            className="w-full px-3 py-2 rounded-xl border border-gray-300 bg-gray-50 text-base sm:text-sm text-text-main focus:ring-2 focus:ring-gray-500 focus:border-gray-500 resize-none"
                                                             rows="2"
                                                             autoFocus
                                                         />
@@ -544,7 +544,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                             value={notesValue}
                                                             onChange={(e) => setNotesValue(e.target.value)}
                                                             placeholder="Ej: Musculosa de Sofi, usar hilo rojo..."
-                                                            className="w-full px-3 py-2 rounded-xl border border-cyan-200 bg-cyan-50/50 text-sm text-text-main focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 resize-none"
+                                                            className="w-full px-3 py-2 rounded-xl border border-cyan-200 bg-cyan-50/50 text-base sm:text-sm text-text-main focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 resize-none"
                                                             rows="2"
                                                             autoFocus
                                                         />
@@ -661,7 +661,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                             value={notesValue}
                                                             onChange={(e) => setNotesValue(e.target.value)}
                                                             placeholder="Ej: Musculosa de Sofi, usar hilo rojo..."
-                                                            className="w-full px-3 py-2 rounded-xl border border-blue-200 bg-blue-50/50 text-sm text-text-main focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
+                                                            className="w-full px-3 py-2 rounded-xl border border-blue-200 bg-blue-50/50 text-base sm:text-sm text-text-main focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
                                                             rows="2"
                                                             autoFocus
                                                         />
@@ -778,7 +778,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                             value={notesValue}
                                                             onChange={(e) => setNotesValue(e.target.value)}
                                                             placeholder="Ej: Musculosa de Sofi, usar hilo rojo..."
-                                                            className="w-full px-3 py-2 rounded-xl border border-orange-200 bg-orange-50/50 text-sm text-text-main focus:ring-2 focus:ring-orange-500 focus:border-orange-500 resize-none"
+                                                            className="w-full px-3 py-2 rounded-xl border border-orange-200 bg-orange-50/50 text-base sm:text-sm text-text-main focus:ring-2 focus:ring-orange-500 focus:border-orange-500 resize-none"
                                                             rows="2"
                                                             autoFocus
                                                         />

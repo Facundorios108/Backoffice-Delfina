@@ -421,7 +421,7 @@ export default function ProfileView({
     return (
         <div className="flex-1 w-full h-full flex flex-col bg-background-light">
             {/* Header Premium */}
-            <header className="sticky top-0 bg-background-light z-20 px-6 py-4 border-b border-pink-100/30 flex justify-between items-center backdrop-blur-md bg-background-light/95">
+            <header className="sticky top-0 bg-background-light z-20 px-6 pt-safe-4 pb-4 border-b border-pink-100/30 flex justify-between items-center backdrop-blur-md bg-background-light/95">
                 <div>
                     <h2 className="text-xl font-black text-text-main tracking-tight">Perfil</h2>
                     <p className="text-xs text-text-muted mt-0.5">Administración y soporte de la app</p>
@@ -462,7 +462,7 @@ export default function ProfileView({
                                             type="text" 
                                             value={tempName} 
                                             onChange={(e) => setTempName(e.target.value)}
-                                            className="px-2.5 py-1 text-sm border border-pink-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary w-full"
+                                            className="px-2.5 py-1 text-base sm:text-sm border border-pink-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary w-full"
                                             placeholder="Tu nombre..."
                                             autoFocus
                                             onKeyDown={(e) => {
@@ -742,7 +742,7 @@ export default function ProfileView({
                                             setEditingItemId(null);
                                             setNewItemName('');
                                         }}
-                                        className="w-full px-4 py-3 rounded-xl border border-pink-100 bg-gray-50/30 text-xs font-bold text-text-main focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
+                                        className="w-full px-4 py-3 rounded-xl border border-pink-100 bg-gray-50/30 text-base sm:text-xs font-bold text-text-main focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
                                     >
                                         <option value="transactionCategories">Categorías de Finanzas (Ingreso/Egreso)</option>
                                         <option value="stockCategories">Categorías de Stock (Prendas)</option>
@@ -766,7 +766,7 @@ export default function ProfileView({
                                             value={editingItemId ? editingItemName : newItemName} 
                                             onChange={(e) => editingItemId ? setEditingItemName(e.target.value) : setNewItemName(e.target.value)}
                                             placeholder="Ej: Boxer, Crop top, Rayado..." 
-                                            className="flex-1 px-3.5 py-2.5 rounded-xl border border-gray-100 text-xs text-text-main placeholder-gray-300 bg-white focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
+                                            className="flex-1 px-3.5 py-2.5 rounded-xl border border-gray-100 text-base sm:text-xs text-text-main placeholder-gray-300 bg-white focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
                                         />
                                         
                                         {editingItemId ? (
@@ -963,7 +963,7 @@ export default function ProfileView({
                                 value={ticketTitle} 
                                 onChange={(e) => setTicketTitle(e.target.value)}
                                 placeholder="Ej: Modificar catálogo de invierno" 
-                                className="w-full px-4 py-3 rounded-xl border border-gray-100 text-sm text-text-main placeholder-gray-300 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
+                                className="w-full px-4 py-3 rounded-xl border border-gray-100 text-base sm:text-sm text-text-main placeholder-gray-300 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
                             />
                         </div>
                         
@@ -974,7 +974,7 @@ export default function ProfileView({
                                 value={ticketMessage} 
                                 onChange={(e) => setTicketMessage(e.target.value)}
                                 placeholder="Escribí detalladamente tu sugerencia o el reclamo técnico aquí..." 
-                                className="w-full px-4 py-3 rounded-xl border border-gray-100 text-sm text-text-main placeholder-gray-300 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary resize-none"
+                                className="w-full px-4 py-3 rounded-xl border border-gray-100 text-base sm:text-sm text-text-main placeholder-gray-300 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary resize-none"
                             ></textarea>
                         </div>
                         

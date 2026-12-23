@@ -144,7 +144,7 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
 
     return (
         <div className="flex flex-col h-full bg-background-light">
-            <div className="z-20 flex flex-col bg-background-light/95 backdrop-blur-md pt-4 sticky top-0">
+            <div className="z-20 flex flex-col bg-background-light/95 backdrop-blur-md pt-safe-4 sticky top-0">
                 <div className="flex items-center justify-between px-6 pt-4 pb-2">
                     <div className="flex flex-col"><h1 className="text-3xl font-bold tracking-tight text-text-main">Mis Movimientos</h1><p className="text-sm text-text-sub font-medium mt-1">Control de caja</p></div>
                     <button onClick={exportToCSV} className="flex items-center justify-center h-10 w-10 shrink-0 rounded-full bg-white border border-gray-200 text-text-muted hover:text-primary hover:border-primary/30 hover:bg-primary/5 transition-all active:scale-95 shadow-sm" title="Exportar Movimientos a CSV">
@@ -229,8 +229,8 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
                     <div className="bg-white rounded-2xl p-6 w-full max-w-xs shadow-2xl animate-slide-up">
                         <h3 className="text-lg font-bold text-text-main mb-4">Filtrar por Fecha</h3>
                         <div className="space-y-4">
-                            <div><label className="text-xs font-semibold text-text-muted uppercase mb-1 block">Desde</label><input type="date" value={customRange.start} onChange={(e) => setCustomRange({ ...customRange, start: e.target.value })} className="w-full rounded-xl border-gray-200 bg-gray-50 text-sm focus:ring-primary focus:border-primary" /></div>
-                            <div><label className="text-xs font-semibold text-text-muted uppercase mb-1 block">Hasta</label><input type="date" value={customRange.end} onChange={(e) => setCustomRange({ ...customRange, end: e.target.value })} className="w-full rounded-xl border-gray-200 bg-gray-50 text-sm focus:ring-primary focus:border-primary" /></div>
+                            <div><label className="text-xs font-semibold text-text-muted uppercase mb-1 block">Desde</label><input type="date" value={customRange.start} onChange={(e) => setCustomRange({ ...customRange, start: e.target.value })} className="w-full rounded-xl border-gray-200 bg-gray-50 text-base sm:text-sm focus:ring-primary focus:border-primary" /></div>
+                            <div><label className="text-xs font-semibold text-text-muted uppercase mb-1 block">Hasta</label><input type="date" value={customRange.end} onChange={(e) => setCustomRange({ ...customRange, end: e.target.value })} className="w-full rounded-xl border-gray-200 bg-gray-50 text-base sm:text-sm focus:ring-primary focus:border-primary" /></div>
                             <div className="flex gap-2 pt-2">
                                 <button onClick={() => { setShowCustomDateModal(false); setFilterDate('all') }} className="flex-1 py-2.5 rounded-xl border border-gray-200 text-text-muted font-medium text-sm">Cancelar</button>
                                 <button onClick={() => setShowCustomDateModal(false)} className="flex-1 py-2.5 rounded-xl bg-primary text-white font-bold text-sm shadow-lg shadow-primary/30">Aplicar</button>

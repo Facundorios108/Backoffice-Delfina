@@ -31,7 +31,7 @@ function LoginScreen({ onLoginGoogle, onLoginGuest, onLoginEmail, onRegisterEmai
     };
 
     return (
-        <div className="fixed inset-0 z-50 bg-background-light flex flex-col justify-center items-center p-6 overflow-y-auto py-12">
+        <div className="fixed inset-0 z-50 bg-background-light flex flex-col justify-center items-center px-6 pt-safe-6 pb-safe-4 overflow-y-auto">
             <div className="w-full max-w-md bg-white rounded-3xl shadow-soft border border-pink-50 p-8 pb-10 space-y-6 animate-fade-in relative my-8">
                 {/* Decoración superior */}
                 <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-primary via-pink-400 to-primary"></div>
@@ -66,7 +66,7 @@ function LoginScreen({ onLoginGoogle, onLoginGuest, onLoginEmail, onRegisterEmai
                                 type="email" 
                                 value={email} 
                                 onChange={(e) => setEmail(e.target.value)} 
-                                className="block w-full pl-11 pr-4 py-3 border border-pink-100 rounded-xl bg-gray-50 text-sm focus:ring-primary focus:border-primary text-text-main focus:outline-none" 
+                                className="block w-full pl-11 pr-4 py-3 border border-pink-100 rounded-xl bg-gray-50 text-base sm:text-sm focus:ring-primary focus:border-primary text-text-main focus:outline-none" 
                                 placeholder="correo@ejemplo.com" 
                                 required 
                             />
@@ -81,7 +81,7 @@ function LoginScreen({ onLoginGoogle, onLoginGuest, onLoginEmail, onRegisterEmai
                                 type="password" 
                                 value={password} 
                                 onChange={(e) => setPassword(e.target.value)} 
-                                className="block w-full pl-11 pr-4 py-3 border border-pink-100 rounded-xl bg-gray-50 text-sm focus:ring-primary focus:border-primary text-text-main focus:outline-none" 
+                                className="block w-full pl-11 pr-4 py-3 border border-pink-100 rounded-xl bg-gray-50 text-base sm:text-sm focus:ring-primary focus:border-primary text-text-main focus:outline-none" 
                                 placeholder="••••••••" 
                                 required 
                             />
