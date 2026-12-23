@@ -1,8 +1,11 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import AppIcon from '../components/AppIcon';
-import { STOCK_CATEGORIES } from '../constants';
+import { useSettings } from '../context/SettingsContext';
+import { exportStockCSV } from '../utils/csvExport';
+import { getColorHex, getColorLabel } from '../utils/colors';
 
 function StockView({ items, onItemClick, onOpenHistory, showToast }) {
+    const { stockCategories } = useSettings();
     const scrollRef = useRef(null);
     const [search, setSearch] = useState('');
     const [activeCategory, setActiveCategory] = useState('all');
@@ -93,33 +96,12 @@ function StockView({ items, onItemClick, onOpenHistory, showToast }) {
     }, [items]);
 
     const exportToCSV = () => {
-        if (filteredItems.length === 0) {
+        const ok = exportStockCSV(filteredItems, stockCategories);
+        if (!ok) {
             showToast?.('No hay items de stock para exportar.', 'warning');
             return;
         }
-        let csvContent = "data:text/csv;charset=utf-8,\uFEFF"; 
-        csvContent += "Articulo,Categoría,Precio,Talle S,Talle M,Talle L,Talle XL,Total Unidades\r\n";
-        
-        filteredItems.forEach(item => {
-            const nombre = (item.name || "").replace(/,/g, "-").replace(/\n/g, " ");
-            const cat = STOCK_CATEGORIES.find(c => c.id === item.category)?.name || item.category || "";
-            const precio = item.price || 0;
-            const s = item.stock?.s || 0;
-            const m = item.stock?.m || 0;
-            const l = item.stock?.l || 0;
-            const xl = item.stock?.xl || 0;
-            const total = s + m + l + xl;
-            
-            csvContent += `${nombre},${cat},${precio},${s},${m},${l},${xl},${total}\r\n`;
-        });
-        
-        const encodedUri = encodeURI(csvContent);
-        const link = document.createElement("a");
-        link.setAttribute("href", encodedUri);
-        link.setAttribute("download", `Stock_Delfina_${new Date().toISOString().split('T')[0]}.csv`);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        showToast?.('Stock exportado a CSV', 'success');
     };
 
     return (
@@ -163,7 +145,7 @@ function StockView({ items, onItemClick, onOpenHistory, showToast }) {
                                     ) : (
                                         <div className="max-h-[60vh] overflow-y-auto">
                                             {unreadNotifications.map(item => {
-                                                const catName = STOCK_CATEGORIES.find(c => c.id === item.category)?.name || item.category;
+                                                const catName = stockCategories.find(c => c.id === item.category)?.name || item.category;
                                                 return (
                                                     <div key={item.id} onClick={() => handleNotificationClick(item)} className="p-3 border-b border-pink-50 hover:bg-pink-50/50 cursor-pointer flex gap-3 transition-colors last:border-b-0 active:bg-pink-100">
                                                         <div className="h-10 w-10 shrink-0 rounded-full bg-red-50 text-red-500 flex items-center justify-center shadow-sm">
@@ -231,7 +213,7 @@ function StockView({ items, onItemClick, onOpenHistory, showToast }) {
                         className={`px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${activeCategory === 'all' ? 'bg-primary text-white shadow-md' : 'bg-white text-text-muted border border-pink-100'}`}>
                         Todas
                     </button>
-                    {STOCK_CATEGORIES.map(cat => (
+                    {stockCategories.map(cat => (
                         <button
                             key={cat.id}
                             onClick={() => setActiveCategory(cat.id)}
@@ -249,27 +231,17 @@ function StockView({ items, onItemClick, onOpenHistory, showToast }) {
                             // Calcular total para la tarjeta
                             const totalStock = (item.stock?.s || 0) + (item.stock?.m || 0) + (item.stock?.l || 0) + (item.stock?.xl || 0);
 
-                            // Etiqueta de color
-                            const colorLabels = {
-                                azul: 'Azul', blanco: 'Blanco', chocolate: 'Choco',
-                                gris_petroleo: 'Gris', negro: 'Negro', verde: 'Verde'
-                            };
-                            const colorCodes = {
-                                azul: '#3b82f6', blanco: '#f3f4f6', chocolate: '#7B3F00',
-                                gris_petroleo: '#374151', negro: '#000000', verde: '#22c55e'
-                            };
-
                             return (
                                 <div key={item.id} onClick={() => onItemClick(item)} className="bg-white p-3 rounded-2xl shadow-soft border border-pink-50 flex items-center gap-4 transition-transform active:scale-[0.99] cursor-pointer">
                                     <div className="h-20 w-20 shrink-0 rounded-xl overflow-hidden relative bg-gray-100 flex items-center justify-center text-primary">
                                         <AppIcon name="checkroom" size={32} />
                                         {item.category && (
                                             <div className="absolute bottom-1 right-1 px-2 py-0.5 rounded-md text-[10px] font-bold shadow-sm" style={{
-                                                backgroundColor: colorCodes[item.category],
+                                                backgroundColor: getColorHex(item.category),
                                                 color: item.category === 'blanco' ? '#000' : '#fff',
                                                 border: item.category === 'blanco' ? '1px solid #d1d5db' : 'none'
                                             }}>
-                                                {colorLabels[item.category]}
+                                                {getColorLabel(item.category, true)}
                                             </div>
                                         )}
                                     </div>

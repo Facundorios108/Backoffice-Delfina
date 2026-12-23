@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import AppIcon from '../components/AppIcon';
-import { PRODUCT_TYPES, STOCK_CATEGORIES } from '../constants';
+import { useSettings } from '../context/SettingsContext';
 
 function AddStockScreen({ onClose, onSave, onDelete, initialData, isSaving = false, showToast, showCustomConfirm }) {
+    const { productTypes, stockCategories } = useSettings();
     const [name, setName] = useState(initialData?.name || '');
     const [collection, setCollection] = useState(initialData?.collection || '');
     const [category, setCategory] = useState(initialData?.category || '');
@@ -56,7 +57,7 @@ function AddStockScreen({ onClose, onSave, onDelete, initialData, isSaving = fal
                             <label className="text-sm font-medium text-text-main ml-1">Tipo de Prenda</label>
                             <select value={name} onChange={e => setName(e.target.value)} className="block w-full px-4 py-3 border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary focus:border-primary text-base sm:text-sm">
                                 <option value="">Seleccionar tipo...</option>
-                                {PRODUCT_TYPES.map(type => (
+                                {productTypes.map(type => (
                                     <option key={type.id} value={type.name}>{type.name}</option>
                                 ))}
                             </select>
@@ -94,7 +95,7 @@ function AddStockScreen({ onClose, onSave, onDelete, initialData, isSaving = fal
                         <div className="space-y-1.5">
                             <label className="text-sm font-medium text-text-main ml-1">Color</label>
                             <div className="grid grid-cols-2 gap-3 mt-2">
-                                {STOCK_CATEGORIES.map((cat) => (
+                                {stockCategories.map((cat) => (
                                     <label key={cat.id} className="cursor-pointer relative group">
                                         <input type="radio" name="stock_category" className="peer sr-only" checked={category === cat.id} onChange={() => setCategory(cat.id)} />
                                         <div className={`flex items-center justify-center p-3 rounded-xl border border-pink-100 bg-gray-50 peer-checked:bg-pink-50 peer-checked:border-primary peer-checked:text-primary transition-all`}>

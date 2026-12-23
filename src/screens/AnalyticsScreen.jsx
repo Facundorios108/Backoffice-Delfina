@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useRef } from 'react';
 import AppIcon from '../components/AppIcon';
-import { STOCK_CATEGORIES } from '../constants';
+import { COLOR_CODES, COLOR_LABELS } from '../utils/colors';
+import { parseLocalDate } from '../utils/dates';
 
 function AnalyticsScreen({ onClose, transactions, stockItems }) {
     const scrollRef = useRef(null);
@@ -54,13 +55,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
 
         transactions.forEach(tx => {
             const amount = parseFloat(tx.amount) || 0;
-            let txDate = new Date();
-            if (tx.fullDate && typeof tx.fullDate === 'string' && tx.fullDate.includes('-')) {
-                const [y, m, d] = tx.fullDate.split('-').map(Number);
-                txDate = new Date(y, m - 1, d);
-            } else if (tx.createdAt?.seconds) {
-                txDate = new Date(tx.createdAt.seconds * 1000);
-            }
+            const txDate = parseLocalDate(tx.fullDate, tx.createdAt) || new Date();
             const txMonth = txDate.getMonth();
             const txYear = txDate.getFullYear();
 
@@ -483,25 +478,17 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                                     .sort((a, b) => b[1] - a[1])
                                     .map(([color, count]) => {
                                         const barWidth = maxColorCount > 0 ? (count / maxColorCount) * 100 : 0;
-                                        const colorLabels = {
-                                            azul: 'Azul', blanco: 'Blanco', chocolate: 'Chocolate',
-                                            gris_petroleo: 'Gris Petróleo', negro: 'Negro', verde: 'Verde'
-                                        };
-                                        const colorCodes = {
-                                            azul: '#3b82f6', blanco: '#f3f4f6', chocolate: '#7B3F00',
-                                            gris_petroleo: '#374151', negro: '#000000', verde: '#22c55e'
-                                        };
                                         return (
                                             <div key={color} className="space-y-1.5">
                                                 <div className="flex items-center justify-between text-sm">
                                                     <div className="flex items-center gap-2">
-                                                        <div className={`w-4 h-4 rounded-full ${color === 'blanco' ? 'border border-gray-300' : ''}`} style={{ backgroundColor: colorCodes[color] }}></div>
-                                                        <span className="font-medium text-text-main">{colorLabels[color]}</span>
+                                                        <div className={`w-4 h-4 rounded-full ${color === 'blanco' ? 'border border-gray-300' : ''}`} style={{ backgroundColor: COLOR_CODES[color] }}></div>
+                                                        <span className="font-medium text-text-main">{COLOR_LABELS[color]}</span>
                                                     </div>
                                                     <span className="font-bold text-text-main">{count}</span>
                                                 </div>
                                                 <div className="w-full bg-gray-100 rounded-full h-3 overflow-hidden">
-                                                    <div className="h-full rounded-full transition-all duration-500" style={{ width: `${barWidth}%`, backgroundColor: colorCodes[color] }}></div>
+                                                    <div className="h-full rounded-full transition-all duration-500" style={{ width: `${barWidth}%`, backgroundColor: COLOR_CODES[color] }}></div>
                                                 </div>
                                             </div>
                                         );
@@ -651,23 +638,15 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                             .filter(([_, count]) => count > 0)
                             .sort((a, b) => b[1] - a[1])
                             .map(([color, count]) => {
-                                const colorLabels = {
-                                    azul: 'Azul', blanco: 'Blanco', chocolate: 'Chocolate',
-                                    gris_petroleo: 'Gris Petróleo', negro: 'Negro', verde: 'Verde'
-                                };
-                                const colorCodes = {
-                                    azul: '#3b82f6', blanco: '#f3f4f6', chocolate: '#7B3F00',
-                                    gris_petroleo: '#374151', negro: '#000000', verde: '#22c55e'
-                                };
                                 const sizes = inventoryValue.stockByColorAndSizeByType?.[stockProductType]?.[color] || { s: 0, m: 0, l: 0, xl: 0 };
                                 const selectedTypeLabel = stockProductType === 'musculosa' ? 'Musculosa' : 'Remera';
                                 return (
                                     <div key={color} className="bg-gray-50 rounded-xl p-4 border border-gray-200">
                                         <div className="flex items-center justify-between mb-3">
                                             <div className="flex items-center gap-3">
-                                                <div className={`w-6 h-6 rounded-full ${color === 'blanco' ? 'border border-gray-300' : ''}`} style={{ backgroundColor: colorCodes[color] }}></div>
+                                                <div className={`w-6 h-6 rounded-full ${color === 'blanco' ? 'border border-gray-300' : ''}`} style={{ backgroundColor: COLOR_CODES[color] }}></div>
                                                 <div className="flex flex-col">
-                                                    <span className="font-bold text-text-main text-lg">{colorLabels[color]}</span>
+                                                    <span className="font-bold text-text-main text-lg">{COLOR_LABELS[color]}</span>
                                                     {selectedTypeLabel && (
                                                         <div className="flex gap-1.5 mt-1">
                                                             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-primary/10 text-primary border border-primary/20">

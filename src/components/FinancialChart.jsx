@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react';
 import AppIcon from './AppIcon';
+import { parseLocalDate } from '../utils/dates';
 
 function FinancialChart({ transactions }) {
     const [hoveredPoint, setHoveredPoint] = useState(null);
@@ -11,11 +12,8 @@ function FinancialChart({ transactions }) {
         if (!transactions || transactions.length === 0) return null;
 
         const getLocalMidnight = (dateStr, fallbackTimestamp) => {
-            if (dateStr && typeof dateStr === 'string' && dateStr.includes('-')) {
-                const [y, m, d] = dateStr.split('-');
-                return new Date(y, m - 1, d).getTime();
-            }
-            return fallbackTimestamp || 0;
+            const parsed = parseLocalDate(dateStr, fallbackTimestamp);
+            return parsed ? new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate()).getTime() : 0;
         };
 
         const now = new Date();

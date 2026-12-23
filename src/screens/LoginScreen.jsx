@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import AppIcon from '../components/AppIcon';
 
-function LoginScreen({ onLoginGoogle, onLoginGuest, onLoginEmail, onRegisterEmail }) {
+function LoginScreen({ onLoginGoogle, onLoginGuest, onLoginEmail, onRegisterEmail, isOnline = true }) {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [isRegister, setIsRegister] = useState(false);
@@ -52,6 +52,12 @@ function LoginScreen({ onLoginGoogle, onLoginGuest, onLoginEmail, onRegisterEmai
 
                 {/* Formulario */}
                 <form onSubmit={handleSubmit} className="space-y-4">
+                    {!isOnline && (
+                        <div className="p-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-xs font-semibold flex items-center gap-2">
+                            <AppIcon name="wifi_off" size={16} />
+                            <span>Necesitás conexión a internet para iniciar sesión.</span>
+                        </div>
+                    )}
                     {error && (
                         <div className="p-3 bg-red-50 border border-red-100 text-red-500 rounded-xl text-xs font-semibold flex items-center gap-2">
                             <AppIcon name="error" size={16} />
@@ -91,8 +97,8 @@ function LoginScreen({ onLoginGoogle, onLoginGuest, onLoginEmail, onRegisterEmai
 
                     <button 
                         type="submit" 
-                        disabled={loading}
-                        className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 text-sm active:scale-[0.98] mt-2 disabled:opacity-55"
+                        disabled={loading || !isOnline}
+                        className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 text-sm active:scale-[0.98] mt-2 disabled:opacity-55 disabled:cursor-not-allowed"
                     >
                         <span>{loading ? 'Procesando...' : isRegister ? 'Registrarse' : 'Ingresar'}</span>
                         <AppIcon name="arrow_forward" size={18} />
@@ -120,7 +126,8 @@ function LoginScreen({ onLoginGoogle, onLoginGuest, onLoginEmail, onRegisterEmai
                 <button 
                     type="button"
                     onClick={onLoginGoogle}
-                    className="w-full bg-white hover:bg-gray-50 border border-gray-200 text-text-main font-bold py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-3 text-sm active:scale-[0.98] shadow-sm"
+                    disabled={!isOnline}
+                    className="w-full bg-white hover:bg-gray-50 border border-gray-200 text-text-main font-bold py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-3 text-sm active:scale-[0.98] shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     <svg className="w-5 h-5 shrink-0" viewBox="0 0 48 48" aria-hidden="true">
                         <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -142,7 +149,8 @@ function LoginScreen({ onLoginGoogle, onLoginGuest, onLoginEmail, onRegisterEmai
                 <button 
                     type="button"
                     onClick={onLoginGuest}
-                    className="w-full bg-pink-50/50 hover:bg-pink-100/50 border border-dashed border-pink-200 text-primary font-bold py-3 px-6 rounded-xl transition-all flex items-center justify-center gap-2 text-sm active:scale-[0.98]"
+                    disabled={!isOnline}
+                    className="w-full bg-pink-50/50 hover:bg-pink-100/50 border border-dashed border-pink-200 text-primary font-bold py-3 px-6 rounded-xl transition-all flex items-center justify-center gap-2 text-sm active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     <AppIcon name="cloud_queue" size={20} className="text-primary" />
                     <span>Modo Invitado</span>

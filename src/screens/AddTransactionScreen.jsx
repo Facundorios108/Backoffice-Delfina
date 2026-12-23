@@ -1,21 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import AppIcon from '../components/AppIcon';
-import { 
-    TRANSACTION_CATEGORIES, 
-    PAYMENT_METHODS, 
-    PRODUCT_TYPES, 
-    MUSCULOSA_DESIGNS, 
-    MUSCULOSA_COLORS, 
-    MUSCULOSA_SIZES 
-} from '../constants';
-
-const getLocalDateISO = () => {
-    const now = new Date();
-    const offset = now.getTimezoneOffset() * 60000;
-    return new Date(now.getTime() - offset).toISOString().split('T')[0];
-};
+import { useSettings } from '../context/SettingsContext';
+import { getLocalDateISO } from '../utils/dates';
 
 function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving = false, showToast, showCustomConfirm }) {
+    const {
+        transactionCategories,
+        paymentMethods,
+        productTypes,
+        musculosaDesigns,
+        musculosaColors,
+        musculosaSizes,
+        onlineFields
+    } = useSettings();
     const [type, setType] = useState(initialData?.type || 'income');
     const [amount, setAmount] = useState(initialData?.amount || '');
     const [category, setCategory] = useState(initialData?.category || '');
@@ -78,8 +75,6 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
                 return;
             }
 
-            const onlineFields = window.ONLINE_FIELDS || { productType: true, musculosaDesign: true, musculosaColor: true, musculosaSize: true };
-
             // Validar cada producto
             for (let i = 0; i < quantity; i++) {
                 const product = products[i] || {};
@@ -106,17 +101,17 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
             }
         }
 
-        const selectedCat = TRANSACTION_CATEGORIES.find(c => c.id === category);
+        const selectedCat = transactionCategories.find(c => c.id === category);
 
         // Construir título automático para venta online
         let finalTitle = desc || 'Movimiento';
         if (category === 'online' && quantity > 0) {
             if (quantity === 1) {
                 const product = products[0];
-                const colorName = MUSCULOSA_COLORS.find(c => c.id === product.musculosaColor)?.name || product.musculosaColor;
+                const colorName = musculosaColors.find(c => c.id === product.musculosaColor)?.name || product.musculosaColor;
                 const sizeName = product.musculosaSize.toUpperCase();
-                const designName = product.musculosaDesign === 'otro' ? product.musculosaCustomDesign : MUSCULOSA_DESIGNS.find(d => d.id === product.musculosaDesign)?.name;
-                const productName = PRODUCT_TYPES.find(p => p.id === product.productType)?.name || product.productType;
+                const designName = product.musculosaDesign === 'otro' ? product.musculosaCustomDesign : musculosaDesigns.find(d => d.id === product.musculosaDesign)?.name;
+                const productName = productTypes.find(p => p.id === product.productType)?.name || product.productType;
                 finalTitle = `${productName} ${colorName} talle ${sizeName} - ${designName}`;
                 if (desc) finalTitle += ` (${desc})`;
             } else {
@@ -217,7 +212,6 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
                                 {/* Renderizar campos para cada producto */}
                                 {quantity && Number.isInteger(quantity) && quantity > 0 && Array.from({ length: quantity }).map((_, index) => {
                                     const product = products[index] || {};
-                                    const onlineFields = window.ONLINE_FIELDS || { productType: true, musculosaDesign: true, musculosaColor: true, musculosaSize: true };
                                     
                                     return (
                                         <div key={index} className="space-y-4 p-4 bg-pink-50/50 rounded-xl border border-pink-100">
@@ -231,7 +225,7 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
                                                         onChange={(e) => updateProduct(index, 'productType', e.target.value)}
                                                         className="block w-full pl-4 py-3 border-pink-100 rounded-xl bg-white text-text-main focus:ring-primary focus:border-primary text-base sm:text-sm">
                                                         <option value="">Seleccionar tipo...</option>
-                                                        {PRODUCT_TYPES.map((type) => (
+                                                        {productTypes.map((type) => (
                                                             <option key={type.id} value={type.id}>{type.name}</option>
                                                         ))}
                                                     </select>
@@ -247,7 +241,7 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
                                                             onChange={(e) => updateProduct(index, 'musculosaDesign', e.target.value)}
                                                             className="block w-full pl-4 py-3 border-pink-100 rounded-xl bg-white text-text-main focus:ring-primary focus:border-primary text-base sm:text-sm">
                                                             <option value="">Seleccionar diseño...</option>
-                                                            {MUSCULOSA_DESIGNS.map((design) => (
+                                                            {musculosaDesigns.map((design) => (
                                                                 <option key={design.id} value={design.id}>{design.name}</option>
                                                             ))}
                                                         </select>
@@ -276,7 +270,7 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
                                                         onChange={(e) => updateProduct(index, 'musculosaColor', e.target.value)}
                                                         className="block w-full pl-4 py-3 border-pink-100 rounded-xl bg-white text-text-main focus:ring-primary focus:border-primary text-base sm:text-sm">
                                                         <option value="">Seleccionar color...</option>
-                                                        {MUSCULOSA_COLORS.map((color) => (
+                                                        {musculosaColors.map((color) => (
                                                             <option key={color.id} value={color.id}>{color.name}</option>
                                                         ))}
                                                     </select>
@@ -291,7 +285,7 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
                                                         onChange={(e) => updateProduct(index, 'musculosaSize', e.target.value)}
                                                         className="block w-full pl-4 py-3 border-pink-100 rounded-xl bg-white text-text-main focus:ring-primary focus:border-primary text-base sm:text-sm">
                                                         <option value="">Seleccionar talle...</option>
-                                                        {MUSCULOSA_SIZES.map((size) => (
+                                                        {musculosaSizes.map((size) => (
                                                             <option key={size.id} value={size.id}>{size.name}</option>
                                                         ))}
                                                     </select>
@@ -310,14 +304,14 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
                             <label className="text-sm font-medium text-text-main ml-1">Método de Pago</label>
                             <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)} className="block w-full pl-4 py-3 border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary focus:border-primary text-base sm:text-sm">
                                 <option value="">Seleccionar...</option>
-                                {PAYMENT_METHODS.map((method) => (
+                                {paymentMethods.map((method) => (
                                     <option key={method.id} value={method.id}>{method.name}</option>
                                 ))}
                             </select>
                         </div>
                         <div className="space-y-1.5">
                             <label className="text-sm font-medium text-text-main ml-1">Categoría</label>
-                            <div className="grid grid-cols-2 gap-3 mt-2">{TRANSACTION_CATEGORIES.map((cat) => (<label key={cat.id} className="cursor-pointer relative group"><input type="radio" name="category" className="peer sr-only" checked={category === cat.id} onChange={() => setCategory(cat.id)} /><div className="flex flex-col items-center justify-center p-3 rounded-xl border border-pink-100 bg-gray-50 peer-checked:bg-pink-50 peer-checked:border-primary peer-checked:text-primary transition-all"><AppIcon name={cat.icon} size={22} className={`mb-1 ${category === cat.id ? 'text-primary' : 'text-gray-400'}`} /><span className="text-xs font-medium">{cat.name}</span></div></label>))}</div>
+                            <div className="grid grid-cols-2 gap-3 mt-2">{transactionCategories.map((cat) => (<label key={cat.id} className="cursor-pointer relative group"><input type="radio" name="category" className="peer sr-only" checked={category === cat.id} onChange={() => setCategory(cat.id)} /><div className="flex flex-col items-center justify-center p-3 rounded-xl border border-pink-100 bg-gray-50 peer-checked:bg-pink-50 peer-checked:border-primary peer-checked:text-primary transition-all"><AppIcon name={cat.icon} size={22} className={`mb-1 ${category === cat.id ? 'text-primary' : 'text-gray-400'}`} /><span className="text-xs font-medium">{cat.name}</span></div></label>))}</div>
                         </div>
                     </div>
                     <div className="flex flex-col gap-3">

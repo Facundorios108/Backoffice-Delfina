@@ -1,20 +1,11 @@
 import React, { useState } from 'react';
 import AppIcon from '../components/AppIcon';
+import { formatDateTimeAR } from '../utils/dates';
+import { getColorLabel } from '../utils/colors';
 
 function StockHistoryView({ onClose, history, isLoading = false }) {
     const [visibleCount, setVisibleCount] = useState(50);
     const visibleHistory = history.slice(0, visibleCount);
-    const formatDate = (timestamp) => {
-        if (!timestamp) return 'Fecha desconocida';
-        const date = timestamp.seconds ? new Date(timestamp.seconds * 1000) : new Date(timestamp);
-        return date.toLocaleDateString('es-AR', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-        });
-    };
 
     const getActionIcon = (action) => {
         switch (action) {
@@ -44,11 +35,6 @@ function StockHistoryView({ onClose, history, isLoading = false }) {
             case 'sale': return 'Venta';
             default: return 'Movimiento';
         }
-    };
-
-    const colorNames = {
-        azul: 'Azul', blanco: 'Blanco', chocolate: 'Chocolate',
-        gris_petroleo: 'Gris Petróleo', negro: 'Negro', verde: 'Verde'
     };
 
     return (
@@ -93,12 +79,12 @@ function StockHistoryView({ onClose, history, isLoading = false }) {
                                         <span className={`px-2 py-0.5 rounded-md text-xs font-bold ${getActionColor(entry.action)}`}>
                                             {getActionLabel(entry.action)}
                                         </span>
-                                        <span className="text-xs text-text-muted">{formatDate(entry.createdAt)}</span>
+                                        <span className="text-xs text-text-muted">{formatDateTimeAR(entry.createdAt)}</span>
                                     </div>
 
                                     <h4 className="text-text-main font-bold text-sm">{entry.itemName}</h4>
                                     <p className="text-text-muted text-xs">
-                                        {colorNames[entry.itemColor] || entry.itemColor}
+                                        {getColorLabel(entry.itemColor)}
                                     </p>
 
                                     {entry.changes && entry.changes.length > 0 && (

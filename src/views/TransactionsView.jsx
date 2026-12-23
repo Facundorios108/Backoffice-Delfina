@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import AppIcon from '../components/AppIcon';
-import { TRANSACTION_CATEGORIES, PAYMENT_METHODS } from '../constants';
+import { useSettings } from '../context/SettingsContext';
+import { exportTransactionsCSV } from '../utils/csvExport';
 import DetailedTransactionItem from '../components/DetailedTransactionItem';
 
 function TransactionsView({ transactions, totals, onTransactionClick, initialFilterType = 'all', initialFilterDate = 'all', showToast }) {
+    const { transactionCategories, paymentMethods } = useSettings();
     const scrollRef = useRef(null);
 
     // --- State para Filtros ---
@@ -116,36 +118,17 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
     };
 
     const exportToCSV = () => {
-        if (filteredTransactions.length === 0) {
+        const ok = exportTransactionsCSV(filteredTransactions, transactionCategories, paymentMethods);
+        if (!ok) {
             showToast?.('No hay movimientos para exportar con estos filtros.', 'warning');
             return;
         }
-        let csvContent = "data:text/csv;charset=utf-8,\uFEFF"; 
-        csvContent += "Fecha,Tipo,Categoría,Metodo de Pago,Descripcion,Monto\r\n";
-        
-        filteredTransactions.forEach(tx => {
-            const fecha = tx.fullDate || "";
-            const tipo = tx.type === 'income' ? 'Ingreso' : 'Egreso';
-            const categoria = (TRANSACTION_CATEGORIES.find(c => c.id === tx.category)?.name || tx.category || "");
-            const pago = (PAYMENT_METHODS.find(m => m.id === tx.paymentMethod)?.name || tx.paymentMethod || "Efectivo");
-            const desc = (tx.description || "").replace(/,/g, "-").replace(/\n/g, " "); 
-            const monto = tx.amount || 0;
-            
-            csvContent += `${fecha},${tipo},${categoria},${pago},${desc},${monto}\r\n`;
-        });
-        
-        const encodedUri = encodeURI(csvContent);
-        const link = document.createElement("a");
-        link.setAttribute("href", encodedUri);
-        link.setAttribute("download", `Movimientos_Delfina_${new Date().toISOString().split('T')[0]}.csv`);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        showToast?.('Movimientos exportados a CSV', 'success');
     };
 
     const getCategoryLabel = () => {
         if (filterCategory === 'all') return 'Categoría';
-        const cat = TRANSACTION_CATEGORIES.find(c => c.id === filterCategory);
+        const cat = transactionCategories.find(c => c.id === filterCategory);
         return cat ? cat.name : 'Categoría';
     };
 
@@ -157,7 +140,7 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
 
     const getPaymentMethodLabel = () => {
         if (filterPaymentMethod === 'all') return 'Pago';
-        const method = PAYMENT_METHODS.find(m => m.id === filterPaymentMethod);
+        const method = paymentMethods.find(m => m.id === filterPaymentMethod);
         return method ? method.name : 'Pago';
     };
 
@@ -192,7 +175,7 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
                         {activeDropdown === 'category' && (
                             <div className="absolute top-full mt-2 left-0 z-50 bg-white rounded-xl shadow-xl border border-gray-100 p-2 w-48 animate-fade-in max-h-60 overflow-y-auto">
                                 <button onClick={() => setFilterCategory('all')} className="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-gray-50">Todas</button>
-                                {TRANSACTION_CATEGORIES.map(cat => (
+                                {transactionCategories.map(cat => (
                                     <button key={cat.id} onClick={() => setFilterCategory(cat.id)} className="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-gray-50">{cat.name}</button>
                                 ))}
                             </div>
@@ -217,7 +200,7 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
                         {activeDropdown === 'payment' && (
                             <div className="absolute top-full mt-2 left-0 z-50 bg-white rounded-xl shadow-xl border border-gray-100 p-2 w-48 animate-fade-in">
                                 <button onClick={() => setFilterPaymentMethod('all')} className="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-gray-50">Todos</button>
-                                {PAYMENT_METHODS.map(method => (
+                                {paymentMethods.map(method => (
                                     <button key={method.id} onClick={() => setFilterPaymentMethod(method.id)} className="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-gray-50">{method.name}</button>
                                 ))}
                             </div>

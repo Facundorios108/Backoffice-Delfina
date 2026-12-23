@@ -1,7 +1,7 @@
 import React from 'react';
 import AppIcon from './AppIcon';
 
-function AccountAuthModal({ onClose, onLink, onLogin, onLogout, user, customPhotoURL, customDisplayName }) {
+function AccountAuthModal({ onClose, onLink, onLogin, onLogout, user, customPhotoURL, customDisplayName, isOnline = true }) {
     const isAnonymous = user?.isAnonymous;
 
     return (
@@ -33,6 +33,12 @@ function AccountAuthModal({ onClose, onLink, onLogin, onLogout, user, customPhot
                             </div>
                         </div>
 
+                        {!isOnline && (
+                            <div className="p-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-xs font-semibold flex items-center gap-2">
+                                <AppIcon name="wifi_off" size={16} />
+                                <span>Necesitás conexión a internet para vincular o cambiar de cuenta.</span>
+                            </div>
+                        )}
                         <div className="space-y-4">
                             {/* Opción A: Vincular */}
                             <div className="p-4 bg-white hover:bg-pink-50/20 border border-gray-100 hover:border-primary/30 rounded-2xl transition-all shadow-sm group">
@@ -43,7 +49,7 @@ function AccountAuthModal({ onClose, onLink, onLogin, onLogout, user, customPhot
                                 <p className="text-xs text-text-muted mt-1 leading-relaxed pl-3.5">
                                     Enlaza tus movimientos y stock actuales directamente a tu correo. Úsalo si esta es la computadora principal donde cargaste los datos.
                                 </p>
-                                <button onClick={onLink} className="w-full mt-3 bg-primary text-white font-bold py-3 px-4 rounded-xl shadow-md hover:bg-primary-dark transition-colors flex items-center justify-center gap-2 text-sm active:scale-[0.98]">
+                                <button onClick={onLink} disabled={!isOnline} className="w-full mt-3 bg-primary text-white font-bold py-3 px-4 rounded-xl shadow-md hover:bg-primary-dark transition-colors flex items-center justify-center gap-2 text-sm active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed">
                                     <AppIcon name="link" size={20} />
                                     <span>Vincular datos con Google</span>
                                 </button>
@@ -64,7 +70,7 @@ function AccountAuthModal({ onClose, onLink, onLogin, onLogout, user, customPhot
                                 <p className="text-xs text-text-muted mt-1 leading-relaxed pl-3.5">
                                     Carga la información que ya vinculaste previamente en otro celular o navegador. <em className="italic">(Se descartará el perfil temporal actual)</em>.
                                 </p>
-                                <button onClick={onLogin} className="w-full mt-3 bg-white text-text-main border border-pink-200 hover:border-primary/30 hover:bg-pink-50/20 font-bold py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 text-sm active:scale-[0.98]">
+                                <button onClick={onLogin} disabled={!isOnline} className="w-full mt-3 bg-white text-text-main border border-pink-200 hover:border-primary/30 hover:bg-pink-50/20 font-bold py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 text-sm active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed">
                                     <AppIcon name="login" size={20} className="text-primary" />
                                     <span>Iniciar sesión con Google</span>
                                 </button>
