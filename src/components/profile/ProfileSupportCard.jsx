@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import AppIcon from '../AppIcon';
 import { db, appId, collection, addDoc, serverTimestamp } from '../../firebase';
 import { useSettings } from '../../context/SettingsContext';
-import { exportTransactionsCSV, exportStockCSV } from '../../utils/csvExport';
+import { exportTransactionsCSV, exportStockCSV, canShareCsvFiles } from '../../utils/csvExport';
 
 export default function ProfileSupportCard({
     user,
@@ -16,26 +16,29 @@ export default function ProfileSupportCard({
     showToast
 }) {
     const { transactionCategories, paymentMethods, stockCategories } = useSettings();
+    const supportsShare = useMemo(() => canShareCsvFiles(), []);
     const [ticketTitle, setTicketTitle] = useState('');
     const [ticketMessage, setTicketMessage] = useState('');
     const [isSubmittingTicket, setIsSubmittingTicket] = useState(false);
 
-    const handleExportTransactions = () => {
-        const ok = exportTransactionsCSV(transactions, transactionCategories, paymentMethods);
-        if (!ok) {
+    const handleExportTransactions = async (share = false) => {
+        const res = await exportTransactionsCSV(transactions, transactionCategories, paymentMethods, { share });
+        if (res.cancelled) return;
+        if (!res.ok) {
             showToast?.('No hay transacciones para exportar.', 'warning');
             return;
         }
-        showToast?.('Historial financiero exportado a CSV', 'success');
+        showToast?.(res.shared ? 'Finanzas compartidas en CSV' : 'Historial financiero exportado a CSV', 'success');
     };
 
-    const handleExportStock = () => {
-        const ok = exportStockCSV(stockItems, stockCategories);
-        if (!ok) {
+    const handleExportStock = async (share = false) => {
+        const res = await exportStockCSV(stockItems, stockCategories, { share });
+        if (res.cancelled) return;
+        if (!res.ok) {
             showToast?.('No hay items en el stock para exportar.', 'warning');
             return;
         }
-        showToast?.('Catálogo de stock exportado a CSV', 'success');
+        showToast?.(res.shared ? 'Stock compartido en CSV' : 'Catálogo de stock exportado a CSV', 'success');
     };
 
     const handleSubmitTicket = async (e) => {
@@ -110,7 +113,7 @@ export default function ProfileSupportCard({
                     </p>
                     <div className="grid grid-cols-2 gap-3">
                         <button
-                            onClick={handleExportTransactions}
+                            onClick={() => handleExportTransactions(false)}
                             className="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl bg-gray-50/70 border border-gray-100 hover:bg-pink-50/40 hover:border-primary/20 text-text-main transition-all group active:scale-[0.97]"
                         >
                             <AppIcon name="receipt_long" size={26} className="text-green-500 group-hover:scale-110 transition-transform" />
@@ -118,13 +121,31 @@ export default function ProfileSupportCard({
                         </button>
 
                         <button
-                            onClick={handleExportStock}
+                            onClick={() => handleExportStock(false)}
                             className="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl bg-gray-50/70 border border-gray-100 hover:bg-pink-50/40 hover:border-primary/20 text-text-main transition-all group active:scale-[0.97]"
                         >
                             <AppIcon name="inventory_2" size={26} className="text-primary group-hover:scale-110 transition-transform" />
                             <span className="text-[11px] font-bold text-center">Exportar Stock</span>
                         </button>
                     </div>
+                    {supportsShare && (
+                        <div className="grid grid-cols-2 gap-2 pt-1">
+                            <button
+                                onClick={() => handleExportTransactions(true)}
+                                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 text-[11px] font-bold hover:bg-emerald-100 transition-colors active:scale-95"
+                            >
+                                <AppIcon name="share" size={14} />
+                                <span>Compartir Finanzas</span>
+                            </button>
+                            <button
+                                onClick={() => handleExportStock(true)}
+                                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-pink-50 text-primary border border-pink-100 text-[11px] font-bold hover:bg-pink-100 transition-colors active:scale-95"
+                            >
+                                <AppIcon name="share" size={14} />
+                                <span>Compartir Stock</span>
+                            </button>
+                        </div>
+                    )}
                 </div>
             </div>
 

@@ -17,6 +17,8 @@ const STATUS_SECTIONS = [
         nextStatus: 'lavado',
         nextLabel: 'A Lavado',
         nextIcon: 'water_drop',
+        prevStatus: 'pendiente',
+        prevLabel: 'Pendiente',
         actionBtnClass: 'bg-cyan-50 text-cyan-600 border-cyan-200 hover:bg-cyan-100'
     },
     {
@@ -33,6 +35,8 @@ const STATUS_SECTIONS = [
         nextStatus: 'produccion',
         nextLabel: 'Producción',
         nextIcon: 'construction',
+        prevStatus: null,
+        prevLabel: null,
         actionBtnClass: 'bg-pink-50 text-primary border-pink-200 hover:bg-pink-100'
     },
     {
@@ -49,6 +53,8 @@ const STATUS_SECTIONS = [
         nextStatus: 'entretela',
         nextLabel: 'A Entre Tela',
         nextIcon: 'checkroom',
+        prevStatus: 'produccion',
+        prevLabel: 'Producción',
         actionBtnClass: 'bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100'
     },
     {
@@ -65,6 +71,8 @@ const STATUS_SECTIONS = [
         nextStatus: 'empaquetado',
         nextLabel: 'Empaquetar',
         nextIcon: 'package',
+        prevStatus: 'lavado',
+        prevLabel: 'Lavado',
         actionBtnClass: 'bg-orange-50 text-orange-600 border-orange-200 hover:bg-orange-100'
     },
     {
@@ -81,6 +89,8 @@ const STATUS_SECTIONS = [
         nextStatus: 'entregado',
         nextLabel: 'Entregar',
         nextIcon: 'check_circle',
+        prevStatus: 'entretela',
+        prevLabel: 'Entre Tela',
         actionBtnClass: 'bg-green-50 text-green-600 border-green-200 hover:bg-green-100'
     },
     {
@@ -91,7 +101,9 @@ const STATUS_SECTIONS = [
         color: 'text-green-600 bg-green-50',
         borderColor: 'border-green-200',
         cardBorderClass: 'border',
-        nextStatus: 'entregado'
+        nextStatus: 'entregado',
+        prevStatus: 'empaquetado',
+        prevLabel: 'Empaquetado'
     }
 ];
 
@@ -154,6 +166,10 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
     const handleStatusChange = (taskId, currentStatus) => {
         const next = NEXT_STATUS_MAP[currentStatus];
         if (next) onUpdateStatus(taskId, next);
+    };
+
+    const handleRevertStatus = (taskId, prevStatus) => {
+        if (prevStatus) onUpdateStatus(taskId, prevStatus);
     };
 
     const handleSaveNotes = (taskId) => {
@@ -272,6 +288,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                 onSaveNotes={handleSaveNotes}
                                                 onCancelEditNotes={() => { setEditingNotes(null); setNotesValue(''); }}
                                                 onAdvanceStatus={handleStatusChange}
+                                                onRevertStatus={handleRevertStatus}
                                                 onDelete={confirmDeleteTask}
                                             />
                                         ))}

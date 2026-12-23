@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import AppIcon from '../components/AppIcon';
 import { useSettings } from '../context/SettingsContext';
-import { exportTransactionsCSV } from '../utils/csvExport';
+import { exportTransactionsCSV, canShareCsvFiles } from '../utils/csvExport';
 import DetailedTransactionItem from '../components/DetailedTransactionItem';
 
 function TransactionsView({ transactions, totals, onTransactionClick, initialFilterType = 'all', initialFilterDate = 'all', showToast }) {
@@ -14,6 +14,8 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
     const [filterType, setFilterType] = useState(initialFilterType);
     const [filterPaymentMethod, setFilterPaymentMethod] = useState('all');
     const [customRange, setCustomRange] = useState({ start: '', end: '' });
+    const [searchQuery, setSearchQuery] = useState('');
+    const supportsShare = useMemo(() => canShareCsvFiles(), []);
 
     const [activeDropdown, setActiveDropdown] = useState(null);
     const [showCustomDateModal, setShowCustomDateModal] = useState(false);
@@ -21,7 +23,22 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
 
     useEffect(() => {
         setVisibleCount(50);
-    }, [filterDate, filterCategory, filterType, filterPaymentMethod, customRange]);
+    }, [filterDate, filterCategory, filterType, filterPaymentMethod, customRange, searchQuery]);
+
+    const hasActiveFilters = filterDate !== 'all'
+        || filterCategory !== 'all'
+        || filterType !== 'all'
+        || filterPaymentMethod !== 'all'
+        || searchQuery.trim() !== '';
+
+    const clearAllFilters = () => {
+        setFilterDate('all');
+        setFilterCategory('all');
+        setFilterType('all');
+        setFilterPaymentMethod('all');
+        setCustomRange({ start: '', end: '' });
+        setSearchQuery('');
+    };
 
     useEffect(() => {
         const handleClick = () => setActiveDropdown(null);
@@ -42,6 +59,7 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
 
     // --- Lógica de Filtrado ---
     const filteredTransactions = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
         return transactions.filter(tx => {
             const dateStr = tx.fullDate || "2023-01-01";
             const [y, m, d] = dateStr.split('-').map(Number);
@@ -73,13 +91,22 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
                 paymentMatch = tx.paymentMethod === filterPaymentMethod;
             }
 
-            return dateMatch && catMatch && typeMatch && paymentMatch;
+            let searchMatch = true;
+            if (q) {
+                const catName = transactionCategories.find(c => c.id === tx.category)?.name || '';
+                searchMatch = (tx.title || '').toLowerCase().includes(q)
+                    || (tx.description || '').toLowerCase().includes(q)
+                    || (tx.subtitle || '').toLowerCase().includes(q)
+                    || catName.toLowerCase().includes(q);
+            }
+
+            return dateMatch && catMatch && typeMatch && paymentMatch && searchMatch;
         }).sort((a, b) => {
             const dateA = a.fullDate || "2023-01-01";
             const dateB = b.fullDate || "2023-01-01";
             return dateB.localeCompare(dateA);
         });
-    }, [transactions, filterDate, filterCategory, filterType, customRange, filterPaymentMethod]);
+    }, [transactions, filterDate, filterCategory, filterType, customRange, filterPaymentMethod, searchQuery, transactionCategories]);
 
     const visibleTransactions = useMemo(
         () => filteredTransactions.slice(0, visibleCount),
@@ -117,13 +144,14 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
         if (filterDate === 'custom') return 'Personalizado';
     };
 
-    const exportToCSV = () => {
-        const ok = exportTransactionsCSV(filteredTransactions, transactionCategories, paymentMethods);
-        if (!ok) {
+    const exportToCSV = async (share = false) => {
+        const res = await exportTransactionsCSV(filteredTransactions, transactionCategories, paymentMethods, { share });
+        if (res.cancelled) return;
+        if (!res.ok) {
             showToast?.('No hay movimientos para exportar con estos filtros.', 'warning');
             return;
         }
-        showToast?.('Movimientos exportados a CSV', 'success');
+        showToast?.(res.shared ? 'CSV compartido' : 'Movimientos exportados a CSV', 'success');
     };
 
     const getCategoryLabel = () => {
@@ -152,9 +180,38 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
                         <h1 className="font-display text-xl font-extrabold tracking-tight text-text-main leading-tight">Mis Movimientos</h1>
                         <p className="text-xs text-text-muted font-medium">Control de caja</p>
                     </div>
-                    <button onClick={exportToCSV} className="flex items-center justify-center h-10 w-10 shrink-0 rounded-full bg-white border border-pink-100/80 text-text-muted hover:text-primary hover:border-pink-200 hover:bg-pink-50/50 transition-all active:scale-95 shadow-card" title="Exportar Movimientos a CSV" aria-label="Exportar Movimientos a CSV">
-                        <AppIcon name="download" size={18} />
-                    </button>
+                    <div className="flex items-center gap-2 shrink-0">
+                        {supportsShare && (
+                            <button onClick={() => exportToCSV(true)} className="flex items-center justify-center h-10 w-10 shrink-0 rounded-full bg-white border border-pink-100/80 text-primary hover:bg-pink-50 transition-all active:scale-95 shadow-card" title="Compartir CSV" aria-label="Compartir CSV">
+                                <AppIcon name="share" size={18} />
+                            </button>
+                        )}
+                        <button onClick={() => exportToCSV(false)} className="flex items-center justify-center h-10 w-10 shrink-0 rounded-full bg-white border border-pink-100/80 text-text-muted hover:text-primary hover:border-pink-200 hover:bg-pink-50/50 transition-all active:scale-95 shadow-card" title="Exportar Movimientos a CSV" aria-label="Exportar Movimientos a CSV">
+                            <AppIcon name="download" size={18} />
+                        </button>
+                    </div>
+                </div>
+                <div className="px-5 sm:px-6 pb-2.5">
+                    <div className="relative">
+                        <AppIcon name="search" size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-pink-300" />
+                        <input
+                            type="text"
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            placeholder="Buscar por título, descripción o cliente..."
+                            className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-pink-100/80 bg-white shadow-card text-base sm:text-sm text-text-main placeholder-gray-400 focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
+                        />
+                        {searchQuery && (
+                            <button
+                                type="button"
+                                onClick={() => setSearchQuery('')}
+                                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-primary"
+                                aria-label="Limpiar búsqueda"
+                            >
+                                <AppIcon name="close" size={15} />
+                            </button>
+                        )}
+                    </div>
                 </div>
                 <div className="flex w-full gap-2 flex-wrap px-5 sm:px-6 pb-3.5 relative">
                     {/* Fecha */}
@@ -209,6 +266,16 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
                             </div>
                         )}
                     </div>
+                    {hasActiveFilters && (
+                        <button
+                            type="button"
+                            onClick={clearAllFilters}
+                            className="flex h-9 shrink-0 items-center justify-center gap-1 rounded-full px-3 bg-pink-50 text-primary border border-pink-200 text-xs font-bold hover:bg-pink-100 transition-all active:scale-95"
+                        >
+                            <AppIcon name="close" size={13} />
+                            <span>Limpiar filtros</span>
+                        </button>
+                    )}
                 </div>
             </div>
 

@@ -3,10 +3,74 @@ import AppIcon from '../components/AppIcon';
 import { COLOR_CODES, COLOR_LABELS } from '../utils/colors';
 import { parseLocalDate } from '../utils/dates';
 
+const DATE_RANGE_OPTIONS = [
+    { id: 'month', label: 'Este mes', subtitle: 'Mes en curso' },
+    { id: 'quarter', label: '3 meses', subtitle: 'Últimos 3 meses' },
+    { id: 'year', label: 'Este año', subtitle: 'Año en curso' },
+    { id: 'all', label: 'Todo', subtitle: 'Total histórico' }
+];
+
 function AnalyticsScreen({ onClose, transactions, stockItems }) {
     const scrollRef = useRef(null);
+    const [dateRange, setDateRange] = useState('all');
     const [analyticsProductType, setAnalyticsProductType] = useState('musculosa');
     const [stockProductType, setStockProductType] = useState('remera');
+
+    const activeRangeMeta = DATE_RANGE_OPTIONS.find((opt) => opt.id === dateRange) || DATE_RANGE_OPTIONS[3];
+
+    const scopedTransactions = useMemo(() => {
+        if (dateRange === 'all') return transactions;
+        const now = new Date();
+        const currentMonth = now.getMonth();
+        const currentYear = now.getFullYear();
+        const quarterStart = new Date(currentYear, currentMonth - 2, 1);
+
+        return transactions.filter((tx) => {
+            const txDate = parseLocalDate(tx.fullDate, tx.createdAt);
+            if (!txDate) return false;
+            if (dateRange === 'month') {
+                return txDate.getFullYear() === currentYear && txDate.getMonth() === currentMonth;
+            }
+            if (dateRange === 'quarter') {
+                return txDate >= quarterStart;
+            }
+            if (dateRange === 'year') {
+                return txDate.getFullYear() === currentYear;
+            }
+            return true;
+        });
+    }, [transactions, dateRange]);
+
+    const monthlyComparison = useMemo(() => {
+        const now = new Date();
+        const currentMonth = now.getMonth();
+        const currentYear = now.getFullYear();
+        const previousMonth = currentMonth === 0 ? 11 : currentMonth - 1;
+        const previousYear = currentMonth === 0 ? currentYear - 1 : currentYear;
+
+        let currentMonthIncome = 0;
+        let currentMonthExpense = 0;
+        let previousMonthIncome = 0;
+        let previousMonthExpense = 0;
+
+        transactions.forEach((tx) => {
+            const amount = parseFloat(tx.amount) || 0;
+            const txDate = parseLocalDate(tx.fullDate, tx.createdAt);
+            if (!txDate) return;
+            const txMonth = txDate.getMonth();
+            const txYear = txDate.getFullYear();
+
+            if (tx.type === 'income') {
+                if (txYear === currentYear && txMonth === currentMonth) currentMonthIncome += amount;
+                else if (txYear === previousYear && txMonth === previousMonth) previousMonthIncome += amount;
+            } else {
+                if (txYear === currentYear && txMonth === currentMonth) currentMonthExpense += amount;
+                else if (txYear === previousYear && txMonth === previousMonth) previousMonthExpense += amount;
+            }
+        });
+
+        return { currentMonthIncome, currentMonthExpense, previousMonthIncome, previousMonthExpense };
+    }, [transactions]);
 
     const analyticsData = useMemo(() => {
         let totalIncome = 0;
@@ -53,7 +117,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
         let previousMonthIncome = 0;
         let previousMonthExpense = 0;
 
-        transactions.forEach(tx => {
+        scopedTransactions.forEach(tx => {
             const amount = parseFloat(tx.amount) || 0;
             const txDate = parseLocalDate(tx.fullDate, tx.createdAt) || new Date();
             const txMonth = txDate.getMonth();
@@ -155,10 +219,9 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
             totalIncome, totalExpense, balance,
             soldByProduct, designCountsByProduct, colorCountsByProduct, sizeCountsByProduct,
             paymentMethodCounts, paymentMethodIncome, expenseByCategory,
-            currentMonthIncome, currentMonthExpense,
-            previousMonthIncome, previousMonthExpense
+            ...monthlyComparison
         };
-    }, [transactions]);
+    }, [scopedTransactions, monthlyComparison]);
 
     // Calcular datos para gráfico de torta
     const pieData = useMemo(() => {
@@ -325,13 +388,27 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
 
             <main ref={scrollRef} className="flex-1 overflow-y-auto px-5 sm:px-6 py-5 pb-28">
                 <div className="max-w-xl mx-auto w-full space-y-5">
+                {/* Selector de período */}
+                <section className="bg-white rounded-2xl p-1.5 border border-pink-100/80 shadow-card grid grid-cols-4 gap-1">
+                    {DATE_RANGE_OPTIONS.map((opt) => (
+                        <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => setDateRange(opt.id)}
+                            className={`py-2 px-2 rounded-xl text-xs font-bold transition-all ${dateRange === opt.id ? 'bg-primary text-white shadow-sm' : 'text-text-muted hover:bg-pink-50'}`}
+                        >
+                            {opt.label}
+                        </button>
+                    ))}
+                </section>
+
                 {/* Tarjetas principales — Jerarquía editorial Boutique Fintech */}
                 <section className="space-y-3">
                     <div className="bg-gradient-to-br from-[#2a111d] via-[#3b1528] to-[#5a1738] rounded-3xl p-6 shadow-soft border border-white/10 text-white relative overflow-hidden">
                         <div className="absolute right-0 top-0 w-40 h-40 bg-primary/25 blur-2xl rounded-full -mr-14 -mt-14 pointer-events-none"></div>
                         <div className="relative z-10 flex items-start justify-between gap-4">
                             <div>
-                                <p className="text-xs font-semibold uppercase tracking-widest text-pink-200/90">Balance Neto</p>
+                                <p className="text-xs font-semibold uppercase tracking-widest text-pink-200/90">Balance Neto · {activeRangeMeta.subtitle}</p>
                                 <p className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight mt-2 tabular-nums">
                                     ${analyticsData.balance.toLocaleString()}
                                 </p>
@@ -374,7 +451,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                     <div className="flex items-center justify-between">
                         <div>
                             <h3 className="text-text-main font-bold text-xl">Prendas Vendidas</h3>
-                            <p className="text-text-muted text-sm mt-1">Total histórico</p>
+                            <p className="text-text-muted text-sm mt-1">{activeRangeMeta.subtitle}</p>
                         </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4 mt-4">

@@ -77,6 +77,7 @@ function AuthenticatedShell({
         deleteTransaction,
         saveStock,
         deleteStock,
+        adjustStockSize,
         updateTaskStatus,
         updateTaskNotes,
         deleteTask
@@ -185,6 +186,7 @@ function AuthenticatedShell({
                         items={stockItems}
                         onItemClick={(item) => { setEditingStock(item); setShowStockModal(true); }}
                         onOpenHistory={() => setShowStockHistoryModal(true)}
+                        onQuickAdjust={adjustStockSize}
                         showToast={showToast}
                     />
                 ) : activeTab === 'movimientos' ? (

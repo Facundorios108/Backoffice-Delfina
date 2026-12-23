@@ -1,11 +1,14 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import AppIcon from '../components/AppIcon';
 import { useSettings } from '../context/SettingsContext';
-import { exportStockCSV } from '../utils/csvExport';
+import { exportStockCSV, canShareCsvFiles } from '../utils/csvExport';
 import { getColorHex, getColorLabel } from '../utils/colors';
 
-function StockView({ items, onItemClick, onOpenHistory, showToast }) {
+const SIZE_KEYS = ['s', 'm', 'l', 'xl'];
+
+function StockView({ items, onItemClick, onOpenHistory, onQuickAdjust, showToast }) {
     const { stockCategories } = useSettings();
+    const supportsShare = useMemo(() => canShareCsvFiles(), []);
     const scrollRef = useRef(null);
     const [search, setSearch] = useState('');
     const [activeCategory, setActiveCategory] = useState('all');
@@ -95,13 +98,14 @@ function StockView({ items, onItemClick, onOpenHistory, showToast }) {
         return { totalItems, lowStockCount };
     }, [items]);
 
-    const exportToCSV = () => {
-        const ok = exportStockCSV(filteredItems, stockCategories);
-        if (!ok) {
+    const exportToCSV = async (share = false) => {
+        const res = await exportStockCSV(filteredItems, stockCategories, { share });
+        if (res.cancelled) return;
+        if (!res.ok) {
             showToast?.('No hay items de stock para exportar.', 'warning');
             return;
         }
-        showToast?.('Stock exportado a CSV', 'success');
+        showToast?.(res.shared ? 'Stock compartido' : 'Stock exportado a CSV', 'success');
     };
 
     return (
@@ -112,7 +116,12 @@ function StockView({ items, onItemClick, onOpenHistory, showToast }) {
                     <p className="text-xs text-text-muted font-medium">Gestión de stock</p>
                 </div>
                 <div className="flex gap-2">
-                    <button onClick={exportToCSV} className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-card border border-pink-100/80 text-text-muted hover:text-primary hover:bg-pink-50 transition-all active:scale-95" title="Exportar Stock a CSV" aria-label="Exportar Stock a CSV">
+                    {supportsShare && (
+                        <button onClick={() => exportToCSV(true)} className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-card border border-pink-100/80 text-primary hover:bg-pink-50 transition-all active:scale-95" title="Compartir Stock CSV" aria-label="Compartir Stock CSV">
+                            <AppIcon name="share" size={18} />
+                        </button>
+                    )}
+                    <button onClick={() => exportToCSV(false)} className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-card border border-pink-100/80 text-text-muted hover:text-primary hover:bg-pink-50 transition-all active:scale-95" title="Exportar Stock a CSV" aria-label="Exportar Stock a CSV">
                         <AppIcon name="download" size={18} />
                     </button>
                     <button onClick={onOpenHistory} className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-card border border-pink-100/80 text-primary hover:bg-pink-50 transition-all active:scale-95" title="Historial de Stock" aria-label="Historial de Stock">
@@ -263,22 +272,54 @@ function StockView({ items, onItemClick, onOpenHistory, showToast }) {
                                                 <AppIcon name="edit" size={20} />
                                             </button>
                                         </div>
-                                        <div className="flex items-end justify-between mt-3">
-                                            {/* Desglose de talles */}
-                                            <div className="flex gap-2 text-xs font-medium text-text-muted tabular-nums">
-                                                <span>S: <span className="text-text-main font-bold">{item.stock?.s || 0}</span></span>
-                                                <span className="text-pink-200">|</span>
-                                                <span>M: <span className="text-text-main font-bold">{item.stock?.m || 0}</span></span>
-                                                <span className="text-pink-200">|</span>
-                                                <span>L: <span className="text-text-main font-bold">{item.stock?.l || 0}</span></span>
-                                                <span className="text-pink-200">|</span>
-                                                <span>XL: <span className="text-text-main font-bold">{item.stock?.xl || 0}</span></span>
+                                        <div className="flex items-center justify-between gap-2 mt-3">
+                                            {/* Ajuste rápido +1 / -1 por talle */}
+                                            <div className="grid grid-cols-4 gap-1.5 flex-1">
+                                                {SIZE_KEYS.map((sizeKey) => {
+                                                    const count = item.stock?.[sizeKey] || 0;
+                                                    return (
+                                                        <div
+                                                            key={sizeKey}
+                                                            onClick={(e) => e.stopPropagation()}
+                                                            className="flex flex-col items-center bg-gray-50/90 border border-gray-100 rounded-xl py-1 px-1"
+                                                        >
+                                                            <span className="text-[10px] font-bold uppercase text-text-muted leading-none mb-1">{sizeKey}</span>
+                                                            <div className="flex items-center justify-between w-full gap-0.5">
+                                                                <button
+                                                                    type="button"
+                                                                    disabled={count <= 0 || !onQuickAdjust}
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        onQuickAdjust?.(item, sizeKey, -1);
+                                                                    }}
+                                                                    className="w-5 h-5 rounded-md bg-white border border-gray-200 flex items-center justify-center text-text-muted hover:text-rose-500 hover:border-rose-200 disabled:opacity-35 active:scale-90 transition-all"
+                                                                    aria-label={`Restar 1 ${item.name} talle ${sizeKey.toUpperCase()}`}
+                                                                >
+                                                                    <AppIcon name="remove" size={11} />
+                                                                </button>
+                                                                <span className="text-xs font-extrabold text-text-main tabular-nums min-w-[14px] text-center">{count}</span>
+                                                                <button
+                                                                    type="button"
+                                                                    disabled={!onQuickAdjust}
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        onQuickAdjust?.(item, sizeKey, 1);
+                                                                    }}
+                                                                    className="w-5 h-5 rounded-md bg-white border border-pink-100 flex items-center justify-center text-primary hover:bg-pink-50 active:scale-90 transition-all"
+                                                                    aria-label={`Sumar 1 ${item.name} talle ${sizeKey.toUpperCase()}`}
+                                                                >
+                                                                    <AppIcon name="add" size={11} />
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                })}
                                             </div>
 
                                             {/* Badge de Total */}
-                                            <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg ${totalStock <= 3 ? 'bg-orange-50' : 'bg-green-50'}`}>
-                                                <span className={`w-1.5 h-1.5 rounded-full ${totalStock <= 3 ? 'bg-orange-500' : 'bg-green-500'}`}></span>
-                                                <span className={`text-xs font-bold tabular-nums ${totalStock <= 3 ? 'text-orange-600' : 'text-green-700'}`}>{totalStock}</span>
+                                            <div className={`flex flex-col items-center justify-center px-2.5 py-2 rounded-xl shrink-0 min-w-[42px] ${totalStock <= 3 ? 'bg-orange-50' : 'bg-emerald-50'}`}>
+                                                <span className={`text-[9px] font-bold uppercase ${totalStock <= 3 ? 'text-orange-500' : 'text-emerald-600'}`}>Tot</span>
+                                                <span className={`text-sm font-extrabold tabular-nums leading-tight ${totalStock <= 3 ? 'text-orange-600' : 'text-emerald-700'}`}>{totalStock}</span>
                                             </div>
                                         </div>
                                     </div>

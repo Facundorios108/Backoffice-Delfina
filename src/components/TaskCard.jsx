@@ -19,6 +19,7 @@ export default function TaskCard({
     onSaveNotes,
     onCancelEditNotes,
     onAdvanceStatus,
+    onRevertStatus,
     onDelete
 }) {
     const isCompleted = task.status === 'entregado';
@@ -129,21 +130,46 @@ export default function TaskCard({
             ) : null}
 
             {isCompleted ? (
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                     <span className={`px-2.5 py-1 rounded-lg text-xs font-bold ${statusConfig.color}`}>
                         {statusConfig.label}
                     </span>
-                    <button
-                        type="button"
-                        onClick={() => onDelete(task.id, true)}
-                        className="text-red-400 hover:text-red-600 transition-colors"
-                        aria-label="Eliminar tarea completada"
-                    >
-                        <AppIcon name="delete" size={20} />
-                    </button>
+                    <div className="flex items-center gap-1.5">
+                        {statusConfig.prevStatus && onRevertStatus && (
+                            <button
+                                type="button"
+                                onClick={() => onRevertStatus(task.id, statusConfig.prevStatus)}
+                                className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-text-muted text-xs font-semibold transition-colors active:scale-95"
+                                title={`Volver a ${statusConfig.prevLabel}`}
+                                aria-label={`Volver a ${statusConfig.prevLabel}`}
+                            >
+                                <AppIcon name="undo" size={14} />
+                                <span>Deshacer</span>
+                            </button>
+                        )}
+                        <button
+                            type="button"
+                            onClick={() => onDelete(task.id, true)}
+                            className="p-1.5 text-red-400 hover:text-red-600 transition-colors"
+                            aria-label="Eliminar tarea completada"
+                        >
+                            <AppIcon name="delete" size={18} />
+                        </button>
+                    </div>
                 </div>
             ) : (
                 <div className="flex gap-2">
+                    {statusConfig.prevStatus && onRevertStatus && (
+                        <button
+                            type="button"
+                            onClick={() => onRevertStatus(task.id, statusConfig.prevStatus)}
+                            className="bg-gray-50 text-text-muted font-semibold py-2.5 px-3 rounded-xl border border-gray-200 active:scale-[0.98] transition-all hover:bg-gray-100 flex items-center justify-center"
+                            title={`Volver a ${statusConfig.prevLabel}`}
+                            aria-label={`Volver a ${statusConfig.prevLabel}`}
+                        >
+                            <AppIcon name="undo" size={17} />
+                        </button>
+                    )}
                     <button
                         type="button"
                         onClick={() => onAdvanceStatus(task.id, task.status)}
@@ -155,7 +181,7 @@ export default function TaskCard({
                     <button
                         type="button"
                         onClick={() => onDelete(task.id, false)}
-                        className="bg-red-50 text-red-500 font-semibold py-2.5 px-4 rounded-xl border border-red-200 active:scale-[0.98] transition-all hover:bg-red-100"
+                        className="bg-red-50 text-red-500 font-semibold py-2.5 px-3.5 rounded-xl border border-red-200 active:scale-[0.98] transition-all hover:bg-red-100"
                         aria-label="Eliminar tarea"
                     >
                         <AppIcon name="delete" size={18} />

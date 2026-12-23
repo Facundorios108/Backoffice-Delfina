@@ -621,6 +621,45 @@ export default function useFirestoreData({ user, showStockHistoryModal, showToas
         }
     }, [user, commitBatchOfflineSafe, showToast]);
 
+    const adjustStockSize = useCallback(async (item, sizeKey, delta) => {
+        if (!user || !item?.id || !sizeKey) return;
+        const oldVal = item.stock?.[sizeKey] || 0;
+        const newVal = Math.max(0, oldVal + delta);
+        if (newVal === oldVal) return;
+
+        const userBase = ['artifacts', appId, 'users', user.uid];
+        const stockCol = collection(db, ...userBase, 'stock');
+        const historyCol = collection(db, ...userBase, 'stockHistory');
+
+        try {
+            const batch = writeBatch(db);
+            batch.update(doc(stockCol, item.id), { [`stock.${sizeKey}`]: newVal });
+            batch.set(doc(historyCol), {
+                action: 'update',
+                itemName: item.name,
+                itemColor: item.category,
+                changes: [{
+                    size: sizeKey.toUpperCase(),
+                    oldValue: oldVal,
+                    newValue: newVal,
+                    difference: newVal - oldVal
+                }],
+                description: delta > 0 ? `Ajuste rápido (+${delta})` : `Ajuste rápido (${delta})`,
+                createdAt: serverTimestamp()
+            });
+
+            const { queuedOffline } = await commitBatchOfflineSafe(batch);
+            showToast?.(
+                `${item.name} (${sizeKey.toUpperCase()}): ${oldVal} → ${newVal}${queuedOffline ? ' · Offline' : ''}`,
+                queuedOffline ? 'info' : 'success',
+                2200
+            );
+        } catch (e) {
+            console.error('Error en ajuste rápido de stock:', e);
+            showToast?.('Error al ajustar el stock', 'error');
+        }
+    }, [user, commitBatchOfflineSafe, showToast]);
+
     return {
         transactions,
         stockItems,
@@ -636,6 +675,7 @@ export default function useFirestoreData({ user, showStockHistoryModal, showToas
         deleteTransaction,
         saveStock,
         deleteStock,
+        adjustStockSize,
         updateTaskStatus,
         updateTaskNotes,
         deleteTask
