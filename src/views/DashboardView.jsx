@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import DashboardTransactionItem from '../components/DashboardTransactionItem';
 import FinancialChart from '../components/FinancialChart';
 
-function DashboardView({ stats, transactions, onTransactionClick, onViewAll, onOpenAnalytics, onOpenProductionTasks, productionTasks, onNavigateToTransactions, user, onOpenAuthModal, onLogout }) {
+function DashboardView({ stats, transactions, onTransactionClick, onViewAll, onOpenAnalytics, onOpenProductionTasks, productionTasks, onNavigateToTransactions }) {
     const scrollRef = useRef(null);
     const [isBalanceHidden, setIsBalanceHidden] = useState(() => localStorage.getItem('delfinaHideBalance') === 'true');
     
@@ -33,7 +33,7 @@ function DashboardView({ stats, transactions, onTransactionClick, onViewAll, onO
             {/* Logo Centrado */}
             <div className="flex justify-center items-center px-4 py-3 bg-background-light">
                 <div className="w-24 h-24 rounded-full overflow-hidden bg-white shadow-lg border-4 border-pink-50">
-                    <img src="/logo-delfina-dashboard.png" alt="Delfina Logo" className="w-full h-full object-cover" />
+                    <img src="/logo-delfina-dashboard.webp" alt="Delfina Logo" className="w-full h-full object-cover" />
                 </div>
             </div>
 

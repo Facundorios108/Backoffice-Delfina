@@ -231,7 +231,6 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
 
     // Calcular valor del inventario
     const inventoryValue = useMemo(() => {
-        console.log('📊 Recalculando inventoryValue con stockItems:', stockItems.length, 'items');
         let totalUnits = 0;
         const stockByColor = {
             azul: 0, blanco: 0, chocolate: 0,
@@ -249,7 +248,6 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
         };
 
         stockItems.forEach(item => {
-            console.log('  📦 Procesando item:', item.name, 'Color:', item.category);
             const itemTotal = (item.stock?.s || 0) + (item.stock?.m || 0) +
                 (item.stock?.l || 0) + (item.stock?.xl || 0);
             totalUnits += itemTotal;
@@ -296,7 +294,6 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
             }
         });
 
-        console.log('📊 Resultado inventoryValue:', { totalUnits, stockByColor, productTypesByColor });
         const totalValue = totalUnits * 35000;
         return {
             totalUnits,

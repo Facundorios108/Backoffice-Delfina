@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
     TRANSACTION_CATEGORIES, 
     PAYMENT_METHODS, 
@@ -92,8 +92,6 @@ export default function App() {
 
     // Modal de inicio de sesión profesional
     const [showAuthModal, setShowAuthModal] = useState(false);
-
-    const hasSeededRef = useRef(false);
 
     // Sistema de diálogos in-app premium
     const [dialog, setDialog] = useState(null); // { type, title, message, onConfirm, onCancel }
@@ -285,9 +283,7 @@ export default function App() {
         const provider = new GoogleAuthProvider();
         
         try {
-            console.log('🔄 Vinculando cuenta con Google...');
             const result = await linkWithPopup(auth.currentUser, provider);
-            console.log('✅ Vinculación exitosa:', result.user.uid);
             setUser(result.user);
             showCustomAlert('¡Cuenta Vinculada!', 'Tu cuenta se ha enlazado con éxito a Google. Ahora puedes acceder desde cualquier dispositivo.');
             setShowAuthModal(false);
@@ -308,9 +304,7 @@ export default function App() {
     const handleLoginGoogle = async () => {
         const provider = new GoogleAuthProvider();
         try {
-            console.log('🔄 Iniciando sesión con Google...');
             const result = await signInWithPopup(auth, provider);
-            console.log('✅ Inicio de sesión exitoso:', result.user.uid);
             setUser(result.user);
             setShowAuthModal(false);
         } catch (error) {
@@ -320,25 +314,19 @@ export default function App() {
     };
 
     const handleLoginEmail = async (email, password) => {
-        console.log('🔄 Iniciando sesión por correo...');
         const result = await signInWithEmailAndPassword(auth, email, password);
-        console.log('✅ Login por email exitoso:', result.user.uid);
         setUser(result.user);
     };
 
     const handleRegisterEmail = async (email, password) => {
-        console.log('🔄 Registrando cuenta por correo...');
         const result = await createUserWithEmailAndPassword(auth, email, password);
-        console.log('✅ Registro por email exitoso:', result.user.uid);
         setUser(result.user);
     };
 
     const handleLoginGuest = async () => {
         try {
             setIsLoading(true);
-            console.log('👤 Ingresando como Invitado...');
             const result = await signInAnonymously(auth);
-            console.log('✅ Sesión de invitado iniciada:', result.user.uid);
             setUser(result.user);
         } catch (error) {
             console.error('❌ Error al entrar como invitado:', error);
@@ -349,10 +337,8 @@ export default function App() {
 
     const handleLogout = async () => {
         try {
-            console.log('🔄 Cerrando sesión...');
             setIsLoading(true);
             await signOut(auth);
-            console.log('✅ Sesión cerrada.');
             setShowAuthModal(false);
         } catch (error) {
             console.error('❌ Error al cerrar sesión:', error);
@@ -363,14 +349,10 @@ export default function App() {
 
     // 1. Efecto de Autenticación
     useEffect(() => {
-        console.log('🔐 Iniciando proceso de autenticación...');
         const unsubAuth = onAuthStateChanged(auth, (u) => {
             setUser(u);
             setIsLoading(false);
-            if (u) {
-                console.log('👤 Usuario autenticado:', u.uid, u.isAnonymous ? '(Anónimo)' : '(Google/Email)');
-            } else {
-                console.log('⚠️ Sin usuario autenticado. Mostrando Login...');
+            if (!u) {
                 setTransactions([]);
                 setStockItems([]);
             }
@@ -387,7 +369,6 @@ export default function App() {
         const biometricEnabled = localStorage.getItem('delfina_biometric_enabled') === 'true';
         
         if (biometricEnabled) {
-            console.log('🔒 Biometría habilitada, mostrando pantalla de bloqueo...');
             setIsBiometricLocked(true);
         }
         
@@ -408,7 +389,6 @@ export default function App() {
             if (document.visibilityState === 'visible' && user && !isLoading) {
                 const biometricEnabled = localStorage.getItem('delfina_biometric_enabled') === 'true';
                 if (biometricEnabled) {
-                    console.log('🔒 App visible nuevamente, solicitando biometría...');
                     setIsBiometricLocked(true);
                 }
             }
@@ -420,7 +400,6 @@ export default function App() {
 
     // Función para desbloquear la app después de autenticación biométrica exitosa
     const handleBiometricUnlock = () => {
-        console.log('✅ App desbloqueada con biometría');
         setIsBiometricLocked(false);
     };
 
@@ -440,15 +419,9 @@ export default function App() {
         }, (e) => console.error("Error txs:", e));
 
         const qStock = query(collection(db, 'artifacts', appId, 'users', user.uid, 'stock'), orderBy('name', 'asc'));
-        const unsubStock = onSnapshot(qStock, async (snapshot) => {
+        const unsubStock = onSnapshot(qStock, (snapshot) => {
             const items = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-
-            if (items.length === 0 && !hasSeededRef.current) {
-                hasSeededRef.current = true;
-                setStockItems([]); // Inicia vacío en producción para no ensuciar
-            } else {
-                setStockItems(items);
-            }
+            setStockItems(items);
             setIsLoading(false);
         }, (e) => console.error("Error stock:", e));
 
@@ -533,8 +506,6 @@ export default function App() {
     // --- STOCK SYNC HELPERS ---
     const revertStockAndTasks = async (tx) => {
         if (tx.category !== 'online' || !tx.products) return null;
-        
-        console.log('🔄 Revirtiendo stock y tareas para la transacción:', tx.id);
 
         // 1. GUARDAR metadata de tareas antes de eliminarlas (para preservar al editar)
         const savedTasksMetadata = [];
@@ -570,7 +541,6 @@ export default function App() {
                 // Eliminar la tarea
                 await deleteDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'productionTasks', taskDoc.id));
             }
-            console.log(`✅ ${snapshot.size} tareas eliminadas (metadata guardada)`);
         } catch (err) {
             console.error('❌ Error al eliminar tareas:', err);
         }
@@ -618,9 +588,6 @@ export default function App() {
 
     const applyStockAndTasks = async (tx, savedTasksMetadata = []) => {
         if (tx.category !== 'online' || !tx.products) return;
-        
-        console.log('🚀 Aplicando stock y tareas para la transacción:', tx.id);
-        console.log('📦 Metadata de tareas guardadas para restaurar:', savedTasksMetadata.length);
 
         // 1. Crear tareas de producción (con metadata restaurada si existe)
         try {
@@ -665,12 +632,6 @@ export default function App() {
                 };
 
                 await addDoc(tasksRef, taskData);
-                
-                if (matchingTask) {
-                    console.log(`✅ Tarea restaurada con status "${matchingTask.status}" y fecha original`);
-                } else {
-                    console.log(`➕ Nueva tarea creada con status "pendiente"`);
-                }
             }
         } catch (err) {
             console.error('❌ Error al crear tareas de producción:', err);
@@ -725,7 +686,6 @@ export default function App() {
 
     // --- HANDLERS ---
     const handleSaveTransaction = async (txData) => {
-        console.log('💾 handleSaveTransaction llamado con:', txData);
         if (!user) {
             console.error('❌ No hay usuario autenticado');
             alert('Error: No hay usuario autenticado. Recarga la página.');
@@ -746,7 +706,6 @@ export default function App() {
 
         try {
             if (editingTransaction) {
-                console.log('📝 Editando transacción:', txData.id);
                 const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'transactions', txData.id);
                 
                 // 1. Revertir estado anterior (si era online) y guardar metadata de tareas
@@ -762,17 +721,12 @@ export default function App() {
                 
                 // 3. Aplicar nuevo estado (si es online), restaurando metadata de tareas guardadas
                 await applyStockAndTasks({ id: txData.id, ...dataToUpdate }, savedTasksMetadata);
-                
-                console.log('✅ Transacción actualizada y sincronizada (tareas preservadas con su estado original)');
             } else {
-                console.log('➕ Creando nueva transacción');
                 const { id, ...newTxData } = cleanData;
                 const docRef = await addDoc(collectionRef, { ...newTxData, createdAt: serverTimestamp() });
                 
                 // Aplicar stock y tareas para la nueva transacción (sin metadata previa)
                 await applyStockAndTasks({ id: docRef.id, ...newTxData }, []);
-                
-                console.log('✅ Transacción creada y sincronizada');
             }
         } catch (e) {
             console.error('❌ Error al guardar transacción:', e);
@@ -785,7 +739,6 @@ export default function App() {
     };
 
     const handleDeleteTransaction = async (id) => {
-        console.log('🗑️ handleDeleteTransaction llamado con id:', id);
         if (!user) {
             console.error('❌ No hay usuario autenticado');
             alert('Error: No hay usuario autenticado.');
@@ -803,7 +756,6 @@ export default function App() {
 
             // 2. Eliminar transacción
             await deleteDoc(docRef);
-            console.log('✅ Transacción eliminada y stock revertido');
         } catch (e) {
             console.error('❌ Error al eliminar:', e);
             alert(`Error al eliminar: ${e.message}`);
@@ -934,20 +886,15 @@ export default function App() {
 
     // --- FAB Logic ---
     const handleFabClick = () => {
-        console.log('🎯 FAB clickeado, tab activo:', activeTab);
-        console.log('👤 Usuario actual:', user ? user.uid : 'NO AUTENTICADO');
-
         if (!user) {
             alert('Esperando autenticación... Por favor, espera unos segundos y vuelve a intentar.');
             return;
         }
 
         if (activeTab === 'stock') {
-            console.log('📦 Abriendo modal de stock');
             setEditingStock(null);
             setShowStockModal(true);
         } else {
-            console.log('💰 Abriendo modal de transacción');
             setEditingTransaction(null);
             setShowTransactionModal(true);
         }
@@ -962,7 +909,6 @@ export default function App() {
         try {
             const taskRef = doc(db, 'artifacts', appId, 'users', user.uid, 'productionTasks', taskId);
             await updateDoc(taskRef, { status: newStatus });
-            console.log('✅ Estado de tarea actualizado:', taskId, newStatus);
         } catch (e) {
             console.error('❌ Error al actualizar tarea:', e);
             alert('Error al actualizar la tarea');
@@ -974,7 +920,6 @@ export default function App() {
         try {
             const taskRef = doc(db, 'artifacts', appId, 'users', user.uid, 'productionTasks', taskId);
             await updateDoc(taskRef, { notes: notes });
-            console.log('✅ Notas de tarea actualizadas:', taskId);
         } catch (e) {
             console.error('❌ Error al actualizar notas:', e);
             alert('Error al actualizar las notas');
@@ -985,7 +930,6 @@ export default function App() {
         if (!user) return;
         try {
             await deleteDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'productionTasks', taskId));
-            console.log('✅ Tarea eliminada:', taskId);
         } catch (e) {
             console.error('❌ Error al eliminar tarea:', e);
             alert('Error al eliminar la tarea');
@@ -1063,7 +1007,7 @@ export default function App() {
                 ) : activeTab === 'perfil' ? (
                     <ProfileView user={user} onOpenAuthModal={() => setShowAuthModal(true)} onLogout={handleLogout} transactions={transactions} stockItems={stockItems} showCustomAlert={showCustomAlert} showCustomConfirm={showCustomConfirm} settings={settings} onUpdateSettings={(newSettings) => { setSettings(newSettings); updateGlobalArrays(newSettings); }} customPhotoURL={customPhotoURL} onUpdateCustomPhoto={setCustomPhotoURL} customDisplayName={customDisplayName} onUpdateCustomDisplayName={setCustomDisplayName} />
                 ) : (
-                    <DashboardView stats={financialStats} transactions={transactions} onTransactionClick={openEditTransaction} onViewAll={() => { setInitialTxFilters({ type: 'all', date: 'all' }); setActiveTab('movimientos'); }} onOpenAnalytics={() => setShowAnalyticsModal(true)} onOpenProductionTasks={() => setShowProductionTasksModal(true)} productionTasks={productionTasks} onNavigateToTransactions={(filters) => { setInitialTxFilters(filters); setActiveTab('movimientos'); }} user={user} onOpenAuthModal={() => setShowAuthModal(true)} onLogout={handleLogout} />
+                    <DashboardView stats={financialStats} transactions={transactions} onTransactionClick={openEditTransaction} onViewAll={() => { setInitialTxFilters({ type: 'all', date: 'all' }); setActiveTab('movimientos'); }} onOpenAnalytics={() => setShowAnalyticsModal(true)} onOpenProductionTasks={() => setShowProductionTasksModal(true)} productionTasks={productionTasks} onNavigateToTransactions={(filters) => { setInitialTxFilters(filters); setActiveTab('movimientos'); }} />
                 )}
             </div>
 

@@ -40,7 +40,7 @@ function LoginScreen({ onLoginGoogle, onLoginGuest, onLoginEmail, onRegisterEmai
                 <div className="flex flex-col items-center gap-2 mt-2">
                     <div className="w-32 h-32 rounded-full overflow-hidden bg-white shadow-lg border-4 border-pink-50">
                         <img 
-                            src="/logo-delfina-dashboard.png" 
+                            src="/logo-delfina-dashboard.webp" 
                             alt="Delfina Logo" 
                             className="w-full h-full object-cover"
                         />

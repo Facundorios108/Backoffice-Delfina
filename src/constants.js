@@ -1,10 +1,3 @@
-// --- Mock Data para Seed ---
-export const INITIAL_STOCK_DATA = [
-    { name: 'Musculosa', collection: "Básicos", category: 'blanco', price: 15000, stock: { s: 12, m: 8, l: 5, xl: 2 } },
-    { name: 'Musculosa', collection: "Básicos", category: 'negro', price: 15000, stock: { s: 15, m: 2, l: 0, xl: 0 } },
-    { name: 'Musculosa', collection: "Temporada", category: 'chocolate', price: 16500, stock: { s: 5, m: 5, l: 5, xl: 5 } },
-];
-
 export const TRANSACTION_CATEGORIES = [
     { id: 'musculosas', name: 'Musculosas', icon: 'checkroom' },
     { id: 'remeras', name: 'Boxy fit', icon: 'storefront' },

@@ -126,8 +126,6 @@ export default function BiometricLock({ onUnlock, userName = 'Usuario' }) {
             // Guardar el ID de la credencial
             const credId = btoa(String.fromCharCode(...new Uint8Array(credential.rawId)));
             localStorage.setItem('delfina_biometric_credential', credId);
-            
-            console.log('✅ Biometría registrada exitosamente');
             onUnlock();
         }
     };
@@ -159,7 +157,6 @@ export default function BiometricLock({ onUnlock, userName = 'Usuario' }) {
         });
 
         if (assertion) {
-            console.log('✅ Autenticación biométrica exitosa');
             onUnlock();
         }
     };
@@ -179,12 +176,10 @@ export default function BiometricLock({ onUnlock, userName = 'Usuario' }) {
             }
             // Guardar PIN (en producción deberías hashearlo)
             localStorage.setItem('delfina_backup_pin', pinValue);
-            console.log('✅ PIN de respaldo configurado');
             onUnlock();
         } else {
             // Verificar PIN
             if (pinValue === storedPin) {
-                console.log('✅ PIN correcto, desbloqueando...');
                 onUnlock();
             } else {
                 setPinError('PIN incorrecto. Intenta nuevamente.');

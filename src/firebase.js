@@ -62,7 +62,6 @@ try {
             tabManager: persistentMultipleTabManager()
         })
     });
-    console.log("💾 Persistencia offline de Firestore activada con éxito.");
 } catch (e) {
     console.warn("⚠️ No se pudo inicializar la persistencia offline, usando getFirestore estándar:", e);
     db = getFirestore(app);
