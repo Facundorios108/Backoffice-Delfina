@@ -24,7 +24,8 @@ export default {
         "success-bg": "#ecfdf5",
       },
       fontFamily: {
-        "display": ["Inter", "sans-serif"]
+        "display": ['"Plus Jakarta Sans"', '"Inter"', "sans-serif"],
+        "sans": ['"Inter"', "sans-serif"]
       },
       borderRadius: {
         "DEFAULT": "0.5rem",
@@ -34,6 +35,7 @@ export default {
         "full": "9999px"
       },
       boxShadow: {
+        'card': '0 2px 12px -2px rgba(28, 13, 20, 0.05), 0 1px 3px rgba(28, 13, 20, 0.04)',
         'soft': '0 4px 20px -2px rgba(244, 37, 140, 0.1)',
         'glow': '0 8px 32px -4px rgba(244, 37, 140, 0.35)',
         'modal': '0 -10px 40px -10px rgba(0,0,0,0.1)'
