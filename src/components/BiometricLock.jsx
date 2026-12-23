@@ -1,11 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import AppIcon from './AppIcon';
+import {
+    deriveUserHandleBytes,
+    hasStoredPin,
+    savePin,
+    verifyPin
+} from '../utils/pinSecurity';
 
 /**
  * BiometricLock - Componente que bloquea la app hasta que el usuario se autentique con Face ID/Touch ID
- * Usa la Web Authentication API (WebAuthn) para biometría + PIN de respaldo
+ * Usa la Web Authentication API (WebAuthn) para biometría + PIN de respaldo hasheado (SHA-256)
  */
-export default function BiometricLock({ onUnlock, userName = 'Usuario' }) {
+export default function BiometricLock({ onUnlock, userName = 'Usuario', userId = 'anonymous' }) {
     const [error, setError] = useState('');
     const [isSupported, setIsSupported] = useState(false);
     const [isAuthenticating, setIsAuthenticating] = useState(false);
@@ -28,8 +34,7 @@ export default function BiometricLock({ onUnlock, userName = 'Usuario' }) {
             setTimeout(() => authenticate(), 300);
         } else {
             // Si no hay soporte de biometría, verificar si hay PIN configurado
-            const hasPin = localStorage.getItem('delfina_backup_pin');
-            if (hasPin) {
+            if (hasStoredPin()) {
                 setShowPinFallback(true);
             }
         }
@@ -65,8 +70,7 @@ export default function BiometricLock({ onUnlock, userName = 'Usuario' }) {
             if (err.name === 'NotAllowedError') {
                 setError('Autenticación cancelada o denegada.');
                 // Mostrar opción de PIN como respaldo
-                const hasPin = localStorage.getItem('delfina_backup_pin');
-                if (hasPin) {
+                if (hasStoredPin()) {
                     setShowPinFallback(true);
                 } else {
                     setIsSettingUpPin(true);
@@ -79,8 +83,7 @@ export default function BiometricLock({ onUnlock, userName = 'Usuario' }) {
             } else {
                 setError('Error al verificar identidad. Intenta nuevamente.');
                 // Mostrar opción de PIN como respaldo
-                const hasPin = localStorage.getItem('delfina_backup_pin');
-                if (hasPin) {
+                if (hasStoredPin()) {
                     setShowPinFallback(true);
                 }
             }
@@ -93,6 +96,9 @@ export default function BiometricLock({ onUnlock, userName = 'Usuario' }) {
         const challenge = new Uint8Array(32);
         crypto.getRandomValues(challenge);
 
+        // Derivar un user.id real de 16 bytes a partir del UID de Firebase
+        const userHandle = await deriveUserHandleBytes(userId);
+
         // Crear opciones de registro
         const publicKeyOptions = {
             challenge: challenge,
@@ -101,7 +107,7 @@ export default function BiometricLock({ onUnlock, userName = 'Usuario' }) {
                 id: window.location.hostname
             },
             user: {
-                id: new Uint8Array(16), // ID único del usuario
+                id: userHandle,
                 name: userName,
                 displayName: userName
             },
@@ -162,9 +168,7 @@ export default function BiometricLock({ onUnlock, userName = 'Usuario' }) {
         }
     };
 
-    const handlePinSubmit = () => {
-        const storedPin = localStorage.getItem('delfina_backup_pin');
-        
+    const handlePinSubmit = async () => {
         if (isSettingUpPin) {
             // Configurar nuevo PIN
             if (pinValue.length < 4) {
@@ -175,12 +179,17 @@ export default function BiometricLock({ onUnlock, userName = 'Usuario' }) {
                 setPinError('El PIN no puede tener más de 6 dígitos');
                 return;
             }
-            // Guardar PIN (en producción deberías hashearlo)
-            localStorage.setItem('delfina_backup_pin', pinValue);
-            onUnlock();
+            try {
+                await savePin(pinValue);
+                onUnlock();
+            } catch (err) {
+                console.error('Error guardando PIN:', err);
+                setPinError('No se pudo guardar el PIN. Intenta nuevamente.');
+            }
         } else {
-            // Verificar PIN
-            if (pinValue === storedPin) {
+            // Verificar PIN (migra automáticamente si estaba en texto plano)
+            const valid = await verifyPin(pinValue);
+            if (valid) {
                 onUnlock();
             } else {
                 setPinError('PIN incorrecto. Intenta nuevamente.');
@@ -199,8 +208,7 @@ export default function BiometricLock({ onUnlock, userName = 'Usuario' }) {
 
     const handleSkip = () => {
         // Solo permitir omitir si NO hay soporte de biometría y NO hay PIN configurado
-        const hasPin = localStorage.getItem('delfina_backup_pin');
-        if (!isSupported && !hasPin) {
+        if (!isSupported && !hasStoredPin()) {
             onUnlock();
         }
         // NO permitir omitir durante configuración de PIN - la seguridad es obligatoria
@@ -250,7 +258,7 @@ export default function BiometricLock({ onUnlock, userName = 'Usuario' }) {
                             </h2>
                             <p className="text-sm text-text-muted">
                                 Tu dispositivo no soporta Face ID o Touch ID en el navegador.
-                                {localStorage.getItem('delfina_backup_pin') ? ' Usa tu PIN para continuar.' : ' Puedes continuar sin autenticación.'}
+                                {hasStoredPin() ? ' Usa tu PIN para continuar.' : ' Puedes continuar sin autenticación.'}
                             </p>
                         </>
                     )}
@@ -357,7 +365,7 @@ export default function BiometricLock({ onUnlock, userName = 'Usuario' }) {
                                 </button>
                             )}
 
-                            {!isSupported && !localStorage.getItem('delfina_backup_pin') && (
+                            {!isSupported && !hasStoredPin() && (
                                 <button
                                     onClick={handleSkip}
                                     className="w-full px-6 py-3 bg-gray-100 text-text-muted rounded-2xl font-semibold hover:bg-gray-200 transition-colors"

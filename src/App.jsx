@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
+import { getBiometricGraceMs, isBiometricEnabled } from './utils/pinSecurity';
 import { 
     TRANSACTION_CATEGORIES, 
     PAYMENT_METHODS, 
@@ -88,6 +89,7 @@ export default function App() {
     // Estados para el bloqueo biométrico
     const [isBiometricLocked, setIsBiometricLocked] = useState(false);
     const [biometricChecked, setBiometricChecked] = useState(false);
+    const lastHiddenAtRef = useRef(null);
 
     // Modales separados
     const [showTransactionModal, setShowTransactionModal] = useState(false);
@@ -384,9 +386,7 @@ export default function App() {
         if (!user || isLoading || biometricChecked) return;
         
         // Verificar si el usuario tiene habilitada la biometría
-        const biometricEnabled = localStorage.getItem('delfina_biometric_enabled') === 'true';
-        
-        if (biometricEnabled) {
+        if (isBiometricEnabled()) {
             setIsBiometricLocked(true);
         }
         
@@ -401,14 +401,21 @@ export default function App() {
         }
     }, [user]);
 
-    // Detectar cuando el usuario vuelve a la app (después de minimizar o cambiar de pestaña)
+    // Detectar cuando el usuario vuelve a la app respetando el período de gracia
     useEffect(() => {
         const handleVisibilityChange = () => {
+            if (document.visibilityState === 'hidden') {
+                lastHiddenAtRef.current = Date.now();
+                return;
+            }
             if (document.visibilityState === 'visible' && user && !isLoading) {
-                const biometricEnabled = localStorage.getItem('delfina_biometric_enabled') === 'true';
-                if (biometricEnabled) {
-                    setIsBiometricLocked(true);
+                if (isBiometricEnabled() && lastHiddenAtRef.current !== null) {
+                    const elapsed = Date.now() - lastHiddenAtRef.current;
+                    if (elapsed >= getBiometricGraceMs()) {
+                        setIsBiometricLocked(true);
+                    }
                 }
+                lastHiddenAtRef.current = null;
             }
         };
 
@@ -983,7 +990,7 @@ export default function App() {
         const userName = customDisplayName || (user && !user.isAnonymous ? (user.displayName || user.email?.split('@')[0] || 'Usuario') : 'Usuario');
         return (
             <Suspense fallback={<ModalLoadingFallback />}>
-                <BiometricLock onUnlock={handleBiometricUnlock} userName={userName} />
+                <BiometricLock onUnlock={handleBiometricUnlock} userName={userName} userId={user.uid} />
             </Suspense>
         );
     }
