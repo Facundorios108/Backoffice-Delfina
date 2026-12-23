@@ -106,23 +106,23 @@ function StockView({ items, onItemClick, onOpenHistory, showToast }) {
 
     return (
         <div className="flex flex-col h-full bg-background-light">
-            <header className="flex items-center justify-between px-8 pt-safe-6 pb-4 bg-background-light/90 backdrop-blur-md sticky top-0 z-20">
+            <header className="flex items-center justify-between px-5 sm:px-6 pt-safe-4 pb-3.5 bg-background-light/90 backdrop-blur-xl sticky top-0 z-20 border-b border-pink-100/60">
                 <div className="flex flex-col">
-                    <span className="text-text-muted text-sm font-medium">Gestión de Inventario</span>
-                    <h2 className="text-text-main text-2xl font-bold tracking-tight">Delfina Concept</h2>
+                    <h1 className="font-display text-xl font-extrabold text-text-main tracking-tight leading-tight">Inventario</h1>
+                    <p className="text-xs text-text-muted font-medium">Gestión de stock</p>
                 </div>
                 <div className="flex gap-2">
-                    <button onClick={exportToCSV} className="relative flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm border border-pink-100 text-text-main hover:text-primary hover:bg-pink-50 transition-all active:scale-95" title="Exportar Stock a CSV">
-                        <AppIcon name="download" size={22} />
+                    <button onClick={exportToCSV} className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-card border border-pink-100/80 text-text-muted hover:text-primary hover:bg-pink-50 transition-all active:scale-95" title="Exportar Stock a CSV" aria-label="Exportar Stock a CSV">
+                        <AppIcon name="download" size={18} />
                     </button>
-                    <button onClick={onOpenHistory} className="relative flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm border border-pink-100 text-primary hover:bg-pink-50 transition-all active:scale-95">
-                        <AppIcon name="history" size={22} />
+                    <button onClick={onOpenHistory} className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-card border border-pink-100/80 text-primary hover:bg-pink-50 transition-all active:scale-95" title="Historial de Stock" aria-label="Historial de Stock">
+                        <AppIcon name="history" size={18} />
                     </button>
                     <div className="relative">
-                        <button onClick={() => setShowNotifications(!showNotifications)} className="relative flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm border border-pink-100 text-text-main transition-transform active:scale-95 hover:text-primary hover:bg-pink-50">
-                            <AppIcon name="notifications" size={22} />
+                        <button onClick={() => setShowNotifications(!showNotifications)} className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-card border border-pink-100/80 text-text-muted transition-all active:scale-95 hover:text-primary hover:bg-pink-50" aria-label="Notificaciones">
+                            <AppIcon name="notifications" size={18} />
                             {unreadNotifications.length > 0 && (
-                                <span className="absolute top-2.5 right-3 h-2 w-2 rounded-full bg-primary ring-2 ring-white animate-pulse"></span>
+                                <span className="absolute top-2 right-2.5 h-2 w-2 rounded-full bg-primary ring-2 ring-white animate-pulse"></span>
                             )}
                         </button>
                         {showNotifications && (

@@ -39,14 +39,14 @@ export default function ProfileView({
 
     return (
         <div className="flex-1 w-full h-full flex flex-col bg-background-light">
-            <header className="sticky top-0 bg-background-light z-20 px-6 pt-safe-4 pb-4 border-b border-pink-100/30 flex justify-between items-center backdrop-blur-md bg-background-light/95">
+            <header className="sticky top-0 bg-background-light/90 z-20 px-5 sm:px-6 pt-safe-4 pb-3.5 border-b border-pink-100/60 flex justify-between items-center backdrop-blur-xl">
                 <div>
-                    <h2 className="text-xl font-black text-text-main tracking-tight">Perfil</h2>
-                    <p className="text-xs text-text-muted mt-0.5">Administración y soporte de la app</p>
+                    <h1 className="font-display text-xl font-extrabold text-text-main tracking-tight leading-tight">Perfil</h1>
+                    <p className="text-xs text-text-muted font-medium">Administración y soporte</p>
                 </div>
             </header>
 
-            <main ref={scrollRef} className="flex-1 overflow-y-auto px-6 py-4 space-y-6 hide-scrollbar">
+            <main ref={scrollRef} className="flex-1 overflow-y-auto px-5 sm:px-6 py-4 space-y-5 hide-scrollbar">
                 <ProfileAccountCard
                     user={user}
                     customPhotoURL={customPhotoURL}

@@ -146,17 +146,20 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
 
     return (
         <div className="flex flex-col h-full bg-background-light">
-            <div className="z-20 flex flex-col bg-background-light/95 backdrop-blur-md pt-safe-4 sticky top-0">
-                <div className="flex items-center justify-between px-6 pt-4 pb-2">
-                    <div className="flex flex-col"><h1 className="text-3xl font-bold tracking-tight text-text-main">Mis Movimientos</h1><p className="text-sm text-text-sub font-medium mt-1">Control de caja</p></div>
-                    <button onClick={exportToCSV} className="flex items-center justify-center h-10 w-10 shrink-0 rounded-full bg-white border border-gray-200 text-text-muted hover:text-primary hover:border-primary/30 hover:bg-primary/5 transition-all active:scale-95 shadow-sm" title="Exportar Movimientos a CSV">
-                        <AppIcon name="download" size={20} />
+            <div className="z-20 flex flex-col bg-background-light/90 backdrop-blur-xl sticky top-0 border-b border-pink-100/60">
+                <div className="flex items-center justify-between px-5 sm:px-6 pt-safe-4 pb-3.5">
+                    <div className="flex flex-col">
+                        <h1 className="font-display text-xl font-extrabold tracking-tight text-text-main leading-tight">Mis Movimientos</h1>
+                        <p className="text-xs text-text-muted font-medium">Control de caja</p>
+                    </div>
+                    <button onClick={exportToCSV} className="flex items-center justify-center h-10 w-10 shrink-0 rounded-full bg-white border border-pink-100/80 text-text-muted hover:text-primary hover:border-pink-200 hover:bg-pink-50/50 transition-all active:scale-95 shadow-card" title="Exportar Movimientos a CSV" aria-label="Exportar Movimientos a CSV">
+                        <AppIcon name="download" size={18} />
                     </button>
                 </div>
-                <div className="flex w-full gap-3 flex-wrap px-6 py-4 relative">
+                <div className="flex w-full gap-2 flex-wrap px-5 sm:px-6 pb-3.5 relative">
                     {/* Fecha */}
                     <div className="relative shrink-0">
-                        <button onClick={(e) => { e.stopPropagation(); setActiveDropdown(activeDropdown === 'date' ? null : 'date'); }} className={`group flex h-9 shrink-0 items-center justify-center gap-x-2 rounded-full pl-4 pr-3 shadow-sm transition-all active:scale-95 ${filterDate !== 'all' ? 'bg-primary text-white shadow-primary/20' : 'bg-white border border-gray-200 text-text-muted'}`}><span className="text-sm font-semibold leading-normal capitalize">📅 {getFilterLabel()}</span><AppIcon name="expand_more" size={18} /></button>
+                        <button onClick={(e) => { e.stopPropagation(); setActiveDropdown(activeDropdown === 'date' ? null : 'date'); }} className={`group flex h-9 shrink-0 items-center justify-center gap-x-1.5 rounded-full pl-3.5 pr-2.5 shadow-card transition-all active:scale-95 ${filterDate !== 'all' ? 'bg-primary text-white shadow-sm' : 'bg-white border border-pink-100/80 text-text-muted hover:border-pink-200'}`}><AppIcon name="schedule" size={14} /><span className="text-xs font-semibold leading-normal capitalize">{getFilterLabel()}</span><AppIcon name="expand_more" size={15} /></button>
                         {activeDropdown === 'date' && (
                             <div className="absolute top-full mt-2 left-0 z-50 bg-white rounded-xl shadow-xl border border-gray-100 p-2 w-48 animate-fade-in">
                                 <button onClick={() => setFilterDate('all')} className="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-gray-50">Todo</button>
@@ -171,7 +174,7 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
 
                     {/* Categoría */}
                     <div className="relative shrink-0">
-                        <button onClick={(e) => { e.stopPropagation(); setActiveDropdown(activeDropdown === 'category' ? null : 'category'); }} className={`group flex h-9 shrink-0 items-center justify-center gap-x-2 rounded-full pl-4 pr-3 border transition-all active:scale-95 ${filterCategory !== 'all' ? 'bg-primary text-white border-transparent' : 'bg-white border-gray-200 text-text-muted'}`}><span className="text-sm font-medium leading-normal">🏷️ {getCategoryLabel()}</span><AppIcon name="expand_more" size={18} /></button>
+                        <button onClick={(e) => { e.stopPropagation(); setActiveDropdown(activeDropdown === 'category' ? null : 'category'); }} className={`group flex h-9 shrink-0 items-center justify-center gap-x-1.5 rounded-full pl-3.5 pr-2.5 shadow-card border transition-all active:scale-95 ${filterCategory !== 'all' ? 'bg-primary text-white border-transparent' : 'bg-white border-pink-100/80 text-text-muted hover:border-pink-200'}`}><AppIcon name="category" size={14} /><span className="text-xs font-semibold leading-normal">{getCategoryLabel()}</span><AppIcon name="expand_more" size={15} /></button>
                         {activeDropdown === 'category' && (
                             <div className="absolute top-full mt-2 left-0 z-50 bg-white rounded-xl shadow-xl border border-gray-100 p-2 w-48 animate-fade-in max-h-60 overflow-y-auto">
                                 <button onClick={() => setFilterCategory('all')} className="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-gray-50">Todas</button>
@@ -184,7 +187,7 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
 
                     {/* Tipo */}
                     <div className="relative shrink-0">
-                        <button onClick={(e) => { e.stopPropagation(); setActiveDropdown(activeDropdown === 'type' ? null : 'type'); }} className={`group flex h-9 shrink-0 items-center justify-center gap-x-2 rounded-full pl-4 pr-3 border transition-all active:scale-95 ${filterType !== 'all' ? 'bg-primary text-white border-transparent' : 'bg-white border-gray-200 text-text-muted'}`}><span className="text-sm font-medium leading-normal">💰 {getTypeLabel()}</span><AppIcon name="expand_more" size={18} /></button>
+                        <button onClick={(e) => { e.stopPropagation(); setActiveDropdown(activeDropdown === 'type' ? null : 'type'); }} className={`group flex h-9 shrink-0 items-center justify-center gap-x-1.5 rounded-full pl-3.5 pr-2.5 shadow-card border transition-all active:scale-95 ${filterType !== 'all' ? 'bg-primary text-white border-transparent' : 'bg-white border-pink-100/80 text-text-muted hover:border-pink-200'}`}><AppIcon name="insights" size={14} /><span className="text-xs font-semibold leading-normal">{getTypeLabel()}</span><AppIcon name="expand_more" size={15} /></button>
                         {activeDropdown === 'type' && (
                             <div className="absolute top-full mt-2 left-0 z-50 bg-white rounded-xl shadow-xl border border-gray-100 p-2 w-40 animate-fade-in">
                                 <button onClick={() => setFilterType('all')} className="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-gray-50">Todos</button>
@@ -196,7 +199,7 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
 
                     {/* Pago */}
                     <div className="relative shrink-0">
-                        <button onClick={(e) => { e.stopPropagation(); setActiveDropdown(activeDropdown === 'payment' ? null : 'payment'); }} className={`group flex h-9 shrink-0 items-center justify-center gap-x-2 rounded-full pl-4 pr-3 border transition-all active:scale-95 ${filterPaymentMethod !== 'all' ? 'bg-primary text-white border-transparent' : 'bg-white border-gray-200 text-text-muted'}`}><span className="text-sm font-medium leading-normal">💳 {getPaymentMethodLabel()}</span><AppIcon name="expand_more" size={18} /></button>
+                        <button onClick={(e) => { e.stopPropagation(); setActiveDropdown(activeDropdown === 'payment' ? null : 'payment'); }} className={`group flex h-9 shrink-0 items-center justify-center gap-x-1.5 rounded-full pl-3.5 pr-2.5 shadow-card border transition-all active:scale-95 ${filterPaymentMethod !== 'all' ? 'bg-primary text-white border-transparent' : 'bg-white border-pink-100/80 text-text-muted hover:border-pink-200'}`}><AppIcon name="credit_card" size={14} /><span className="text-xs font-semibold leading-normal">{getPaymentMethodLabel()}</span><AppIcon name="expand_more" size={15} /></button>
                         {activeDropdown === 'payment' && (
                             <div className="absolute top-full mt-2 left-0 z-50 bg-white rounded-xl shadow-xl border border-gray-100 p-2 w-48 animate-fade-in">
                                 <button onClick={() => setFilterPaymentMethod('all')} className="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-gray-50">Todos</button>
@@ -207,7 +210,6 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
                         )}
                     </div>
                 </div>
-                <div className="h-px w-full bg-gradient-to-r from-transparent via-primary/20 to-transparent"></div>
             </div>
 
             <div ref={scrollRef} className="flex-1 overflow-y-auto pb-24 scroll-smooth animate-fade-in">

@@ -176,7 +176,7 @@ function AuthenticatedShell({
     }
 
     return (
-        <div className="relative flex min-h-dvh w-full max-w-lg mx-auto flex-col overflow-hidden pb-32 bg-background-light">
+        <div className="relative flex min-h-dvh w-full max-w-xl mx-auto flex-col overflow-hidden pb-32 bg-background-light">
             <OfflineStatusBanner isOnline={isOnline} hasPendingWrites={hasPendingWrites} />
 
             <div key={activeTab} className="flex-1 w-full h-full flex flex-col animate-[fade-in-up_0.3s_ease-out_forwards]">
@@ -230,16 +230,20 @@ function AuthenticatedShell({
             </div>
 
             {activeTab !== 'perfil' && (
-                <button
-                    onClick={handleFabClick}
-                    className="fixed bottom-[calc(6.5rem+max(1rem,env(safe-area-inset-bottom)))] right-6 h-14 w-14 rounded-full bg-primary text-white shadow-lg shadow-pink-500/40 flex items-center justify-center z-30 hover:bg-primary-dark transition-all duration-300 active:scale-95 group"
-                    aria-label={activeTab === 'stock' ? 'Agregar producto' : 'Agregar movimiento'}
-                >
-                    <AppIcon name="add" size={32} className="group-hover:rotate-90 transition-transform duration-200" />
-                </button>
+                <div className="fixed bottom-[calc(6.5rem+max(1rem,env(safe-area-inset-bottom)))] inset-x-0 pointer-events-none z-30">
+                    <div className="max-w-xl mx-auto px-5 sm:px-6 flex justify-end">
+                        <button
+                            onClick={handleFabClick}
+                            className="pointer-events-auto h-14 w-14 rounded-full bg-primary text-white shadow-glow flex items-center justify-center hover:bg-primary-dark transition-all duration-200 active:scale-95 group"
+                            aria-label={activeTab === 'stock' ? 'Agregar producto' : 'Agregar movimiento'}
+                        >
+                            <AppIcon name="add" size={28} className="group-hover:rotate-90 transition-transform duration-200" />
+                        </button>
+                    </div>
+                </div>
             )}
 
-            <nav className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 right-4 max-w-md mx-auto bg-white/75 backdrop-blur-xl border border-white/40 rounded-[2rem] shadow-glow z-40 overflow-hidden">
+            <nav className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 right-4 max-w-md mx-auto bg-white/80 backdrop-blur-xl border border-white/60 rounded-[2rem] shadow-glow z-40 overflow-hidden">
                 <div className="flex justify-around items-center h-20 px-2 relative">
                     <NavButton icon="dashboard" label="Dashboard" isActive={activeTab === 'dashboard'} onClick={() => setActiveTab('dashboard')} />
                     <NavButton icon="receipt_long" label="Movimientos" isActive={activeTab === 'movimientos'} onClick={() => { setInitialTxFilters({ type: 'all', date: 'all' }); setActiveTab('movimientos'); }} />

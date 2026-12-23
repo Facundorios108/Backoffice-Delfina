@@ -310,42 +310,61 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
 
     return (
         <div className="fixed inset-0 z-50 bg-background-light flex flex-col animate-slide-up">
-            <header className="flex items-center justify-between px-6 pt-safe-6 pb-4 bg-background-light/95 backdrop-blur-md sticky top-0 z-20 border-b border-pink-100">
-                <button onClick={onClose} className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-pink-50 text-text-main transition-colors">
-                    <AppIcon name="arrow_back" size={22} />
-                </button>
-                <h2 className="text-text-main text-xl font-bold tracking-tight">Analytics</h2>
-                <div className="w-10 h-10"></div>
+            <header className="bg-background-light/90 backdrop-blur-xl sticky top-0 z-20 border-b border-pink-100/60">
+                <div className="max-w-xl mx-auto flex items-center justify-between px-5 sm:px-6 pt-safe-4 pb-3.5">
+                    <button onClick={onClose} className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-pink-50 text-text-main transition-colors" aria-label="Volver">
+                        <AppIcon name="arrow_back" size={20} />
+                    </button>
+                    <div className="text-center">
+                        <h2 className="font-display text-text-main text-lg font-extrabold tracking-tight leading-tight">Analytics</h2>
+                        <p className="text-[11px] text-text-muted font-medium">Métricas ejecutivas</p>
+                    </div>
+                    <div className="w-10 h-10"></div>
+                </div>
             </header>
 
-            <main ref={scrollRef} className="flex-1 overflow-y-auto px-6 py-6 space-y-6 pb-32">
-                {/* Tarjetas principales */}
+            <main ref={scrollRef} className="flex-1 overflow-y-auto px-5 sm:px-6 py-5 pb-28">
+                <div className="max-w-xl mx-auto w-full space-y-5">
+                {/* Tarjetas principales — Jerarquía editorial Boutique Fintech */}
                 <section className="space-y-3">
-                    <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-2xl p-5 shadow-lg text-white">
-                        <div className="flex items-center justify-between">
+                    <div className="bg-gradient-to-br from-[#2a111d] via-[#3b1528] to-[#5a1738] rounded-3xl p-6 shadow-soft border border-white/10 text-white relative overflow-hidden">
+                        <div className="absolute right-0 top-0 w-40 h-40 bg-primary/25 blur-2xl rounded-full -mr-14 -mt-14 pointer-events-none"></div>
+                        <div className="relative z-10 flex items-start justify-between gap-4">
                             <div>
-                                <p className="text-sm font-medium text-green-100 mb-1">Ingresos Totales</p>
-                                <p className="text-3xl font-bold tabular-nums">${analyticsData.totalIncome.toLocaleString()}</p>
+                                <p className="text-xs font-semibold uppercase tracking-widest text-pink-200/90">Balance Neto</p>
+                                <p className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight mt-2 tabular-nums">
+                                    ${analyticsData.balance.toLocaleString()}
+                                </p>
                             </div>
-                            <AppIcon name="arrow_downward" size={40} className="text-green-100" />
+                            <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-pink-200 shrink-0">
+                                <AppIcon name="account_balance_wallet" size={22} />
+                            </div>
                         </div>
                     </div>
-                    <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-2xl p-5 shadow-lg text-white">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-sm font-medium text-red-100 mb-1">Egresos Totales</p>
-                                <p className="text-3xl font-bold tabular-nums">${analyticsData.totalExpense.toLocaleString()}</p>
+
+                    <div className="grid grid-cols-2 gap-3.5">
+                        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-pink-100/80 shadow-card">
+                            <div className="flex items-center justify-between mb-3">
+                                <span className="text-xs font-semibold text-text-muted">Ingresos</span>
+                                <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                    <AppIcon name="arrow_downward" size={16} />
+                                </div>
                             </div>
-                            <AppIcon name="arrow_upward" size={40} className="text-red-100" />
+                            <p className="font-display text-xl sm:text-2xl font-extrabold text-text-main tabular-nums truncate">
+                                ${analyticsData.totalIncome.toLocaleString()}
+                            </p>
                         </div>
-                    </div>
-                    <div className="bg-gradient-to-br from-primary to-primary-dark rounded-2xl p-5 shadow-lg text-white">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-sm font-medium text-pink-100 mb-1">Balance Neto</p>
-                                <p className="text-3xl font-bold tabular-nums">${analyticsData.balance.toLocaleString()}</p>
+
+                        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-pink-100/80 shadow-card">
+                            <div className="flex items-center justify-between mb-3">
+                                <span className="text-xs font-semibold text-text-muted">Egresos</span>
+                                <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                                    <AppIcon name="arrow_upward" size={16} />
+                                </div>
                             </div>
-                            <AppIcon name="account_balance_wallet" size={40} className="text-pink-100" />
+                            <p className="font-display text-xl sm:text-2xl font-extrabold text-text-main tabular-nums truncate">
+                                ${analyticsData.totalExpense.toLocaleString()}
+                            </p>
                         </div>
                     </div>
                 </section>
@@ -602,16 +621,21 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                 </section>
 
                 {/* Valor del inventario */}
-                <section className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl p-6 shadow-lg text-white">
-                    <div className="flex items-center justify-between mb-4">
+                <section className="bg-white rounded-2xl p-5 sm:p-6 shadow-card border border-pink-100/80 relative overflow-hidden">
+                    <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-pink-300 to-purple-400"></div>
+                    <div className="flex items-start justify-between mb-3 pt-1">
                         <div>
-                            <h3 className="font-bold text-xl text-white">Valor del Inventario</h3>
-                            <p className="text-sm text-purple-100 mt-1">{inventoryValue.totalUnits} unidades totales</p>
+                            <h3 className="font-display font-bold text-lg text-text-main">Valor del Inventario</h3>
+                            <span className="inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 rounded-full bg-pink-50 text-primary text-[11px] font-bold tabular-nums">
+                                {inventoryValue.totalUnits} unidades totales
+                            </span>
                         </div>
-                        <AppIcon name="inventory_2" size={40} className="text-purple-100" />
+                        <div className="w-10 h-10 rounded-xl bg-pink-50 text-primary flex items-center justify-center shrink-0">
+                            <AppIcon name="inventory_2" size={20} />
+                        </div>
                     </div>
-                    <p className="text-4xl font-bold tabular-nums">${inventoryValue.totalValue.toLocaleString()}</p>
-                    <p className="text-xs text-purple-200 mt-2">Precio base: $35,000 por unidad</p>
+                    <p className="font-display text-3xl font-extrabold text-text-main tabular-nums">${inventoryValue.totalValue.toLocaleString()}</p>
+                    <p className="text-xs text-text-muted mt-1.5 tabular-nums">Precio base de referencia: $35,000 por unidad</p>
                 </section>
 
                 {/* Stock por color */}
@@ -683,56 +707,59 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                 </section>
 
                 {/* Comparativa mensual */}
-                <section className="bg-white rounded-2xl p-6 shadow-soft border border-pink-100">
-                    <h3 className="text-text-main font-bold text-xl mb-5">Comparativa Mensual</h3>
-                    <div className="space-y-4">
-                        <div className="bg-gradient-to-r from-green-50 to-green-100 rounded-xl p-5 border border-green-200">
-                            <p className="text-sm font-semibold text-green-600 mb-1">Ingresos</p>
-                            <div className="flex items-end justify-between">
+                <section className="bg-white rounded-2xl p-5 sm:p-6 shadow-card border border-pink-100/80">
+                    <div className="flex items-center justify-between mb-4">
+                        <h3 className="font-display text-text-main font-bold text-lg">Comparativa Mensual</h3>
+                        <span className="text-[11px] font-medium text-text-muted">Mes actual vs anterior</span>
+                    </div>
+                    <div className="space-y-3">
+                        <div className="bg-gray-50/70 rounded-2xl p-4 border border-gray-100 border-l-4 border-l-emerald-500">
+                            <p className="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1.5">Ingresos</p>
+                            <div className="flex items-end justify-between gap-2">
                                 <div>
-                                    <p className="text-xs text-green-600 mb-1">Mes Actual</p>
-                                    <p className="text-3xl font-bold text-green-700 tabular-nums">${analyticsData.currentMonthIncome.toLocaleString()}</p>
+                                    <p className="text-[11px] text-text-muted mb-0.5">Mes Actual</p>
+                                    <p className="font-display text-2xl font-extrabold text-text-main tabular-nums">${analyticsData.currentMonthIncome.toLocaleString()}</p>
                                 </div>
                                 {analyticsData.previousMonthIncome > 0 && (
                                     <div className="text-right">
-                                        <p className="text-xs text-green-600 mb-1">Mes Anterior</p>
-                                        <p className="text-xl font-semibold text-green-600 tabular-nums">${analyticsData.previousMonthIncome.toLocaleString()}</p>
+                                        <p className="text-[11px] text-text-muted mb-0.5">Mes Anterior</p>
+                                        <p className="text-base font-bold text-text-muted tabular-nums">${analyticsData.previousMonthIncome.toLocaleString()}</p>
                                     </div>
                                 )}
                             </div>
                             {analyticsData.previousMonthIncome > 0 && (
-                                <div className={`mt-3 pt-3 border-t border-green-200 flex items-center gap-2 ${analyticsData.currentMonthIncome >= analyticsData.previousMonthIncome ? 'text-green-700' : 'text-red-600'}`}>
-                                    <AppIcon name={analyticsData.currentMonthIncome >= analyticsData.previousMonthIncome ? 'trending_up' : 'trending_down'} size={20} />
-                                    <span className="text-sm font-bold">
+                                <div className={`mt-3 pt-2.5 border-t border-gray-200/70 flex items-center gap-1.5 ${analyticsData.currentMonthIncome >= analyticsData.previousMonthIncome ? 'text-emerald-700' : 'text-rose-600'}`}>
+                                    <AppIcon name={analyticsData.currentMonthIncome >= analyticsData.previousMonthIncome ? 'trending_up' : 'trending_down'} size={16} />
+                                    <span className="text-xs font-bold tabular-nums">
                                         {analyticsData.currentMonthIncome >= analyticsData.previousMonthIncome ? '+' : ''}
                                         {((analyticsData.currentMonthIncome - analyticsData.previousMonthIncome) / analyticsData.previousMonthIncome * 100).toFixed(1)}%
                                     </span>
-                                    <span className="text-xs font-medium">({analyticsData.currentMonthIncome >= analyticsData.previousMonthIncome ? '+' : '-'}${Math.abs(analyticsData.currentMonthIncome - analyticsData.previousMonthIncome).toLocaleString()})</span>
+                                    <span className="text-xs font-medium tabular-nums">({analyticsData.currentMonthIncome >= analyticsData.previousMonthIncome ? '+' : '-'}${Math.abs(analyticsData.currentMonthIncome - analyticsData.previousMonthIncome).toLocaleString()})</span>
                                 </div>
                             )}
                         </div>
-                        <div className="bg-gradient-to-r from-red-50 to-red-100 rounded-xl p-5 border border-red-200">
-                            <p className="text-sm font-semibold text-red-600 mb-1">Egresos</p>
-                            <div className="flex items-end justify-between">
+                        <div className="bg-gray-50/70 rounded-2xl p-4 border border-gray-100 border-l-4 border-l-rose-500">
+                            <p className="text-xs font-bold uppercase tracking-wider text-rose-700 mb-1.5">Egresos</p>
+                            <div className="flex items-end justify-between gap-2">
                                 <div>
-                                    <p className="text-xs text-red-600 mb-1">Mes Actual</p>
-                                    <p className="text-3xl font-bold text-red-700 tabular-nums">${analyticsData.currentMonthExpense.toLocaleString()}</p>
+                                    <p className="text-[11px] text-text-muted mb-0.5">Mes Actual</p>
+                                    <p className="font-display text-2xl font-extrabold text-text-main tabular-nums">${analyticsData.currentMonthExpense.toLocaleString()}</p>
                                 </div>
                                 {analyticsData.previousMonthExpense > 0 && (
                                     <div className="text-right">
-                                        <p className="text-xs text-red-600 mb-1">Mes Anterior</p>
-                                        <p className="text-xl font-semibold text-red-600 tabular-nums">${analyticsData.previousMonthExpense.toLocaleString()}</p>
+                                        <p className="text-[11px] text-text-muted mb-0.5">Mes Anterior</p>
+                                        <p className="text-base font-bold text-text-muted tabular-nums">${analyticsData.previousMonthExpense.toLocaleString()}</p>
                                     </div>
                                 )}
                             </div>
                             {analyticsData.previousMonthExpense > 0 && (
-                                <div className={`mt-3 pt-3 border-t border-red-200 flex items-center gap-2 ${analyticsData.currentMonthExpense >= analyticsData.previousMonthExpense ? 'text-red-700' : 'text-green-600'}`}>
-                                    <AppIcon name={analyticsData.currentMonthExpense >= analyticsData.previousMonthExpense ? 'trending_up' : 'trending_down'} size={20} />
-                                    <span className="text-sm font-bold">
+                                <div className={`mt-3 pt-2.5 border-t border-gray-200/70 flex items-center gap-1.5 ${analyticsData.currentMonthExpense >= analyticsData.previousMonthExpense ? 'text-rose-600' : 'text-emerald-700'}`}>
+                                    <AppIcon name={analyticsData.currentMonthExpense >= analyticsData.previousMonthExpense ? 'trending_up' : 'trending_down'} size={16} />
+                                    <span className="text-xs font-bold tabular-nums">
                                         {analyticsData.currentMonthExpense >= analyticsData.previousMonthExpense ? '+' : ''}
                                         {((analyticsData.currentMonthExpense - analyticsData.previousMonthExpense) / analyticsData.previousMonthExpense * 100).toFixed(1)}%
                                     </span>
-                                    <span className="text-xs font-medium">({analyticsData.currentMonthExpense >= analyticsData.previousMonthExpense ? '+' : '-'}${Math.abs(analyticsData.currentMonthExpense - analyticsData.previousMonthExpense).toLocaleString()})</span>
+                                    <span className="text-xs font-medium tabular-nums">({analyticsData.currentMonthExpense >= analyticsData.previousMonthExpense ? '+' : '-'}${Math.abs(analyticsData.currentMonthExpense - analyticsData.previousMonthExpense).toLocaleString()})</span>
                                 </div>
                             )}
                         </div>
@@ -740,12 +767,13 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                 </section>
 
                 {pieData.length === 0 && (
-                    <section className="bg-white rounded-2xl p-12 shadow-soft border border-pink-100 text-center">
+                    <section className="bg-white rounded-2xl p-12 shadow-card border border-pink-100/80 text-center">
                         <AppIcon name="bar_chart" size={56} className="text-gray-300 mx-auto mb-4" />
                         <p className="text-text-muted font-medium">No hay ventas de {analyticsProductType === 'musculosa' ? 'musculosas' : 'remeras'} registradas</p>
                         <p className="text-text-muted text-sm mt-2">Las estadísticas aparecerán cuando registres ventas online</p>
                     </section>
                 )}
+                </div>
             </main>
         </div>
     );
