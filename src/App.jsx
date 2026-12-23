@@ -36,10 +36,12 @@ import {
 } from './firebase';
 
 // Subcomponents
+import AppIcon from './components/AppIcon';
 import NavButton from './components/NavButton';
 import AppSkeleton, { ModalLoadingFallback } from './components/AppSkeleton';
 import ConfirmDialog from './components/ConfirmDialog';
 import ToastContainer from './components/ToastContainer';
+import PwaUpdateBanner from './components/PwaUpdateBanner';
 
 // Screens (eager: Login only)
 import LoginScreen from './screens/LoginScreen';
@@ -969,7 +971,8 @@ export default function App() {
                     onLoginEmail={handleLoginEmail}
                     onRegisterEmail={handleRegisterEmail}
                 />
-                <ConfirmDialog dialog={dialog} onClose={() => setDialog(null)} />
+                <PwaUpdateBanner />
+            <ConfirmDialog dialog={dialog} onClose={() => setDialog(null)} />
                 <ToastContainer toasts={toasts} onDismiss={dismissToast} />
             </>
         );
@@ -1003,7 +1006,7 @@ export default function App() {
 
             {activeTab !== 'perfil' && (
                 <button onClick={handleFabClick} className="fixed bottom-[calc(6.5rem+max(1rem,env(safe-area-inset-bottom)))] right-6 h-14 w-14 rounded-full bg-primary text-white shadow-lg shadow-pink-500/40 flex items-center justify-center z-30 hover:bg-primary-dark transition-all duration-300 active:scale-95 group">
-                    <span className="material-symbols-outlined !text-[32px] group-hover:rotate-90 transition-transform duration-200">add</span>
+                    <AppIcon name="add" size={32} className="group-hover:rotate-90 transition-transform duration-200" />
                 </button>
             )}
 
@@ -1073,6 +1076,7 @@ export default function App() {
                 )}
             </Suspense>
 
+            <PwaUpdateBanner />
             <ConfirmDialog dialog={dialog} onClose={() => setDialog(null)} />
             <ToastContainer toasts={toasts} onDismiss={dismissToast} />
         </div>

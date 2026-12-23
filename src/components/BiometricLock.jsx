@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import AppIcon from './AppIcon';
 
 /**
  * BiometricLock - Componente que bloquea la app hasta que el usuario se autentique con Face ID/Touch ID
@@ -211,9 +212,7 @@ export default function BiometricLock({ onUnlock, userName = 'Usuario' }) {
                 {/* Logo/Icon */}
                 <div className="flex flex-col items-center gap-4">
                     <div className="w-20 h-20 rounded-full bg-gradient-to-br from-primary to-pink-600 flex items-center justify-center shadow-lg shadow-pink-500/30">
-                        <span className="material-symbols-outlined text-white !text-[48px]">
-                            {isAuthenticating ? 'sync' : 'lock'}
-                        </span>
+                        <AppIcon name={isAuthenticating ? 'sync' : 'lock'} size={42} className={`text-white ${isAuthenticating ? 'animate-spin' : ''}`} />
                     </div>
                     <h1 className="text-2xl font-bold text-text-main">
                         Delfina Concept
@@ -261,7 +260,7 @@ export default function BiometricLock({ onUnlock, userName = 'Usuario' }) {
                 {error && (
                     <div className="bg-red-50 border border-red-200 rounded-2xl p-4">
                         <div className="flex items-center gap-2 text-red-700">
-                            <span className="material-symbols-outlined !text-[20px]">error</span>
+                            <AppIcon name="error" size={20} />
                             <p className="text-sm font-medium">{error}</p>
                         </div>
                     </div>
@@ -312,9 +311,7 @@ export default function BiometricLock({ onUnlock, userName = 'Usuario' }) {
                 ) : isSupported && !error ? (
                     <div className="flex justify-center py-6">
                         <div className={`relative ${isAuthenticating ? 'animate-pulse' : ''}`}>
-                            <span className="material-symbols-outlined text-primary !text-[80px]">
-                                fingerprint
-                            </span>
+                            <AppIcon name="fingerprint" size={76} className="text-primary" />
                         </div>
                     </div>
                 ) : null}
@@ -328,7 +325,7 @@ export default function BiometricLock({ onUnlock, userName = 'Usuario' }) {
                                 disabled={pinValue.length < 4}
                                 className="w-full px-6 py-4 bg-primary text-white rounded-2xl font-bold shadow-lg shadow-pink-500/30 hover:bg-primary-dark transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                             >
-                                <span className="material-symbols-outlined">check_circle</span>
+                                <AppIcon name="check_circle" size={20} />
                                 {isSettingUpPin ? 'Guardar PIN' : 'Desbloquear'}
                             </button>
                             
@@ -343,7 +340,7 @@ export default function BiometricLock({ onUnlock, userName = 'Usuario' }) {
                                     }}
                                     className="w-full px-6 py-3 bg-gray-100 text-text-muted rounded-2xl font-semibold hover:bg-gray-200 transition-colors flex items-center justify-center gap-2"
                                 >
-                                    <span className="material-symbols-outlined !text-[18px]">fingerprint</span>
+                                    <AppIcon name="fingerprint" size={18} />
                                     Usar biometría
                                 </button>
                             )}
@@ -355,7 +352,7 @@ export default function BiometricLock({ onUnlock, userName = 'Usuario' }) {
                                     onClick={authenticate}
                                     className="w-full px-6 py-4 bg-primary text-white rounded-2xl font-bold shadow-lg shadow-pink-500/30 hover:bg-primary-dark transition-all active:scale-95 flex items-center justify-center gap-2"
                                 >
-                                    <span className="material-symbols-outlined">lock_open</span>
+                                    <AppIcon name="lock_open" size={20} />
                                     Desbloquear
                                 </button>
                             )}

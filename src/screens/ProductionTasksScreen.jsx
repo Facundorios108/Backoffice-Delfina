@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef } from 'react';
+import AppIcon from '../components/AppIcon';
 
 function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, onDeleteTask, showCustomConfirm }) {
     const scrollRef = useRef(null);
@@ -185,7 +186,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
         <div className="fixed inset-0 z-50 bg-background-light flex flex-col animate-slide-up">
             <header className="flex items-center justify-between px-6 pt-safe-6 pb-4 bg-background-light/95 backdrop-blur-md sticky top-0 z-20 border-b border-pink-100">
                 <button onClick={onClose} className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-pink-50 text-text-main transition-colors">
-                    <span className="material-symbols-outlined">arrow_back</span>
+                    <AppIcon name="arrow_back" size={22} />
                 </button>
                 <div className="text-center">
                     <h2 className="text-text-main text-xl font-bold tracking-tight">To-Do List</h2>
@@ -238,7 +239,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                 {/* Búsqueda */}
                 <section>
                     <div className="relative">
-                        <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-pink-300">search</span>
+                        <AppIcon name="search" size={20} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-pink-300" />
                         <input
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
@@ -271,7 +272,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                 {/* Lista de tareas */}
                 {filteredTasks.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-20 text-center">
-                        <span className="material-symbols-outlined text-6xl text-gray-300 mb-4">checklist</span>
+                        <AppIcon name="checklist" size={56} className="text-gray-300 mb-4" />
                         <p className="text-text-muted text-sm font-medium">No hay tareas que mostrar</p>
                         <p className="text-text-muted text-xs mt-2">Las tareas aparecerán automáticamente cuando registres ventas</p>
                     </div>
@@ -349,7 +350,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                         <div className="flex items-start justify-between gap-2">
                                                             <div className="flex-1 min-w-0">
                                                                 <p className="text-xs font-semibold text-yellow-700 mb-1 flex items-center gap-1">
-                                                                    <span className="material-symbols-outlined !text-[14px]">sticky_note_2</span>
+                                                                    <AppIcon name="sticky_note_2" size={14} />
                                                                     Nota:
                                                                 </p>
                                                                 <p className="text-sm text-yellow-900 italic">"{task.notes}"</p>
@@ -357,7 +358,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                             <button
                                                                 onClick={() => handleEditNotes(task)}
                                                                 className="text-yellow-600 hover:text-yellow-700 shrink-0">
-                                                                <span className="material-symbols-outlined !text-[18px]">edit</span>
+                                                                <AppIcon name="edit" size={18} />
                                                             </button>
                                                         </div>
                                                     </div>
@@ -365,7 +366,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                     <button
                                                         onClick={() => handleEditNotes(task)}
                                                         className="mb-3 w-full py-2 px-3 rounded-xl border-2 border-dashed border-gray-300 text-gray-400 hover:border-pink-300 hover:text-primary hover:bg-pink-50/30 transition-all flex items-center justify-center gap-2 text-sm font-medium">
-                                                        <span className="material-symbols-outlined !text-[18px]">add_notes</span>
+                                                        <AppIcon name="add_notes" size={18} />
                                                         <span>Agregar nota</span>
                                                     </button>
                                                 )}
@@ -374,13 +375,13 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                     <button
                                                         onClick={() => handleStatusChange(task.id, task.status)}
                                                         className="flex-1 bg-cyan-50 text-cyan-600 font-semibold py-2.5 px-4 rounded-xl border border-cyan-200 active:scale-[0.98] transition-all hover:bg-cyan-100 flex items-center justify-center gap-2">
-                                                        <span className="material-symbols-outlined !text-[18px]">water_drop</span>
+                                                        <AppIcon name="water_drop" size={18} />
                                                         <span className="text-sm">A Lavado</span>
                                                     </button>
                                                     <button
                                                         onClick={() => confirmDeleteTask(task.id)}
                                                         className="bg-red-50 text-red-500 font-semibold py-2.5 px-4 rounded-xl border border-red-200 active:scale-[0.98] transition-all hover:bg-red-100">
-                                                        <span className="material-symbols-outlined !text-[18px]">delete</span>
+                                                        <AppIcon name="delete" size={18} />
                                                     </button>
                                                 </div>
                                             </div>
@@ -462,7 +463,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                         <div className="flex items-start justify-between gap-2">
                                                             <div className="flex-1 min-w-0">
                                                                 <p className="text-xs font-semibold text-yellow-700 mb-1 flex items-center gap-1">
-                                                                    <span className="material-symbols-outlined !text-[14px]">sticky_note_2</span>
+                                                                    <AppIcon name="sticky_note_2" size={14} />
                                                                     Nota:
                                                                 </p>
                                                                 <p className="text-sm text-yellow-900 italic">"{task.notes}"</p>
@@ -470,7 +471,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                             <button
                                                                 onClick={() => handleEditNotes(task)}
                                                                 className="text-yellow-600 hover:text-yellow-700 shrink-0">
-                                                                <span className="material-symbols-outlined !text-[18px]">edit</span>
+                                                                <AppIcon name="edit" size={18} />
                                                             </button>
                                                         </div>
                                                     </div>
@@ -478,7 +479,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                     <button
                                                         onClick={() => handleEditNotes(task)}
                                                         className="mb-3 w-full py-2 px-3 rounded-xl border-2 border-dashed border-gray-300 text-gray-400 hover:border-gray-400 hover:text-gray-600 hover:bg-gray-50 transition-all flex items-center justify-center gap-2 text-sm font-medium">
-                                                        <span className="material-symbols-outlined !text-[18px]">add_notes</span>
+                                                        <AppIcon name="add_notes" size={18} />
                                                         <span>Agregar nota</span>
                                                     </button>
                                                 )}
@@ -487,13 +488,13 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                     <button
                                                         onClick={() => handleStatusChange(task.id, task.status)}
                                                         className="flex-1 bg-pink-50 text-primary font-semibold py-2.5 px-4 rounded-xl border border-pink-200 active:scale-[0.98] transition-all hover:bg-pink-100 flex items-center justify-center gap-2">
-                                                        <span className="material-symbols-outlined !text-[18px]">construction</span>
+                                                        <AppIcon name="construction" size={18} />
                                                         <span className="text-sm">Producción</span>
                                                     </button>
                                                     <button
                                                         onClick={() => confirmDeleteTask(task.id)}
                                                         className="bg-red-50 text-red-500 font-semibold py-2.5 px-4 rounded-xl border border-red-200 active:scale-[0.98] transition-all hover:bg-red-100">
-                                                        <span className="material-symbols-outlined !text-[18px]">delete</span>
+                                                        <AppIcon name="delete" size={18} />
                                                     </button>
                                                 </div>
                                             </div>
@@ -575,7 +576,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                         <div className="flex items-start justify-between gap-2">
                                                             <div className="flex-1 min-w-0">
                                                                 <p className="text-xs font-semibold text-yellow-700 mb-1 flex items-center gap-1">
-                                                                    <span className="material-symbols-outlined !text-[14px]">sticky_note_2</span>
+                                                                    <AppIcon name="sticky_note_2" size={14} />
                                                                     Nota:
                                                                 </p>
                                                                 <p className="text-sm text-yellow-900 italic">"{task.notes}"</p>
@@ -583,7 +584,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                             <button
                                                                 onClick={() => handleEditNotes(task)}
                                                                 className="text-yellow-600 hover:text-yellow-700 shrink-0">
-                                                                <span className="material-symbols-outlined !text-[18px]">edit</span>
+                                                                <AppIcon name="edit" size={18} />
                                                             </button>
                                                         </div>
                                                     </div>
@@ -591,7 +592,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                     <button
                                                         onClick={() => handleEditNotes(task)}
                                                         className="mb-3 w-full py-2 px-3 rounded-xl border-2 border-dashed border-cyan-300 text-cyan-400 hover:border-cyan-400 hover:text-cyan-600 hover:bg-cyan-50/30 transition-all flex items-center justify-center gap-2 text-sm font-medium">
-                                                        <span className="material-symbols-outlined !text-[18px]">add_notes</span>
+                                                        <AppIcon name="add_notes" size={18} />
                                                         <span>Agregar nota</span>
                                                     </button>
                                                 )}
@@ -600,13 +601,13 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                     <button
                                                         onClick={() => handleStatusChange(task.id, task.status)}
                                                         className="flex-1 bg-blue-50 text-blue-600 font-semibold py-2.5 px-4 rounded-xl border border-blue-200 active:scale-[0.98] transition-all hover:bg-blue-100 flex items-center justify-center gap-2">
-                                                        <span className="material-symbols-outlined !text-[18px]">checkroom</span>
+                                                        <AppIcon name="checkroom" size={18} />
                                                         <span className="text-sm">A Entre Tela</span>
                                                     </button>
                                                     <button
                                                         onClick={() => confirmDeleteTask(task.id)}
                                                         className="bg-red-50 text-red-500 font-semibold py-2.5 px-4 rounded-xl border border-red-200 active:scale-[0.98] transition-all hover:bg-red-100">
-                                                        <span className="material-symbols-outlined !text-[18px]">delete</span>
+                                                        <AppIcon name="delete" size={18} />
                                                     </button>
                                                 </div>
                                             </div>
@@ -688,7 +689,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                         <div className="flex items-start justify-between gap-2">
                                                             <div className="flex-1 min-w-0">
                                                                 <p className="text-xs font-semibold text-yellow-700 mb-1 flex items-center gap-1">
-                                                                    <span className="material-symbols-outlined !text-[14px]">sticky_note_2</span>
+                                                                    <AppIcon name="sticky_note_2" size={14} />
                                                                     Nota:
                                                                 </p>
                                                                 <p className="text-sm text-yellow-900 italic">"{task.notes}"</p>
@@ -696,7 +697,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                             <button
                                                                 onClick={() => handleEditNotes(task)}
                                                                 className="text-yellow-600 hover:text-yellow-700 shrink-0">
-                                                                <span className="material-symbols-outlined !text-[18px]">edit</span>
+                                                                <AppIcon name="edit" size={18} />
                                                             </button>
                                                         </div>
                                                     </div>
@@ -704,7 +705,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                     <button
                                                         onClick={() => handleEditNotes(task)}
                                                         className="mb-3 w-full py-2 px-3 rounded-xl border-2 border-dashed border-blue-300 text-blue-400 hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50/30 transition-all flex items-center justify-center gap-2 text-sm font-medium">
-                                                        <span className="material-symbols-outlined !text-[18px]">add_notes</span>
+                                                        <AppIcon name="add_notes" size={18} />
                                                         <span>Agregar nota</span>
                                                     </button>
                                                 )}
@@ -713,13 +714,13 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                     <button
                                                         onClick={() => handleStatusChange(task.id, task.status)}
                                                         className="flex-1 bg-orange-50 text-orange-600 font-semibold py-2.5 px-4 rounded-xl border border-orange-200 active:scale-[0.98] transition-all hover:bg-orange-100 flex items-center justify-center gap-2">
-                                                        <span className="material-symbols-outlined !text-[18px]">package</span>
+                                                        <AppIcon name="package" size={18} />
                                                         <span className="text-sm">Empaquetar</span>
                                                     </button>
                                                     <button
                                                         onClick={() => confirmDeleteTask(task.id)}
                                                         className="bg-red-50 text-red-500 font-semibold py-2.5 px-4 rounded-xl border border-red-200 active:scale-[0.98] transition-all hover:bg-red-100">
-                                                        <span className="material-symbols-outlined !text-[18px]">delete</span>
+                                                        <AppIcon name="delete" size={18} />
                                                     </button>
                                                 </div>
                                             </div>
@@ -801,7 +802,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                         <div className="flex items-start justify-between gap-2">
                                                             <div className="flex-1 min-w-0">
                                                                 <p className="text-xs font-semibold text-yellow-700 mb-1 flex items-center gap-1">
-                                                                    <span className="material-symbols-outlined !text-[14px]">sticky_note_2</span>
+                                                                    <AppIcon name="sticky_note_2" size={14} />
                                                                     Nota:
                                                                 </p>
                                                                 <p className="text-sm text-yellow-900 italic">"{task.notes}"</p>
@@ -809,7 +810,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                             <button
                                                                 onClick={() => handleEditNotes(task)}
                                                                 className="text-yellow-600 hover:text-yellow-700 shrink-0">
-                                                                <span className="material-symbols-outlined !text-[18px]">edit</span>
+                                                                <AppIcon name="edit" size={18} />
                                                             </button>
                                                         </div>
                                                     </div>
@@ -817,7 +818,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                     <button
                                                         onClick={() => handleEditNotes(task)}
                                                         className="mb-3 w-full py-2 px-3 rounded-xl border-2 border-dashed border-orange-300 text-orange-400 hover:border-orange-400 hover:text-orange-600 hover:bg-orange-50/30 transition-all flex items-center justify-center gap-2 text-sm font-medium">
-                                                        <span className="material-symbols-outlined !text-[18px]">add_notes</span>
+                                                        <AppIcon name="add_notes" size={18} />
                                                         <span>Agregar nota</span>
                                                     </button>
                                                 )}
@@ -826,13 +827,13 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                     <button
                                                         onClick={() => handleStatusChange(task.id, task.status)}
                                                         className="flex-1 bg-green-50 text-green-600 font-semibold py-2.5 px-4 rounded-xl border border-green-200 active:scale-[0.98] transition-all hover:bg-green-100 flex items-center justify-center gap-2">
-                                                        <span className="material-symbols-outlined !text-[18px]">check_circle</span>
+                                                        <AppIcon name="check_circle" size={18} />
                                                         <span className="text-sm">Entregar</span>
                                                     </button>
                                                     <button
                                                         onClick={() => confirmDeleteTask(task.id)}
                                                         className="bg-red-50 text-red-500 font-semibold py-2.5 px-4 rounded-xl border border-red-200 active:scale-[0.98] transition-all hover:bg-red-100">
-                                                        <span className="material-symbols-outlined !text-[18px]">delete</span>
+                                                        <AppIcon name="delete" size={18} />
                                                     </button>
                                                 </div>
                                             </div>
@@ -874,14 +875,14 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                             </p>
                                                         </div>
                                                     </div>
-                                                    <span className="material-symbols-outlined text-green-500 !text-[24px]">check_circle</span>
+                                                    <AppIcon name="check_circle" size={24} className="text-green-500" />
                                                 </div>
 
                                                 {/* Mostrar notas si existen */}
                                                 {task.notes && (
                                                     <div className="mb-3 bg-yellow-50/50 border border-yellow-200/50 rounded-xl p-3">
                                                         <p className="text-xs font-semibold text-yellow-700/70 mb-1 flex items-center gap-1">
-                                                            <span className="material-symbols-outlined !text-[14px]">sticky_note_2</span>
+                                                            <AppIcon name="sticky_note_2" size={14} />
                                                             Nota:
                                                         </p>
                                                         <p className="text-sm text-yellow-900/70 italic line-through">"{task.notes}"</p>
@@ -895,7 +896,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                     <button
                                                         onClick={() => confirmDeleteTask(task.id, true)}
                                                         className="text-red-400 hover:text-red-600 transition-colors">
-                                                        <span className="material-symbols-outlined !text-[20px]">delete</span>
+                                                        <AppIcon name="delete" size={20} />
                                                     </button>
                                                 </div>
                                             </div>

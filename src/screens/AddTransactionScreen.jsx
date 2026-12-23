@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import AppIcon from '../components/AppIcon';
 import { 
     TRANSACTION_CATEGORIES, 
     PAYMENT_METHODS, 
@@ -156,7 +157,7 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
     return (
         <div className="fixed inset-0 z-50 bg-background-light flex flex-col animate-slide-up">
             <header className="flex items-center justify-between px-6 pt-safe-6 pb-4 bg-background-light/95 backdrop-blur-md sticky top-0 z-20">
-                <button onClick={onClose} className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-pink-50 text-text-main transition-colors"><span className="material-symbols-outlined">arrow_back</span></button>
+                <button onClick={onClose} className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-pink-50 text-text-main transition-colors"><AppIcon name="arrow_back" size={22} /></button>
                 <h2 className="text-text-main text-lg font-bold tracking-tight">{isEditing ? 'Editar Movimiento' : 'Nuevo Movimiento'}</h2>
                 <button className="w-10 h-10 opacity-0 pointer-events-none"></button>
             </header>
@@ -316,7 +317,7 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
                         </div>
                         <div className="space-y-1.5">
                             <label className="text-sm font-medium text-text-main ml-1">Categoría</label>
-                            <div className="grid grid-cols-2 gap-3 mt-2">{TRANSACTION_CATEGORIES.map((cat) => (<label key={cat.id} className="cursor-pointer relative group"><input type="radio" name="category" className="peer sr-only" checked={category === cat.id} onChange={() => setCategory(cat.id)} /><div className="flex flex-col items-center justify-center p-3 rounded-xl border border-pink-100 bg-gray-50 peer-checked:bg-pink-50 peer-checked:border-primary peer-checked:text-primary transition-all"><span className={`material-symbols-outlined mb-1 ${category === cat.id ? 'text-primary' : 'text-gray-400'}`}>{cat.icon}</span><span className="text-xs font-medium">{cat.name}</span></div></label>))}</div>
+                            <div className="grid grid-cols-2 gap-3 mt-2">{TRANSACTION_CATEGORIES.map((cat) => (<label key={cat.id} className="cursor-pointer relative group"><input type="radio" name="category" className="peer sr-only" checked={category === cat.id} onChange={() => setCategory(cat.id)} /><div className="flex flex-col items-center justify-center p-3 rounded-xl border border-pink-100 bg-gray-50 peer-checked:bg-pink-50 peer-checked:border-primary peer-checked:text-primary transition-all"><AppIcon name={cat.icon} size={22} className={`mb-1 ${category === cat.id ? 'text-primary' : 'text-gray-400'}`} /><span className="text-xs font-medium">{cat.name}</span></div></label>))}</div>
                         </div>
                     </div>
                     <div className="flex flex-col gap-3">
@@ -328,12 +329,12 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
                             {isSaving ? (
                                 <>
                                     <span>Guardando...</span>
-                                    <span className="material-symbols-outlined animate-spin">progress_activity</span>
+                                    <AppIcon name="progress_activity" size={20} className="animate-spin" />
                                 </>
                             ) : (
                                 <>
                                     <span>{isEditing ? 'Guardar Cambios' : 'Guardar'}</span>
-                                    <span className="material-symbols-outlined">check</span>
+                                    <AppIcon name="check" size={20} />
                                 </>
                             )}
                         </button>

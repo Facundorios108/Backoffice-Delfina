@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import AppIcon from '../components/AppIcon';
 import { STOCK_CATEGORIES } from '../constants';
 
 function StockView({ items, onItemClick, onOpenHistory, showToast }) {
@@ -130,14 +131,14 @@ function StockView({ items, onItemClick, onOpenHistory, showToast }) {
                 </div>
                 <div className="flex gap-2">
                     <button onClick={exportToCSV} className="relative flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm border border-pink-100 text-text-main hover:text-primary hover:bg-pink-50 transition-all active:scale-95" title="Exportar Stock a CSV">
-                        <span className="material-symbols-outlined !text-[24px]">download</span>
+                        <AppIcon name="download" size={22} />
                     </button>
                     <button onClick={onOpenHistory} className="relative flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm border border-pink-100 text-primary hover:bg-pink-50 transition-all active:scale-95">
-                        <span className="material-symbols-outlined !text-[24px]">history</span>
+                        <AppIcon name="history" size={22} />
                     </button>
                     <div className="relative">
                         <button onClick={() => setShowNotifications(!showNotifications)} className="relative flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm border border-pink-100 text-text-main transition-transform active:scale-95 hover:text-primary hover:bg-pink-50">
-                            <span className="material-symbols-outlined !text-[24px]">notifications</span>
+                            <AppIcon name="notifications" size={22} />
                             {unreadNotifications.length > 0 && (
                                 <span className="absolute top-2.5 right-3 h-2 w-2 rounded-full bg-primary ring-2 ring-white animate-pulse"></span>
                             )}
@@ -154,7 +155,7 @@ function StockView({ items, onItemClick, onOpenHistory, showToast }) {
                                     {unreadNotifications.length === 0 ? (
                                         <div className="flex flex-col items-center justify-center py-8 text-center px-4">
                                             <div className="h-12 w-12 rounded-full bg-pink-50 flex items-center justify-center mb-3">
-                                                <span className="material-symbols-outlined text-primary !text-[24px]">notifications_paused</span>
+                                                <AppIcon name="notifications_paused" size={24} className="text-primary" />
                                             </div>
                                             <p className="text-text-main font-semibold text-sm">¡Todo al día!</p>
                                             <p className="text-text-muted text-xs mt-1 leading-relaxed">No tienes notificaciones<br/>nuevas en este momento.</p>
@@ -166,14 +167,14 @@ function StockView({ items, onItemClick, onOpenHistory, showToast }) {
                                                 return (
                                                     <div key={item.id} onClick={() => handleNotificationClick(item)} className="p-3 border-b border-pink-50 hover:bg-pink-50/50 cursor-pointer flex gap-3 transition-colors last:border-b-0 active:bg-pink-100">
                                                         <div className="h-10 w-10 shrink-0 rounded-full bg-red-50 text-red-500 flex items-center justify-center shadow-sm">
-                                                            <span className="material-symbols-outlined !text-[20px]">warning</span>
+                                                            <AppIcon name="warning" size={20} />
                                                         </div>
                                                         <div className="flex-1 flex flex-col justify-center">
                                                             <p className="text-sm font-bold text-text-main line-clamp-1">{item.name} <span className="text-text-muted text-xs font-normal">({catName})</span></p>
                                                             <p className="text-xs text-text-muted font-medium mt-0.5">Stock crítico: <span className="text-red-500 font-bold">{item.totalStock}</span> unidades</p>
                                                         </div>
                                                         <div className="flex items-center">
-                                                            <span className="material-symbols-outlined text-pink-300 !text-[16px]">chevron_right</span>
+                                                            <AppIcon name="chevron_right" size={16} className="text-pink-300" />
                                                         </div>
                                                     </div>
                                                 );
@@ -190,7 +191,7 @@ function StockView({ items, onItemClick, onOpenHistory, showToast }) {
             <main ref={scrollRef} className="flex-1 overflow-y-auto px-6 py-2 space-y-6 pb-24 hide-scrollbar animate-fade-in">
                 <section className="flex gap-3">
                     <div className="relative flex-1">
-                        <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-pink-300">search</span>
+                        <AppIcon name="search" size={20} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-pink-300" />
                         <input
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -200,7 +201,7 @@ function StockView({ items, onItemClick, onOpenHistory, showToast }) {
                         />
                     </div>
                     <button onClick={() => setSearch('')} className="bg-white h-[52px] w-[52px] flex items-center justify-center rounded-2xl shadow-soft text-primary hover:bg-pink-50 transition-colors">
-                        <span className="material-symbols-outlined">restart_alt</span>
+                        <AppIcon name="restart_alt" size={22} />
                     </button>
                 </section>
 
@@ -210,7 +211,7 @@ function StockView({ items, onItemClick, onOpenHistory, showToast }) {
                         <span className="text-pink-100 text-xs font-medium uppercase tracking-wider">Total Unidades</span>
                         <p className="text-3xl font-bold mt-1 tabular-nums">{stats.totalItems}</p>
                         <div className="flex items-center gap-1 mt-3 text-xs bg-white/20 w-fit px-2 py-1 rounded-lg backdrop-blur-sm">
-                            <span className="material-symbols-outlined !text-[14px]">check_circle</span>
+                            <AppIcon name="check_circle" size={14} />
                             <span>Inventario OK</span>
                         </div>
                     </div>
@@ -261,7 +262,7 @@ function StockView({ items, onItemClick, onOpenHistory, showToast }) {
                             return (
                                 <div key={item.id} onClick={() => onItemClick(item)} className="bg-white p-3 rounded-2xl shadow-soft border border-pink-50 flex items-center gap-4 transition-transform active:scale-[0.99] cursor-pointer">
                                     <div className="h-20 w-20 shrink-0 rounded-xl overflow-hidden relative bg-gray-100 flex items-center justify-center text-primary">
-                                        <span className="material-symbols-outlined !text-[32px]">checkroom</span>
+                                        <AppIcon name="checkroom" size={32} />
                                         {item.category && (
                                             <div className="absolute bottom-1 right-1 px-2 py-0.5 rounded-md text-[10px] font-bold shadow-sm" style={{
                                                 backgroundColor: colorCodes[item.category],
@@ -281,13 +282,13 @@ function StockView({ items, onItemClick, onOpenHistory, showToast }) {
                                                 </div>
                                                 {totalStock <= 3 && (
                                                     <span className="bg-orange-100 text-orange-600 border border-orange-200 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center shadow-sm">
-                                                        <span className="material-symbols-outlined !text-[12px] mr-0.5">warning</span>
+                                                        <AppIcon name="warning" size={12} className="mr-0.5" />
                                                         BAJO
                                                     </span>
                                                 )}
                                             </div>
                                             <button className="text-gray-300 hover:text-primary">
-                                                <span className="material-symbols-outlined !text-[20px]">edit</span>
+                                                <AppIcon name="edit" size={20} />
                                             </button>
                                         </div>
                                         <div className="flex items-end justify-between mt-3">

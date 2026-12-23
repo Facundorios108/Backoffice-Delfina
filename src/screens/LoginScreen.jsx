@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import AppIcon from '../components/AppIcon';
 
 function LoginScreen({ onLoginGoogle, onLoginGuest, onLoginEmail, onRegisterEmail }) {
     const [email, setEmail] = useState('');
@@ -53,7 +54,7 @@ function LoginScreen({ onLoginGoogle, onLoginGuest, onLoginEmail, onRegisterEmai
                 <form onSubmit={handleSubmit} className="space-y-4">
                     {error && (
                         <div className="p-3 bg-red-50 border border-red-100 text-red-500 rounded-xl text-xs font-semibold flex items-center gap-2">
-                            <span className="material-symbols-outlined !text-[16px]">error</span>
+                            <AppIcon name="error" size={16} />
                             <span>{error}</span>
                         </div>
                     )}
@@ -61,7 +62,7 @@ function LoginScreen({ onLoginGoogle, onLoginGuest, onLoginEmail, onRegisterEmai
                     <div className="space-y-1.5">
                         <label className="text-xs font-bold text-text-main ml-1 uppercase tracking-wide">Correo Electrónico</label>
                         <div className="relative">
-                            <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 !text-[20px]">mail</span>
+                            <AppIcon name="mail" size={20} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
                             <input 
                                 type="email" 
                                 value={email} 
@@ -76,7 +77,7 @@ function LoginScreen({ onLoginGoogle, onLoginGuest, onLoginEmail, onRegisterEmai
                     <div className="space-y-1.5">
                         <label className="text-xs font-bold text-text-main ml-1 uppercase tracking-wide">Contraseña</label>
                         <div className="relative">
-                            <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 !text-[20px]">lock</span>
+                            <AppIcon name="lock" size={20} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
                             <input 
                                 type="password" 
                                 value={password} 
@@ -94,7 +95,7 @@ function LoginScreen({ onLoginGoogle, onLoginGuest, onLoginEmail, onRegisterEmai
                         className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 text-sm active:scale-[0.98] mt-2 disabled:opacity-55"
                     >
                         <span>{loading ? 'Procesando...' : isRegister ? 'Registrarse' : 'Ingresar'}</span>
-                        <span className="material-symbols-outlined !text-[18px]">arrow_forward</span>
+                        <AppIcon name="arrow_forward" size={18} />
                     </button>
                 </form>
 
@@ -121,7 +122,12 @@ function LoginScreen({ onLoginGoogle, onLoginGuest, onLoginEmail, onRegisterEmai
                     onClick={onLoginGoogle}
                     className="w-full bg-white hover:bg-gray-50 border border-gray-200 text-text-main font-bold py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-3 text-sm active:scale-[0.98] shadow-sm"
                 >
-                    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google Logo" className="w-5 h-5 object-contain" />
+                    <svg className="w-5 h-5 shrink-0" viewBox="0 0 48 48" aria-hidden="true">
+                        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                    </svg>
                     <span>Iniciar Sesión con Google</span>
                 </button>
 
@@ -138,7 +144,7 @@ function LoginScreen({ onLoginGoogle, onLoginGuest, onLoginEmail, onRegisterEmai
                     onClick={onLoginGuest}
                     className="w-full bg-pink-50/50 hover:bg-pink-100/50 border border-dashed border-pink-200 text-primary font-bold py-3 px-6 rounded-xl transition-all flex items-center justify-center gap-2 text-sm active:scale-[0.98]"
                 >
-                    <span className="material-symbols-outlined !text-[20px] text-primary">cloud_queue</span>
+                    <AppIcon name="cloud_queue" size={20} className="text-primary" />
                     <span>Modo Invitado</span>
                 </button>
             </div>

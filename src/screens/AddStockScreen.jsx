@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import AppIcon from '../components/AppIcon';
 import { PRODUCT_TYPES, STOCK_CATEGORIES } from '../constants';
 
 function AddStockScreen({ onClose, onSave, onDelete, initialData, isSaving = false, showToast, showCustomConfirm }) {
@@ -42,10 +43,10 @@ function AddStockScreen({ onClose, onSave, onDelete, initialData, isSaving = fal
         <div className="fixed inset-0 z-50 bg-background-light flex flex-col animate-slide-up">
             <header className="flex items-center justify-between px-6 pt-safe-6 pb-4 bg-background-light/95 backdrop-blur-md sticky top-0 z-20">
                 <button onClick={onClose} className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-pink-50 text-text-main transition-colors">
-                    <span className="material-symbols-outlined">arrow_back</span>
+                    <AppIcon name="arrow_back" size={22} />
                 </button>
                 <h2 className="text-text-main text-lg font-bold tracking-tight">{isEditing ? 'Editar Producto' : 'Nuevo Producto'}</h2>
-                <button className="w-10 h-10 opacity-0 pointer-events-none"><span className="material-symbols-outlined">more_vert</span></button>
+                <button className="w-10 h-10 opacity-0 pointer-events-none"><AppIcon name="more_vert" size={22} /></button>
             </header>
             <main className="flex-1 overflow-y-auto px-6 py-2 space-y-6 pb-32">
                 <form onSubmit={handleSubmit} className="space-y-6">
@@ -109,7 +110,7 @@ function AddStockScreen({ onClose, onSave, onDelete, initialData, isSaving = fal
                     {/* Descripción para el historial (opcional) */}
                     <div className="bg-pink-50/50 rounded-2xl shadow-sm p-6 space-y-3 border border-pink-100">
                         <div className="flex items-center gap-2">
-                            <span className="material-symbols-outlined text-primary !text-[20px]">history</span>
+                            <AppIcon name="history" size={20} className="text-primary" />
                             <label className="text-sm font-medium text-text-main">Nota para el Historial (Opcional)</label>
                         </div>
                         <input
@@ -130,12 +131,12 @@ function AddStockScreen({ onClose, onSave, onDelete, initialData, isSaving = fal
                             {isSaving ? (
                                 <>
                                     <span>Guardando...</span>
-                                    <span className="material-symbols-outlined animate-spin">progress_activity</span>
+                                    <AppIcon name="progress_activity" size={20} className="animate-spin" />
                                 </>
                             ) : (
                                 <>
                                     <span>{isEditing ? 'Guardar Cambios' : 'Crear Producto'}</span>
-                                    <span className="material-symbols-outlined">check</span>
+                                    <AppIcon name="check" size={20} />
                                 </>
                             )}
                         </button>
@@ -159,7 +160,7 @@ function AddStockScreen({ onClose, onSave, onDelete, initialData, isSaving = fal
                                 className="w-full bg-red-50 text-red-500 font-bold py-4 px-6 rounded-2xl border border-red-100 active:scale-[0.98] transition-all flex items-center justify-center gap-2 text-lg hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 <span>Eliminar Producto</span>
-                                <span className="material-symbols-outlined">delete</span>
+                                <AppIcon name="delete" size={20} />
                             </button>
                         )}
                     </div>

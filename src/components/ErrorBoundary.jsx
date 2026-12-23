@@ -1,4 +1,5 @@
 import React from 'react';
+import AppIcon from './AppIcon';
 
 class ErrorBoundary extends React.Component {
     constructor(props) {
@@ -27,7 +28,7 @@ class ErrorBoundary extends React.Component {
                 <div className="min-h-dvh w-full bg-background-light flex items-center justify-center px-6 pt-safe-6 pb-safe-4">
                     <div className="w-full max-w-sm bg-white rounded-3xl shadow-soft border border-pink-100 p-8 text-center space-y-5">
                         <div className="w-16 h-16 mx-auto rounded-2xl bg-pink-50 text-primary flex items-center justify-center">
-                            <span className="material-symbols-outlined !text-[34px]">error_outline</span>
+                            <AppIcon name="error_outline" size={34} />
                         </div>
                         <div className="space-y-2">
                             <h1 className="text-lg font-bold text-text-main">Algo salió mal</h1>

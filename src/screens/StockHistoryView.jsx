@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import AppIcon from '../components/AppIcon';
 
 function StockHistoryView({ onClose, history, isLoading = false }) {
     const [visibleCount, setVisibleCount] = useState(50);
@@ -54,7 +55,7 @@ function StockHistoryView({ onClose, history, isLoading = false }) {
         <div className="fixed inset-0 z-50 bg-background-light flex flex-col animate-slide-up">
             <header className="flex items-center justify-between px-6 pt-safe-6 pb-4 bg-background-light/95 backdrop-blur-md sticky top-0 z-20">
                 <button onClick={onClose} className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-pink-50 text-text-main transition-colors">
-                    <span className="material-symbols-outlined">arrow_back</span>
+                    <AppIcon name="arrow_back" size={22} />
                 </button>
                 <h2 className="text-text-main text-lg font-bold tracking-tight">Historial de Stock</h2>
                 <button className="w-10 h-10 opacity-0 pointer-events-none"></button>
@@ -76,7 +77,7 @@ function StockHistoryView({ onClose, history, isLoading = false }) {
                     ))
                 ) : history.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-20 text-center">
-                        <span className="material-symbols-outlined text-6xl text-gray-300 mb-4">history</span>
+                        <AppIcon name="history" size={56} className="text-gray-300 mb-4" />
                         <p className="text-text-muted text-sm">No hay movimientos registrados aún</p>
                     </div>
                 ) : (
@@ -85,7 +86,7 @@ function StockHistoryView({ onClose, history, isLoading = false }) {
                         <div key={entry.id || index} className="bg-white rounded-2xl shadow-soft p-4 border border-pink-50">
                             <div className="flex items-start gap-3">
                                 <div className={`flex items-center justify-center w-10 h-10 rounded-full ${getActionColor(entry.action)}`}>
-                                    <span className="material-symbols-outlined !text-[20px]">{getActionIcon(entry.action)}</span>
+                                    <AppIcon name={getActionIcon(entry.action)} size={20} />
                                 </div>
                                 <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-2 mb-1">
@@ -106,7 +107,7 @@ function StockHistoryView({ onClose, history, isLoading = false }) {
                                                 <div key={idx} className="flex items-center gap-2 text-xs">
                                                     <span className="font-medium text-text-main">Talle {change.size}:</span>
                                                     <span className="text-text-muted">{change.oldValue}</span>
-                                                    <span className="material-symbols-outlined !text-[14px] text-primary">arrow_forward</span>
+                                                    <AppIcon name="arrow_forward" size={14} className="text-primary" />
                                                     <span className={`font-bold ${change.difference > 0 ? 'text-green-600' : 'text-red-600'}`}>
                                                         {change.newValue}
                                                     </span>

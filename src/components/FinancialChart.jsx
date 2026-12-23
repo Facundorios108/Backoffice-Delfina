@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef } from 'react';
+import AppIcon from './AppIcon';
 
 function FinancialChart({ transactions }) {
     const [hoveredPoint, setHoveredPoint] = useState(null);
@@ -152,7 +153,7 @@ function FinancialChart({ transactions }) {
     if (!transactions || transactions.length === 0) {
         return (
             <div className="h-64 w-full flex flex-col items-center justify-center text-text-muted bg-gray-50 rounded-xl border border-dashed border-gray-200">
-                <span className="material-symbols-outlined text-4xl mb-2 opacity-50">bar_chart</span>
+                <AppIcon name="bar_chart" size={36} className="mb-2 opacity-50" />
                 <p className="text-sm font-medium">Sin datos suficientes</p>
             </div>
         );
@@ -164,7 +165,7 @@ function FinancialChart({ transactions }) {
             <div className="flex justify-between items-center mb-4">
                 <div>
                     <h3 className="text-text-main font-bold text-lg flex items-center gap-1.5">
-                        <span className="material-symbols-outlined !text-[20px] text-primary">insights</span>
+                        <AppIcon name="insights" size={20} className="text-primary" />
                         Evolución
                     </h3>
                     <p className="text-xs text-text-muted mt-0.5">Balance diario · Últimos 30 días</p>

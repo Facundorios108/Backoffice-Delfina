@@ -1,4 +1,5 @@
 import React from 'react';
+import AppIcon from './AppIcon';
 
 const TOAST_STYLES = {
     success: {
@@ -40,9 +41,7 @@ export default function ToastContainer({ toasts, onDismiss }) {
                         onClick={() => onDismiss(toast.id)}
                         className={`pointer-events-auto w-full max-w-sm flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl backdrop-blur-md border text-left text-xs font-semibold animate-fade-in-up transition-transform active:scale-[0.98] ${style.container}`}
                     >
-                        <span className={`material-symbols-outlined !text-[20px] shrink-0 ${style.iconColor}`}>
-                            {style.icon}
-                        </span>
+                        <AppIcon name={style.icon} size={20} className={style.iconColor} />
                         <span className="flex-1 leading-snug">{toast.message}</span>
                     </button>
                 );

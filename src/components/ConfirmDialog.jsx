@@ -1,4 +1,5 @@
 import React from 'react';
+import AppIcon from './AppIcon';
 
 export default function ConfirmDialog({ dialog, onClose }) {
     if (!dialog) return null;
@@ -27,7 +28,7 @@ export default function ConfirmDialog({ dialog, onClose }) {
             <div className="bg-white rounded-3xl shadow-2xl p-6 max-w-sm w-full border border-pink-100/50 animate-slide-up">
                 <div className="flex items-center gap-3 mb-4">
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${iconBg}`}>
-                        <span className="material-symbols-outlined !text-[24px]">{iconName}</span>
+                        <AppIcon name={iconName} size={24} />
                     </div>
                     <h4 className="text-base font-bold text-text-main">{dialog.title}</h4>
                 </div>

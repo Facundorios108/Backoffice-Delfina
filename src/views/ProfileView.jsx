@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import AppIcon from '../components/AppIcon';
 import { 
     TRANSACTION_CATEGORIES, 
     PAYMENT_METHODS, 
@@ -448,11 +449,11 @@ export default function ProfileView({
                                 <img src={user.photoURL} alt="Avatar" className="w-16 h-16 rounded-3xl border-2 border-primary/20 shadow-md object-cover group-hover:opacity-75 transition-opacity" />
                             ) : (
                                 <div className="w-16 h-16 rounded-3xl bg-pink-50 flex items-center justify-center text-primary border border-pink-100 shadow-inner group-hover:opacity-75 transition-opacity">
-                                    <span className="material-symbols-outlined !text-[36px]">account_circle</span>
+                                    <AppIcon name="account_circle" size={36} />
                                 </div>
                             )}
                             <div className="absolute inset-0 flex items-center justify-center bg-black/45 text-white rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity">
-                                <span className="material-symbols-outlined !text-[20px]">photo_camera</span>
+                                <AppIcon name="photo_camera" size={20} />
                             </div>
                             <input 
                                 type="file" 
@@ -479,10 +480,10 @@ export default function ProfileView({
                                             }}
                                         />
                                         <button onClick={handleSaveName} className="p-1 text-green-500 hover:text-green-600 transition-colors shrink-0 active:scale-90" title="Guardar">
-                                            <span className="material-symbols-outlined !text-[18px]">check</span>
+                                            <AppIcon name="check" size={18} />
                                         </button>
                                         <button onClick={() => setIsEditingName(false)} className="p-1 text-red-500 hover:text-red-600 transition-colors shrink-0 active:scale-90" title="Cancelar">
-                                            <span className="material-symbols-outlined !text-[18px]">close</span>
+                                            <AppIcon name="close" size={18} />
                                         </button>
                                     </div>
                                 ) : (
@@ -497,7 +498,7 @@ export default function ProfileView({
                                                 className="opacity-80 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity p-0.5 hover:bg-pink-50 rounded text-text-muted hover:text-primary shrink-0 active:scale-90" 
                                                 title="Editar nombre"
                                             >
-                                                <span className="material-symbols-outlined !text-[16px]">edit</span>
+                                                <AppIcon name="edit" size={16} />
                                             </button>
                                         )}
                                     </>
@@ -511,12 +512,12 @@ export default function ProfileView({
                             <div className="flex items-center mt-2.5">
                                 {user && user.isAnonymous ? (
                                     <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-pink-50 border border-pink-100 text-primary text-[10px] font-bold">
-                                        <span className="material-symbols-outlined !text-[12px]">cloud_upload</span>
+                                        <AppIcon name="cloud_upload" size={12} />
                                         <span>Datos No Asegurados</span>
                                     </div>
                                 ) : (
                                     <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-green-50 border border-green-100 text-green-600 text-[10px] font-bold">
-                                        <span className="material-symbols-outlined !text-[12px]">cloud_done</span>
+                                        <AppIcon name="cloud_done" size={12} />
                                         <span>Cuenta Sincronizada con Google</span>
                                     </div>
                                 )}
@@ -533,7 +534,7 @@ export default function ProfileView({
                                     onClick={onOpenAuthModal} 
                                     className="flex-1 flex items-center justify-center gap-2 text-xs font-bold text-white bg-primary hover:bg-primary-dark py-3.5 px-4 rounded-xl shadow-md transition-all active:scale-[0.98]"
                                 >
-                                    <span className="material-symbols-outlined !text-[16px]">cloud_upload</span>
+                                    <AppIcon name="cloud_upload" size={16} />
                                     <span>Asegurar mis Datos</span>
                                 </button>
                                 <button 
@@ -541,7 +542,7 @@ export default function ProfileView({
                                     className="flex items-center justify-center h-12 w-12 rounded-xl bg-gray-50 border border-gray-100 hover:bg-red-50 hover:text-red-500 hover:border-red-100 text-text-muted transition-colors active:scale-95 shadow-sm"
                                     title="Cerrar Sesión"
                                 >
-                                    <span className="material-symbols-outlined !text-[20px]">logout</span>
+                                    <AppIcon name="logout" size={20} />
                                 </button>
                             </>
                         ) : (
@@ -549,7 +550,7 @@ export default function ProfileView({
                                 onClick={() => showCustomConfirm('Cerrar Sesión', '¿Estás seguro de que deseas salir de tu cuenta?', onLogout)} 
                                 className="w-full flex items-center justify-center gap-2 text-xs font-bold text-text-main bg-gray-50 hover:bg-red-50 hover:text-red-500 hover:border-red-100 border border-gray-100 py-3.5 px-4 rounded-xl transition-all active:scale-[0.98] shadow-sm"
                             >
-                                <span className="material-symbols-outlined !text-[18px]">logout</span>
+                                <AppIcon name="logout" size={18} />
                                 <span>Cerrar Sesión</span>
                             </button>
                         )}
@@ -564,7 +565,7 @@ export default function ProfileView({
                         <div className="flex items-center justify-between gap-4">
                             <div className="flex items-center gap-3 flex-1">
                                 <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary to-pink-600 flex items-center justify-center shrink-0">
-                                    <span className="material-symbols-outlined text-white !text-[26px]">fingerprint</span>
+                                    <AppIcon name="fingerprint" size={26} className="text-white" />
                                 </div>
                                 <div className="flex-1 min-w-0">
                                     <h4 className="text-sm font-bold text-text-main">Face ID / Touch ID</h4>
@@ -600,7 +601,7 @@ export default function ProfileView({
 
                         {window.PublicKeyCredential === undefined && (
                             <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-xl flex items-start gap-2">
-                                <span className="material-symbols-outlined text-yellow-600 !text-[18px] shrink-0 mt-0.5">warning</span>
+                                <AppIcon name="warning" size={18} className="text-yellow-600 mt-0.5" />
                                 <p className="text-xs text-yellow-800 leading-relaxed">
                                     Tu navegador no soporta autenticación biométrica. Usa Safari (iOS) o Chrome (Android).
                                 </p>
@@ -613,7 +614,7 @@ export default function ProfileView({
                         <div className="flex items-center justify-between gap-4">
                             <div className="flex items-center gap-3 flex-1">
                                 <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center shrink-0">
-                                    <span className="material-symbols-outlined text-white !text-[26px]">pin</span>
+                                    <AppIcon name="pin" size={26} className="text-white" />
                                 </div>
                                 <div className="flex-1 min-w-0">
                                     <h4 className="text-sm font-bold text-text-main">PIN de Respaldo</h4>
@@ -655,7 +656,7 @@ export default function ProfileView({
                                             className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors active:scale-95"
                                             title="Eliminar PIN"
                                         >
-                                            <span className="material-symbols-outlined !text-[18px]">delete</span>
+                                            <AppIcon name="delete" size={18} />
                                         </button>
                                     </>
                                 ) : (
@@ -683,7 +684,7 @@ export default function ProfileView({
                                 onClick={handleExportTransactions} 
                                 className="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl bg-gray-50/70 border border-gray-100 hover:bg-pink-50/40 hover:border-primary/20 text-text-main transition-all group active:scale-[0.97]"
                             >
-                                <span className="material-symbols-outlined !text-[26px] text-green-500 group-hover:scale-110 transition-transform">receipt_long</span>
+                                <AppIcon name="receipt_long" size={26} className="text-green-500 group-hover:scale-110 transition-transform" />
                                 <span className="text-[11px] font-bold text-center">Exportar Finanzas</span>
                             </button>
                             
@@ -691,7 +692,7 @@ export default function ProfileView({
                                 onClick={handleExportStock} 
                                 className="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl bg-gray-50/70 border border-gray-100 hover:bg-pink-50/40 hover:border-primary/20 text-text-main transition-all group active:scale-[0.97]"
                             >
-                                <span className="material-symbols-outlined !text-[26px] text-primary group-hover:scale-110 transition-transform">inventory_2</span>
+                                <AppIcon name="inventory_2" size={26} className="text-primary group-hover:scale-110 transition-transform" />
                                 <span className="text-[11px] font-bold text-center">Exportar Stock</span>
                             </button>
                         </div>
@@ -898,8 +899,8 @@ export default function ProfileView({
                                         <div key={item.id} className="flex justify-between items-center px-3 py-2 rounded-xl bg-gray-50 border border-gray-100 text-xs">
                                             <div className="flex items-center gap-2 min-w-0">
                                                 {selectedListKey === 'transactionCategories' && (
-                                                    <span className="material-symbols-outlined !text-[16px] text-primary bg-pink-50 p-1.5 rounded-lg shrink-0">
-                                                        {item.icon || 'category'}
+                                                    <span className="text-primary bg-pink-50 p-1.5 rounded-lg shrink-0 flex items-center justify-center">
+                                                        <AppIcon name={item.icon || 'category'} size={16} />
                                                     </span>
                                                 )}
                                                 {selectedListKey === 'stockCategories' && (
@@ -927,7 +928,7 @@ export default function ProfileView({
                                                     }}
                                                     className="text-text-muted hover:text-primary p-1 active:scale-95"
                                                 >
-                                                    <span className="material-symbols-outlined !text-[16px]">edit</span>
+                                                    <AppIcon name="edit" size={16} />
                                                 </button>
                                                 
                                                 {/* Delete Button */}
@@ -936,7 +937,7 @@ export default function ProfileView({
                                                     onClick={() => handleDeleteItem(item.id)}
                                                     className="text-text-muted hover:text-red-500 p-1 active:scale-95"
                                                 >
-                                                    <span className="material-symbols-outlined !text-[16px]">delete</span>
+                                                    <AppIcon name="delete" size={16} />
                                                 </button>
                                             </div>
                                         </div>
@@ -953,7 +954,7 @@ export default function ProfileView({
                                     isSavingSettings ? 'bg-primary/70 cursor-not-allowed' : 'bg-primary hover:bg-primary-dark'
                                 }`}
                             >
-                                <span className="material-symbols-outlined !text-[16px]">save</span>
+                                <AppIcon name="save" size={16} />
                                 <span>{isSavingSettings ? 'Guardando Ajustes...' : 'Guardar Ajustes de Sala de Control'}</span>
                             </button>
                         </div>
@@ -997,7 +998,7 @@ export default function ProfileView({
                                 isSubmittingTicket ? 'bg-primary/70 cursor-not-allowed' : 'bg-primary hover:bg-primary-dark'
                             }`}
                         >
-                            <span className="material-symbols-outlined !text-[16px]">mail</span>
+                            <AppIcon name="mail" size={16} />
                             <span>{isSubmittingTicket ? 'Enviando...' : 'Enviar Ticket & Contactar'}</span>
                         </button>
                     </form>
@@ -1021,7 +1022,7 @@ export default function ProfileView({
                     <div className="flex justify-between items-center text-xs">
                         <span className="text-text-muted font-medium">Sincronización Offline</span>
                         <span className="font-bold text-green-600 flex items-center gap-1">
-                            <span className="material-symbols-outlined !text-[14px]">save</span>
+                            <AppIcon name="save" size={14} />
                             <span>Local + Nube Activa</span>
                         </span>
                     </div>
@@ -1045,7 +1046,7 @@ export default function ProfileView({
                     <div className="bg-white rounded-3xl shadow-2xl p-6 max-w-sm w-full border border-pink-100/50 animate-slide-up">
                         <div className="flex items-center gap-3 mb-4">
                             <div className="w-10 h-10 rounded-full bg-purple-50 flex items-center justify-center">
-                                <span className="material-symbols-outlined text-purple-600 !text-[24px]">pin</span>
+                                <AppIcon name="pin" size={24} className="text-purple-600" />
                             </div>
                             <h4 className="text-base font-bold text-text-main">
                                 {pinModalMode === 'create' ? 'Configurar PIN' : 'Cambiar PIN'}

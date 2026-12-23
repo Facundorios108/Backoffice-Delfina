@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import AppIcon from '../components/AppIcon';
 import DashboardTransactionItem from '../components/DashboardTransactionItem';
 import FinancialChart from '../components/FinancialChart';
 
@@ -44,15 +45,20 @@ function DashboardView({ stats, transactions, onTransactionClick, onViewAll, onO
                         <div className="relative z-10">
                             <div className="flex justify-between items-start">
                                 <span className="text-pink-100 text-sm font-medium uppercase tracking-wider">Balance Total</span>
-                                <span onClick={toggleBalanceVisibility} className="material-symbols-outlined text-pink-100 !text-[24px] cursor-pointer hover:text-white transition-colors">
-                                    {isBalanceHidden ? 'visibility_off' : 'visibility'}
-                                </span>
+                                <button
+                                    type="button"
+                                    onClick={toggleBalanceVisibility}
+                                    className="text-pink-100 hover:text-white transition-colors p-0.5"
+                                    aria-label={isBalanceHidden ? 'Mostrar balance' : 'Ocultar balance'}
+                                >
+                                    <AppIcon name={isBalanceHidden ? 'visibility_off' : 'visibility'} size={24} />
+                                </button>
                             </div>
                             <p className="text-[42px] font-bold tracking-tight leading-none mt-2 tabular-nums">
                                 {isBalanceHidden ? '***' : `$${stats.totalBalance.toLocaleString()}`}
                             </p>
                             <div className={`flex items-center gap-1.5 mt-4 text-xs w-fit px-3 py-1.5 rounded-xl backdrop-blur-md border border-white/10 ${stats.isBalanceUp ? 'bg-white/20' : 'bg-red-900/30'}`}>
-                                <span className="material-symbols-outlined !text-[16px]">{stats.isBalanceUp ? 'trending_up' : 'trending_down'}</span>
+                                <AppIcon name={stats.isBalanceUp ? 'trending_up' : 'trending_down'} size={16} />
                                 <span className="font-medium tabular-nums">{stats.balanceGrowth > 0 ? '+' : ''}{stats.balanceGrowth}% vs mes anterior</span>
                             </div>
                         </div>
@@ -61,7 +67,7 @@ function DashboardView({ stats, transactions, onTransactionClick, onViewAll, onO
                         <div onClick={() => onNavigateToTransactions && onNavigateToTransactions({ type: 'income', date: 'month' })} className="bg-white/80 backdrop-blur-xl border border-white/60 rounded-3xl p-5 shadow-sm flex flex-col justify-between h-[165px] cursor-pointer hover:shadow-md transition-shadow active:scale-[0.98]">
                             <div className="flex justify-between items-start">
                                 <div className="bg-green-100/80 text-green-600 w-10 h-10 flex items-center justify-center rounded-2xl">
-                                    <span className="material-symbols-outlined !text-[24px]">arrow_downward</span>
+                                    <AppIcon name="arrow_downward" size={24} />
                                 </div>
                                 <span className={`text-xs font-bold px-2 py-1 rounded-xl tabular-nums ${stats.isIncomeUp ? 'text-green-600 bg-green-50' : 'text-red-600 bg-red-50'}`}>{stats.isIncomeUp ? '+' : ''}{stats.incomeGrowth}%</span>
                             </div>
@@ -70,7 +76,7 @@ function DashboardView({ stats, transactions, onTransactionClick, onViewAll, onO
                         <div onClick={() => onNavigateToTransactions && onNavigateToTransactions({ type: 'expense', date: 'month' })} className="bg-white/80 backdrop-blur-xl border border-white/60 rounded-3xl p-5 shadow-sm flex flex-col justify-between h-[165px] cursor-pointer hover:shadow-md transition-shadow active:scale-[0.98]">
                             <div className="flex justify-between items-start">
                                 <div className="bg-orange-100/80 text-orange-600 w-10 h-10 flex items-center justify-center rounded-2xl">
-                                    <span className="material-symbols-outlined !text-[24px]">arrow_upward</span>
+                                    <AppIcon name="arrow_upward" size={24} />
                                 </div>
                                 <span className={`text-xs font-bold px-2 py-1 rounded-xl tabular-nums ${stats.isExpenseUp ? 'text-orange-600 bg-orange-50' : 'text-green-600 bg-green-50'}`}>{stats.isExpenseUp ? '+' : ''}{stats.expenseGrowth}%</span>
                             </div>
@@ -82,11 +88,11 @@ function DashboardView({ stats, transactions, onTransactionClick, onViewAll, onO
                             <div className="absolute right-0 top-0 w-32 h-32 bg-white/10 rounded-full -mr-12 -mt-12 pointer-events-none"></div>
                             <div className="relative z-10 flex items-center justify-between">
                                 <span className="text-white text-sm font-bold">Analytics</span>
-                                <span className="material-symbols-outlined text-white !text-[28px]">analytics</span>
+                                <AppIcon name="analytics" size={28} className="text-white" />
                             </div>
                             <div className="relative z-10 flex items-center gap-1 text-white/80 text-xs">
                                 <span>Ver estadísticas</span>
-                                <span className="material-symbols-outlined !text-[16px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                                <AppIcon name="arrow_forward" size={16} className="group-hover:translate-x-1 transition-transform" />
                             </div>
                         </div>
                         <div onClick={onOpenProductionTasks} className="relative bg-gradient-to-br from-primary/90 to-pink-600/90 backdrop-blur-md border border-white/20 rounded-3xl p-6 shadow-[0_8px_20px_-4px_rgba(244,37,140,0.3)] hover:shadow-xl transition-all cursor-pointer active:scale-[0.98] flex flex-col justify-between h-[120px] group overflow-hidden">
@@ -98,11 +104,11 @@ function DashboardView({ stats, transactions, onTransactionClick, onViewAll, onO
                             <div className="absolute right-0 top-0 w-32 h-32 bg-white/10 rounded-full -mr-12 -mt-12 pointer-events-none"></div>
                             <div className="relative z-10 flex items-center justify-between">
                                 <span className="text-white text-sm font-bold">To-Do List</span>
-                                <span className="material-symbols-outlined text-white !text-[28px]">checklist</span>
+                                <AppIcon name="checklist" size={28} className="text-white" />
                             </div>
                             <div className="relative z-10 flex items-center gap-1 text-white/80 text-xs">
                                 <span>Ver producción</span>
-                                <span className="material-symbols-outlined !text-[16px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                                <AppIcon name="arrow_forward" size={16} className="group-hover:translate-x-1 transition-transform" />
                             </div>
                         </div>
                     </div>

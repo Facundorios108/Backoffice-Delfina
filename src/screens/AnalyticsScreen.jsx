@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef } from 'react';
+import AppIcon from '../components/AppIcon';
 import { STOCK_CATEGORIES } from '../constants';
 
 function AnalyticsScreen({ onClose, transactions, stockItems }) {
@@ -316,7 +317,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
         <div className="fixed inset-0 z-50 bg-background-light flex flex-col animate-slide-up">
             <header className="flex items-center justify-between px-6 pt-safe-6 pb-4 bg-background-light/95 backdrop-blur-md sticky top-0 z-20 border-b border-pink-100">
                 <button onClick={onClose} className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-pink-50 text-text-main transition-colors">
-                    <span className="material-symbols-outlined">arrow_back</span>
+                    <AppIcon name="arrow_back" size={22} />
                 </button>
                 <h2 className="text-text-main text-xl font-bold tracking-tight">Analytics</h2>
                 <div className="w-10 h-10"></div>
@@ -331,7 +332,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                                 <p className="text-sm font-medium text-green-100 mb-1">Ingresos Totales</p>
                                 <p className="text-3xl font-bold tabular-nums">${analyticsData.totalIncome.toLocaleString()}</p>
                             </div>
-                            <span className="material-symbols-outlined text-green-100 !text-[40px]">arrow_downward</span>
+                            <AppIcon name="arrow_downward" size={40} className="text-green-100" />
                         </div>
                     </div>
                     <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-2xl p-5 shadow-lg text-white">
@@ -340,7 +341,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                                 <p className="text-sm font-medium text-red-100 mb-1">Egresos Totales</p>
                                 <p className="text-3xl font-bold tabular-nums">${analyticsData.totalExpense.toLocaleString()}</p>
                             </div>
-                            <span className="material-symbols-outlined text-red-100 !text-[40px]">arrow_upward</span>
+                            <AppIcon name="arrow_upward" size={40} className="text-red-100" />
                         </div>
                     </div>
                     <div className="bg-gradient-to-br from-primary to-primary-dark rounded-2xl p-5 shadow-lg text-white">
@@ -349,7 +350,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                                 <p className="text-sm font-medium text-pink-100 mb-1">Balance Neto</p>
                                 <p className="text-3xl font-bold tabular-nums">${analyticsData.balance.toLocaleString()}</p>
                             </div>
-                            <span className="material-symbols-outlined text-pink-100 !text-[40px]">account_balance_wallet</span>
+                            <AppIcon name="account_balance_wallet" size={40} className="text-pink-100" />
                         </div>
                     </div>
                 </section>
@@ -533,7 +534,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                             <div className="flex items-start justify-between gap-4">
                                 <div className="flex items-center gap-3 flex-1 min-w-0">
                                     <div className="bg-blue-500 rounded-full p-2 shrink-0">
-                                        <span className="material-symbols-outlined text-white !text-[24px]">account_balance</span>
+                                        <AppIcon name="account_balance" size={24} className="text-white" />
                                     </div>
                                     <div className="min-w-0">
                                         <p className="text-sm font-semibold text-blue-600">Transferencia</p>
@@ -549,7 +550,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                             <div className="flex items-start justify-between gap-4">
                                 <div className="flex items-center gap-3 flex-1 min-w-0">
                                     <div className="bg-green-500 rounded-full p-2 shrink-0">
-                                        <span className="material-symbols-outlined text-white !text-[24px]">payments</span>
+                                        <AppIcon name="payments" size={24} className="text-white" />
                                     </div>
                                     <div className="min-w-0">
                                         <p className="text-sm font-semibold text-green-600">Efectivo</p>
@@ -565,7 +566,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                             <div className="flex items-start justify-between gap-4">
                                 <div className="flex items-center gap-3 flex-1 min-w-0">
                                     <div className="bg-purple-500 rounded-full p-2 shrink-0">
-                                        <span className="material-symbols-outlined text-white !text-[24px]">credit_card</span>
+                                        <AppIcon name="credit_card" size={24} className="text-white" />
                                     </div>
                                     <div className="min-w-0">
                                         <p className="text-sm font-semibold text-purple-600">Tarjeta</p>
@@ -620,7 +621,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                             <h3 className="font-bold text-xl text-white">Valor del Inventario</h3>
                             <p className="text-sm text-purple-100 mt-1">{inventoryValue.totalUnits} unidades totales</p>
                         </div>
-                        <span className="material-symbols-outlined text-purple-100 !text-[40px]">inventory_2</span>
+                        <AppIcon name="inventory_2" size={40} className="text-purple-100" />
                     </div>
                     <p className="text-4xl font-bold tabular-nums">${inventoryValue.totalValue.toLocaleString()}</p>
                     <p className="text-xs text-purple-200 mt-2">Precio base: $35,000 por unidad</p>
@@ -722,7 +723,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                             </div>
                             {analyticsData.previousMonthIncome > 0 && (
                                 <div className={`mt-3 pt-3 border-t border-green-200 flex items-center gap-2 ${analyticsData.currentMonthIncome >= analyticsData.previousMonthIncome ? 'text-green-700' : 'text-red-600'}`}>
-                                    <span className="material-symbols-outlined !text-[20px]">{analyticsData.currentMonthIncome >= analyticsData.previousMonthIncome ? 'trending_up' : 'trending_down'}</span>
+                                    <AppIcon name={analyticsData.currentMonthIncome >= analyticsData.previousMonthIncome ? 'trending_up' : 'trending_down'} size={20} />
                                     <span className="text-sm font-bold">
                                         {analyticsData.currentMonthIncome >= analyticsData.previousMonthIncome ? '+' : ''}
                                         {((analyticsData.currentMonthIncome - analyticsData.previousMonthIncome) / analyticsData.previousMonthIncome * 100).toFixed(1)}%
@@ -747,7 +748,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                             </div>
                             {analyticsData.previousMonthExpense > 0 && (
                                 <div className={`mt-3 pt-3 border-t border-red-200 flex items-center gap-2 ${analyticsData.currentMonthExpense >= analyticsData.previousMonthExpense ? 'text-red-700' : 'text-green-600'}`}>
-                                    <span className="material-symbols-outlined !text-[20px]">{analyticsData.currentMonthExpense >= analyticsData.previousMonthExpense ? 'trending_up' : 'trending_down'}</span>
+                                    <AppIcon name={analyticsData.currentMonthExpense >= analyticsData.previousMonthExpense ? 'trending_up' : 'trending_down'} size={20} />
                                     <span className="text-sm font-bold">
                                         {analyticsData.currentMonthExpense >= analyticsData.previousMonthExpense ? '+' : ''}
                                         {((analyticsData.currentMonthExpense - analyticsData.previousMonthExpense) / analyticsData.previousMonthExpense * 100).toFixed(1)}%
@@ -761,7 +762,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
 
                 {pieData.length === 0 && (
                     <section className="bg-white rounded-2xl p-12 shadow-soft border border-pink-100 text-center">
-                        <span className="material-symbols-outlined text-gray-300 !text-[64px] mb-4">bar_chart</span>
+                        <AppIcon name="bar_chart" size={56} className="text-gray-300 mx-auto mb-4" />
                         <p className="text-text-muted font-medium">No hay ventas de {analyticsProductType === 'musculosa' ? 'musculosas' : 'remeras'} registradas</p>
                         <p className="text-text-muted text-sm mt-2">Las estadísticas aparecerán cuando registres ventas online</p>
                     </section>

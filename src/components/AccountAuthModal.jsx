@@ -1,4 +1,5 @@
 import React from 'react';
+import AppIcon from './AppIcon';
 
 function AccountAuthModal({ onClose, onLink, onLogin, onLogout, user, customPhotoURL, customDisplayName }) {
     const isAnonymous = user?.isAnonymous;
@@ -12,18 +13,18 @@ function AccountAuthModal({ onClose, onLink, onLogin, onLogout, user, customPhot
 
                 <header className="flex justify-between items-center mb-5 mt-2">
                     <h3 className="text-lg font-bold text-text-main flex items-center gap-2">
-                        <span className="material-symbols-outlined text-primary">security</span>
+                        <AppIcon name="security" size={22} className="text-primary" />
                         {isAnonymous ? 'Asegurar tu Cuenta' : 'Mi Perfil de Delfina'}
                     </h3>
                     <button onClick={onClose} className="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-400 transition-colors">
-                        <span className="material-symbols-outlined">close</span>
+                        <AppIcon name="close" size={20} />
                     </button>
                 </header>
 
                 {isAnonymous ? (
                     <div className="space-y-5">
                         <div className="bg-pink-50/50 rounded-xl p-4 border border-pink-100 flex gap-3">
-                            <span className="material-symbols-outlined text-primary !text-[28px] shrink-0 mt-0.5">cloud_queue</span>
+                            <AppIcon name="cloud_queue" size={28} className="text-primary mt-0.5" />
                             <div>
                                 <h4 className="text-sm font-bold text-text-main">¿Por qué asegurar tu cuenta?</h4>
                                 <p className="text-xs text-text-muted mt-1 leading-relaxed">
@@ -43,7 +44,7 @@ function AccountAuthModal({ onClose, onLink, onLogin, onLogout, user, customPhot
                                     Enlaza tus movimientos y stock actuales directamente a tu correo. Úsalo si esta es la computadora principal donde cargaste los datos.
                                 </p>
                                 <button onClick={onLink} className="w-full mt-3 bg-primary text-white font-bold py-3 px-4 rounded-xl shadow-md hover:bg-primary-dark transition-colors flex items-center justify-center gap-2 text-sm active:scale-[0.98]">
-                                    <span className="material-symbols-outlined !text-[20px]">link</span>
+                                    <AppIcon name="link" size={20} />
                                     <span>Vincular datos con Google</span>
                                 </button>
                             </div>
@@ -64,7 +65,7 @@ function AccountAuthModal({ onClose, onLink, onLogin, onLogout, user, customPhot
                                     Carga la información que ya vinculaste previamente en otro celular o navegador. <em className="italic">(Se descartará el perfil temporal actual)</em>.
                                 </p>
                                 <button onClick={onLogin} className="w-full mt-3 bg-white text-text-main border border-pink-200 hover:border-primary/30 hover:bg-pink-50/20 font-bold py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 text-sm active:scale-[0.98]">
-                                    <span className="material-symbols-outlined !text-[20px] text-primary">login</span>
+                                    <AppIcon name="login" size={20} className="text-primary" />
                                     <span>Iniciar sesión con Google</span>
                                 </button>
                             </div>
@@ -79,7 +80,7 @@ function AccountAuthModal({ onClose, onLink, onLogin, onLogout, user, customPhot
                                 <img src={user.photoURL} alt="Google Avatar" className="w-20 h-20 rounded-full border-4 border-primary/20 shadow-md animate-fade-in" />
                             ) : (
                                 <div className="w-20 h-20 rounded-full bg-primary-soft flex items-center justify-center text-primary border-4 border-primary/20">
-                                    <span className="material-symbols-outlined !text-[44px]">account_circle</span>
+                                    <AppIcon name="account_circle" size={44} />
                                 </div>
                             )}
                             <div>
@@ -87,7 +88,7 @@ function AccountAuthModal({ onClose, onLink, onLogin, onLogout, user, customPhot
                                 <p className="text-xs text-text-muted font-medium mt-0.5">{user.email}</p>
                             </div>
                             <div className="flex items-center gap-1.5 px-3 py-1.5 bg-green-50 text-green-600 rounded-full border border-green-200 text-xs font-semibold shadow-sm mt-1">
-                                <span className="material-symbols-outlined !text-[16px] text-green-500">cloud_done</span>
+                                <AppIcon name="cloud_done" size={16} className="text-green-500" />
                                 <span>Datos Asegurados y Sincronizados</span>
                             </div>
                         </div>
@@ -99,7 +100,7 @@ function AccountAuthModal({ onClose, onLink, onLogin, onLogout, user, customPhot
                                 Has iniciado sesión de forma segura con tu cuenta de Google. Todos tus cambios en movimientos, stock y producción se guardan y sincronizan en la nube.
                             </p>
                             <button onClick={onLogout} className="w-full bg-red-50 hover:bg-red-100 text-red-500 font-bold py-3.5 rounded-xl transition-colors flex items-center justify-center gap-2 text-sm border border-red-100 active:scale-[0.98]">
-                                <span className="material-symbols-outlined !text-[20px]">logout</span>
+                                <AppIcon name="logout" size={20} />
                                 <span>Cerrar Sesión</span>
                             </button>
                         </div>
