@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 
-function StockHistoryView({ onClose, history }) {
+function StockHistoryView({ onClose, history, isLoading = false }) {
+    const [visibleCount, setVisibleCount] = useState(50);
+    const visibleHistory = history.slice(0, visibleCount);
     const formatDate = (timestamp) => {
         if (!timestamp) return 'Fecha desconocida';
         const date = timestamp.seconds ? new Date(timestamp.seconds * 1000) : new Date(timestamp);
@@ -59,13 +61,27 @@ function StockHistoryView({ onClose, history }) {
             </header>
 
             <main className="flex-1 overflow-y-auto px-6 py-2 space-y-4 pb-32">
-                {history.length === 0 ? (
+                {isLoading ? (
+                    Array.from({ length: 4 }).map((_, idx) => (
+                        <div key={idx} className="bg-white rounded-2xl shadow-soft p-4 border border-pink-50 animate-pulse">
+                            <div className="flex items-start gap-3">
+                                <div className="w-10 h-10 rounded-full bg-pink-100/70 shrink-0"></div>
+                                <div className="flex-1 space-y-2">
+                                    <div className="h-4 w-28 bg-gray-100 rounded-md"></div>
+                                    <div className="h-4 w-40 bg-gray-200 rounded-md"></div>
+                                    <div className="h-3 w-24 bg-gray-100 rounded-md"></div>
+                                </div>
+                            </div>
+                        </div>
+                    ))
+                ) : history.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-20 text-center">
                         <span className="material-symbols-outlined text-6xl text-gray-300 mb-4">history</span>
                         <p className="text-text-muted text-sm">No hay movimientos registrados aún</p>
                     </div>
                 ) : (
-                    history.map((entry, index) => (
+                    <>
+                        {visibleHistory.map((entry, index) => (
                         <div key={entry.id || index} className="bg-white rounded-2xl shadow-soft p-4 border border-pink-50">
                             <div className="flex items-start gap-3">
                                 <div className={`flex items-center justify-center w-10 h-10 rounded-full ${getActionColor(entry.action)}`}>
@@ -119,7 +135,16 @@ function StockHistoryView({ onClose, history }) {
                                 </div>
                             </div>
                         </div>
-                    ))
+                        ))}
+                        {visibleCount < history.length && (
+                            <button
+                                onClick={() => setVisibleCount(prev => prev + 50)}
+                                className="w-full py-3.5 px-4 rounded-2xl bg-white border border-pink-100 text-primary text-sm font-bold shadow-sm hover:bg-pink-50 transition-colors active:scale-[0.98]"
+                            >
+                                Mostrar más registros ({history.length - visibleCount} restantes)
+                            </button>
+                        )}
+                    </>
                 )}
             </main>
         </div>

@@ -14,6 +14,11 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
 
     const [activeDropdown, setActiveDropdown] = useState(null);
     const [showCustomDateModal, setShowCustomDateModal] = useState(false);
+    const [visibleCount, setVisibleCount] = useState(50);
+
+    useEffect(() => {
+        setVisibleCount(50);
+    }, [filterDate, filterCategory, filterType, filterPaymentMethod, customRange]);
 
     useEffect(() => {
         const handleClick = () => setActiveDropdown(null);
@@ -73,19 +78,32 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
         });
     }, [transactions, filterDate, filterCategory, filterType, customRange, filterPaymentMethod]);
 
-    const grouped = filteredTransactions.reduce((acc, tx) => {
-        const [y, m, d] = (tx.fullDate || "").split('-');
-        const dateObj = new Date(y, m - 1, d);
-        const today = new Date();
-        const yesterday = new Date(today);
-        yesterday.setDate(yesterday.getDate() - 1);
+    const visibleTransactions = useMemo(
+        () => filteredTransactions.slice(0, visibleCount),
+        [filteredTransactions, visibleCount]
+    );
 
-        let label = dateObj.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
-        if (dateObj.toDateString() === today.toDateString()) label = "Hoy";
-        else if (dateObj.toDateString() === yesterday.toDateString()) label = "Ayer";
+    const grouped = useMemo(() => {
+        return visibleTransactions.reduce((acc, tx) => {
+            const parts = (tx.fullDate || "").split('-').map(Number);
+            let label = "Sin fecha";
+            if (parts.length === 3 && !parts.some(isNaN)) {
+                const [y, m, d] = parts;
+                const dateObj = new Date(y, m - 1, d);
+                const today = new Date();
+                const yesterday = new Date(today);
+                yesterday.setDate(yesterday.getDate() - 1);
 
-        if (!acc[label]) acc[label] = []; acc[label].push(tx); return acc;
-    }, {});
+                label = dateObj.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+                if (dateObj.toDateString() === today.toDateString()) label = "Hoy";
+                else if (dateObj.toDateString() === yesterday.toDateString()) label = "Ayer";
+            }
+
+            if (!acc[label]) acc[label] = [];
+            acc[label].push(tx);
+            return acc;
+        }, {});
+    }, [visibleTransactions]);
     const sections = Object.keys(grouped);
 
     const getFilterLabel = () => {
@@ -221,6 +239,16 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
                         <div className="flex flex-col px-4 gap-2">{grouped[sectionDate].map(tx => <DetailedTransactionItem key={tx.id} data={tx} onClick={() => onTransactionClick(tx)} />)}</div>
                     </div>
                 ))}
+                {visibleCount < filteredTransactions.length && (
+                    <div className="px-6 pt-6">
+                        <button
+                            onClick={() => setVisibleCount(prev => prev + 50)}
+                            className="w-full py-3.5 px-4 rounded-2xl bg-white border border-pink-100 text-primary text-sm font-bold shadow-sm hover:bg-pink-50 transition-colors active:scale-[0.98]"
+                        >
+                            Mostrar más movimientos ({filteredTransactions.length - visibleCount} restantes)
+                        </button>
+                    </div>
+                )}
                 <div className="h-24"></div>
             </div>
 

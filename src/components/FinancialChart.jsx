@@ -19,12 +19,7 @@ function FinancialChart({ transactions }) {
 
         const now = new Date();
         const pastDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysToShow);
-
-        const sorted = [...transactions].sort((a, b) => {
-            const dateA = getLocalMidnight(a.fullDate, a.createdAt?.seconds ? a.createdAt.seconds * 1000 : 0);
-            const dateB = getLocalMidnight(b.fullDate, b.createdAt?.seconds ? b.createdAt.seconds * 1000 : 0);
-            return dateA - dateB;
-        });
+        const pastTime = pastDate.getTime();
 
         // Generar puntos diarios (uno por día)
         const dailyData = {};
@@ -33,19 +28,20 @@ function FinancialChart({ transactions }) {
             dailyData[d.toLocaleDateString('en-US')] = { net: 0, income: 0, expense: 0 };
         }
 
-        sorted.forEach(tx => {
-            const amount = parseFloat(tx.amount);
-            const isIncome = tx.type === 'income';
+        // Filtrar al rango visible antes de procesar (evita ordenar todo el histórico)
+        transactions.forEach(tx => {
             const dateVal = getLocalMidnight(tx.fullDate, tx.createdAt?.seconds ? tx.createdAt.seconds * 1000 : 0);
+            if (dateVal < pastTime) return;
+
+            const amount = parseFloat(tx.amount) || 0;
+            const isIncome = tx.type === 'income';
             const txDate = new Date(dateVal);
-            
-            if (dateVal >= pastDate.getTime()) {
-                 const dateKey = txDate.toLocaleDateString('en-US');
-                 if(dailyData[dateKey]) {
-                     if(isIncome) dailyData[dateKey].income += amount;
-                     else dailyData[dateKey].expense += amount;
-                     dailyData[dateKey].net += isIncome ? amount : -amount;
-                 }
+            const dateKey = txDate.toLocaleDateString('en-US');
+
+            if (dailyData[dateKey]) {
+                if (isIncome) dailyData[dateKey].income += amount;
+                else dailyData[dateKey].expense += amount;
+                dailyData[dateKey].net += isIncome ? amount : -amount;
             }
         });
 

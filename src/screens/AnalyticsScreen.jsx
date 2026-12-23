@@ -428,24 +428,26 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                     <section className="bg-white rounded-2xl p-6 shadow-soft border border-pink-100">
                         <h3 className="text-text-main font-bold text-xl mb-6">Ventas por Diseño</h3>
                         <div className="space-y-4">
-                            {pieData.map((slice, index) => {
-                                const maxCount = Math.max(...pieData.map(s => s.count));
-                                const barWidth = maxCount > 0 ? (slice.count / maxCount) * 100 : 0;
-                                return (
-                                    <div key={index} className="space-y-1.5">
-                                        <div className="flex items-center justify-between text-sm">
-                                            <span className="font-medium text-text-main">{slice.label}</span>
-                                            <span className="font-bold text-text-main">{slice.count}</span>
+                            {(() => {
+                                const maxDesignCount = Math.max(...pieData.map(s => s.count), 0);
+                                return pieData.map((slice, index) => {
+                                    const barWidth = maxDesignCount > 0 ? (slice.count / maxDesignCount) * 100 : 0;
+                                    return (
+                                        <div key={index} className="space-y-1.5">
+                                            <div className="flex items-center justify-between text-sm">
+                                                <span className="font-medium text-text-main">{slice.label}</span>
+                                                <span className="font-bold text-text-main">{slice.count}</span>
+                                            </div>
+                                            <div className="w-full bg-gray-100 rounded-full h-3 overflow-hidden">
+                                                <div
+                                                    className="h-full rounded-full transition-all duration-500"
+                                                    style={{ width: `${barWidth}%`, backgroundColor: slice.color }}
+                                                ></div>
+                                            </div>
                                         </div>
-                                        <div className="w-full bg-gray-100 rounded-full h-3 overflow-hidden">
-                                            <div
-                                                className="h-full rounded-full transition-all duration-500"
-                                                style={{ width: `${barWidth}%`, backgroundColor: slice.color }}
-                                            ></div>
-                                        </div>
-                                    </div>
-                                );
-                            })}
+                                    );
+                                });
+                            })()}
                         </div>
                     </section>
                 )}
@@ -455,35 +457,38 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                     <section className="bg-white rounded-2xl p-6 shadow-soft border border-pink-100">
                         <h3 className="text-text-main font-bold text-xl mb-6">Colores Más Vendidos</h3>
                         <div className="space-y-4">
-                            {Object.entries(analyticsData.colorCountsByProduct?.[analyticsProductType] || {})
-                                .filter(([_, count]) => count > 0)
-                                .sort((a, b) => b[1] - a[1])
-                                .map(([color, count]) => {
-                                    const maxCount = Math.max(...Object.values(analyticsData.colorCountsByProduct?.[analyticsProductType] || {}));
-                                    const barWidth = maxCount > 0 ? (count / maxCount) * 100 : 0;
-                                    const colorLabels = {
-                                        azul: 'Azul', blanco: 'Blanco', chocolate: 'Chocolate',
-                                        gris_petroleo: 'Gris Petróleo', negro: 'Negro', verde: 'Verde'
-                                    };
-                                    const colorCodes = {
-                                        azul: '#3b82f6', blanco: '#f3f4f6', chocolate: '#7B3F00',
-                                        gris_petroleo: '#374151', negro: '#000000', verde: '#22c55e'
-                                    };
-                                    return (
-                                        <div key={color} className="space-y-1.5">
-                                            <div className="flex items-center justify-between text-sm">
-                                                <div className="flex items-center gap-2">
-                                                    <div className={`w-4 h-4 rounded-full ${color === 'blanco' ? 'border border-gray-300' : ''}`} style={{ backgroundColor: colorCodes[color] }}></div>
-                                                    <span className="font-medium text-text-main">{colorLabels[color]}</span>
+                            {(() => {
+                                const colorEntries = Object.entries(analyticsData.colorCountsByProduct?.[analyticsProductType] || {});
+                                const maxColorCount = Math.max(...colorEntries.map(([, c]) => c), 0);
+                                return colorEntries
+                                    .filter(([_, count]) => count > 0)
+                                    .sort((a, b) => b[1] - a[1])
+                                    .map(([color, count]) => {
+                                        const barWidth = maxColorCount > 0 ? (count / maxColorCount) * 100 : 0;
+                                        const colorLabels = {
+                                            azul: 'Azul', blanco: 'Blanco', chocolate: 'Chocolate',
+                                            gris_petroleo: 'Gris Petróleo', negro: 'Negro', verde: 'Verde'
+                                        };
+                                        const colorCodes = {
+                                            azul: '#3b82f6', blanco: '#f3f4f6', chocolate: '#7B3F00',
+                                            gris_petroleo: '#374151', negro: '#000000', verde: '#22c55e'
+                                        };
+                                        return (
+                                            <div key={color} className="space-y-1.5">
+                                                <div className="flex items-center justify-between text-sm">
+                                                    <div className="flex items-center gap-2">
+                                                        <div className={`w-4 h-4 rounded-full ${color === 'blanco' ? 'border border-gray-300' : ''}`} style={{ backgroundColor: colorCodes[color] }}></div>
+                                                        <span className="font-medium text-text-main">{colorLabels[color]}</span>
+                                                    </div>
+                                                    <span className="font-bold text-text-main">{count}</span>
                                                 </div>
-                                                <span className="font-bold text-text-main">{count}</span>
+                                                <div className="w-full bg-gray-100 rounded-full h-3 overflow-hidden">
+                                                    <div className="h-full rounded-full transition-all duration-500" style={{ width: `${barWidth}%`, backgroundColor: colorCodes[color] }}></div>
+                                                </div>
                                             </div>
-                                            <div className="w-full bg-gray-100 rounded-full h-3 overflow-hidden">
-                                                <div className="h-full rounded-full transition-all duration-500" style={{ width: `${barWidth}%`, backgroundColor: colorCodes[color] }}></div>
-                                            </div>
-                                        </div>
-                                    );
-                                })}
+                                        );
+                                    });
+                            })()}
                         </div>
                     </section>
                 )}

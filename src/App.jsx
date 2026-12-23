@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { 
     TRANSACTION_CATEGORIES, 
     PAYMENT_METHODS, 
@@ -37,22 +37,33 @@ import {
 
 // Subcomponents
 import NavButton from './components/NavButton';
-import AccountAuthModal from './components/AccountAuthModal';
-import BiometricLock from './components/BiometricLock';
 
-// Screens
+// Screens (eager: Login only)
 import LoginScreen from './screens/LoginScreen';
-import AddTransactionScreen from './screens/AddTransactionScreen';
-import AddStockScreen from './screens/AddStockScreen';
-import AnalyticsScreen from './screens/AnalyticsScreen';
-import StockHistoryView from './screens/StockHistoryView';
-import ProductionTasksScreen from './screens/ProductionTasksScreen';
 
-// Views
+// Lazy-loaded secondary screens, views & modals
+const AccountAuthModal = lazy(() => import('./components/AccountAuthModal'));
+const BiometricLock = lazy(() => import('./components/BiometricLock'));
+const AddTransactionScreen = lazy(() => import('./screens/AddTransactionScreen'));
+const AddStockScreen = lazy(() => import('./screens/AddStockScreen'));
+const AnalyticsScreen = lazy(() => import('./screens/AnalyticsScreen'));
+const StockHistoryView = lazy(() => import('./screens/StockHistoryView'));
+const ProductionTasksScreen = lazy(() => import('./screens/ProductionTasksScreen'));
+const ProfileView = lazy(() => import('./views/ProfileView'));
+
+// Views (eager core tabs)
 import DashboardView from './views/DashboardView';
 import TransactionsView from './views/TransactionsView';
 import StockView from './views/StockView';
-import ProfileView from './views/ProfileView';
+
+const ModalLoadingFallback = () => (
+    <div className="fixed inset-0 z-50 bg-background-light/95 flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3 text-primary">
+            <span className="material-symbols-outlined text-3xl animate-spin">progress_activity</span>
+            <span className="text-xs font-medium text-text-muted">Cargando...</span>
+        </div>
+    </div>
+);
 
 // --- Utils para fechas ---
 const getLocalDateISO = () => {
@@ -68,6 +79,7 @@ export default function App() {
     const [transactions, setTransactions] = useState([]);
     const [stockItems, setStockItems] = useState([]);
     const [stockHistory, setStockHistory] = useState([]);
+    const [isLoadingStockHistory, setIsLoadingStockHistory] = useState(false);
     const [productionTasks, setProductionTasks] = useState([]);
     const [activeTab, setActiveTab] = useState('dashboard');
     const [initialTxFilters, setInitialTxFilters] = useState({ type: 'all', date: 'all' });
@@ -425,13 +437,6 @@ export default function App() {
             setIsLoading(false);
         }, (e) => console.error("Error stock:", e));
 
-        // Suscripción al historial de stock
-        const qHistory = query(collection(db, 'artifacts', appId, 'users', user.uid, 'stockHistory'), orderBy('createdAt', 'desc'));
-        const unsubHistory = onSnapshot(qHistory, (snapshot) => {
-            const history = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-            setStockHistory(history);
-        }, (e) => console.error("Error history:", e));
-
         // Suscripción a tareas de producción
         const qTasks = query(collection(db, 'artifacts', appId, 'users', user.uid, 'productionTasks'), orderBy('createdAt', 'desc'));
         const unsubTasks = onSnapshot(qTasks, (snapshot) => {
@@ -439,8 +444,26 @@ export default function App() {
             setProductionTasks(tasks);
         }, (e) => console.error("Error tasks:", e));
 
-        return () => { unsubTx(); unsubStock(); unsubHistory(); unsubTasks(); };
+        return () => { unsubTx(); unsubStock(); unsubTasks(); };
     }, [user]);
+
+    // 2.5. Suscripción bajo demanda al historial de stock (solo cuando se abre el modal)
+    useEffect(() => {
+        if (!user || !showStockHistoryModal) return;
+
+        setIsLoadingStockHistory(true);
+        const qHistory = query(collection(db, 'artifacts', appId, 'users', user.uid, 'stockHistory'), orderBy('createdAt', 'desc'));
+        const unsubHistory = onSnapshot(qHistory, (snapshot) => {
+            const history = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            setStockHistory(history);
+            setIsLoadingStockHistory(false);
+        }, (e) => {
+            console.error("Error history:", e);
+            setIsLoadingStockHistory(false);
+        });
+
+        return () => unsubHistory();
+    }, [user, showStockHistoryModal]);
 
     // --- CÁLCULOS FINANCIEROS ---
     const financialStats = useMemo(() => {
@@ -779,17 +802,9 @@ export default function App() {
                 const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'stock', itemData.id);
                 const { id, createdAt, historyDescription, ...dataToUpdate } = cleanData;
 
-                // Obtener datos anteriores para el historial
-                const stockQuery = query(collectionRef);
-                const stockSnapshot = await new Promise((resolve, reject) => {
-                    const unsubscribe = onSnapshot(stockQuery, (snapshot) => {
-                        unsubscribe();
-                        resolve(snapshot);
-                    }, reject);
-                });
-
-                const oldDoc = stockSnapshot.docs.find(d => d.id === itemData.id);
-                const oldData = oldDoc?.data();
+                // Obtener datos anteriores para el historial sin suscribirse a toda la colección
+                const oldSnap = await getDoc(docRef);
+                const oldData = oldSnap.exists() ? oldSnap.data() : stockItems.find(i => i.id === itemData.id);
 
                 await updateDoc(docRef, dataToUpdate);
 
@@ -849,20 +864,12 @@ export default function App() {
         setIsSavingStock(true); // Activar loading
 
         try {
-            // Obtener datos del item antes de eliminarlo
-            const stockRef = collection(db, 'artifacts', appId, 'users', user.uid, 'stock');
-            const stockQuery = query(stockRef);
-            const stockSnapshot = await new Promise((resolve, reject) => {
-                const unsubscribe = onSnapshot(stockQuery, (snapshot) => {
-                    unsubscribe();
-                    resolve(snapshot);
-                }, reject);
-            });
+            // Obtener datos del item antes de eliminarlo usando lectura directa
+            const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'stock', id);
+            const oldSnap = await getDoc(docRef);
+            const itemData = oldSnap.exists() ? oldSnap.data() : stockItems.find(i => i.id === id);
 
-            const itemDoc = stockSnapshot.docs.find(d => d.id === id);
-            const itemData = itemDoc?.data();
-
-            await deleteDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'stock', id));
+            await deleteDoc(docRef);
 
             // Registrar eliminación en el historial
             if (itemData) {
@@ -994,7 +1001,11 @@ export default function App() {
     // Si está bloqueado por biometría, mostrar pantalla de bloqueo
     if (isBiometricLocked) {
         const userName = customDisplayName || (user && !user.isAnonymous ? (user.displayName || user.email?.split('@')[0] || 'Usuario') : 'Usuario');
-        return <BiometricLock onUnlock={handleBiometricUnlock} userName={userName} />;
+        return (
+            <Suspense fallback={<ModalLoadingFallback />}>
+                <BiometricLock onUnlock={handleBiometricUnlock} userName={userName} />
+            </Suspense>
+        );
     }
 
     return (
@@ -1005,7 +1016,9 @@ export default function App() {
                 ) : activeTab === 'movimientos' ? (
                     <TransactionsView transactions={transactions} totals={financialStats} onTransactionClick={openEditTransaction} initialFilterType={initialTxFilters.type} initialFilterDate={initialTxFilters.date} />
                 ) : activeTab === 'perfil' ? (
-                    <ProfileView user={user} onOpenAuthModal={() => setShowAuthModal(true)} onLogout={handleLogout} transactions={transactions} stockItems={stockItems} showCustomAlert={showCustomAlert} showCustomConfirm={showCustomConfirm} settings={settings} onUpdateSettings={(newSettings) => { setSettings(newSettings); updateGlobalArrays(newSettings); }} customPhotoURL={customPhotoURL} onUpdateCustomPhoto={setCustomPhotoURL} customDisplayName={customDisplayName} onUpdateCustomDisplayName={setCustomDisplayName} />
+                    <Suspense fallback={<ModalLoadingFallback />}>
+                        <ProfileView user={user} onOpenAuthModal={() => setShowAuthModal(true)} onLogout={handleLogout} transactions={transactions} stockItems={stockItems} showCustomAlert={showCustomAlert} showCustomConfirm={showCustomConfirm} settings={settings} onUpdateSettings={(newSettings) => { setSettings(newSettings); updateGlobalArrays(newSettings); }} customPhotoURL={customPhotoURL} onUpdateCustomPhoto={setCustomPhotoURL} customDisplayName={customDisplayName} onUpdateCustomDisplayName={setCustomDisplayName} />
+                    </Suspense>
                 ) : (
                     <DashboardView stats={financialStats} transactions={transactions} onTransactionClick={openEditTransaction} onViewAll={() => { setInitialTxFilters({ type: 'all', date: 'all' }); setActiveTab('movimientos'); }} onOpenAnalytics={() => setShowAnalyticsModal(true)} onOpenProductionTasks={() => setShowProductionTasksModal(true)} productionTasks={productionTasks} onNavigateToTransactions={(filters) => { setInitialTxFilters(filters); setActiveTab('movimientos'); }} />
                 )}
@@ -1026,55 +1039,57 @@ export default function App() {
                 </div>
             </nav>
 
-            {showTransactionModal && (
-                <AddTransactionScreen 
-                    onClose={() => { setShowTransactionModal(false); setEditingTransaction(null); }} 
-                    onSave={handleSaveTransaction} 
-                    onDelete={handleDeleteTransaction} 
-                    initialData={editingTransaction}
-                    isSaving={isSavingTransaction}
-                />
-            )}
+            <Suspense fallback={<ModalLoadingFallback />}>
+                {showTransactionModal && (
+                    <AddTransactionScreen 
+                        onClose={() => { setShowTransactionModal(false); setEditingTransaction(null); }} 
+                        onSave={handleSaveTransaction} 
+                        onDelete={handleDeleteTransaction} 
+                        initialData={editingTransaction}
+                        isSaving={isSavingTransaction}
+                    />
+                )}
 
-            {showStockModal && (
-                <AddStockScreen 
-                    onClose={() => { setShowStockModal(false); setEditingStock(null); }} 
-                    onSave={handleSaveStock} 
-                    onDelete={handleDeleteStock} 
-                    initialData={editingStock}
-                    isSaving={isSavingStock}
-                />
-            )}
+                {showStockModal && (
+                    <AddStockScreen 
+                        onClose={() => { setShowStockModal(false); setEditingStock(null); }} 
+                        onSave={handleSaveStock} 
+                        onDelete={handleDeleteStock} 
+                        initialData={editingStock}
+                        isSaving={isSavingStock}
+                    />
+                )}
 
-            {showAnalyticsModal && (
-                <AnalyticsScreen onClose={() => setShowAnalyticsModal(false)} transactions={transactions} stockItems={stockItems} />
-            )}
+                {showAnalyticsModal && (
+                    <AnalyticsScreen onClose={() => setShowAnalyticsModal(false)} transactions={transactions} stockItems={stockItems} />
+                )}
 
-            {showStockHistoryModal && (
-                <StockHistoryView onClose={() => setShowStockHistoryModal(false)} history={stockHistory} />
-            )}
+                {showStockHistoryModal && (
+                    <StockHistoryView onClose={() => setShowStockHistoryModal(false)} history={stockHistory} isLoading={isLoadingStockHistory} />
+                )}
 
-            {showProductionTasksModal && (
-                <ProductionTasksScreen
-                    onClose={() => setShowProductionTasksModal(false)}
-                    tasks={productionTasks}
-                    onUpdateStatus={handleUpdateTaskStatus}
-                    onUpdateNotes={handleUpdateTaskNotes}
-                    onDeleteTask={handleDeleteTask}
-                />
-            )}
+                {showProductionTasksModal && (
+                    <ProductionTasksScreen
+                        onClose={() => setShowProductionTasksModal(false)}
+                        tasks={productionTasks}
+                        onUpdateStatus={handleUpdateTaskStatus}
+                        onUpdateNotes={handleUpdateTaskNotes}
+                        onDeleteTask={handleDeleteTask}
+                    />
+                )}
 
-            {showAuthModal && (
-                <AccountAuthModal
-                    onClose={() => setShowAuthModal(false)}
-                    onLink={handleLinkGoogle}
-                    onLogin={handleLoginGoogle}
-                    onLogout={handleLogout}
-                    user={user}
-                    customPhotoURL={customPhotoURL}
-                    customDisplayName={customDisplayName}
-                />
-            )}
+                {showAuthModal && (
+                    <AccountAuthModal
+                        onClose={() => setShowAuthModal(false)}
+                        onLink={handleLinkGoogle}
+                        onLogin={handleLoginGoogle}
+                        onLogout={handleLogout}
+                        user={user}
+                        customPhotoURL={customPhotoURL}
+                        customDisplayName={customDisplayName}
+                    />
+                )}
+            </Suspense>
 
             {dialog && (
                 <div className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
