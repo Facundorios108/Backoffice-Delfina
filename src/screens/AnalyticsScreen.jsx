@@ -5,25 +5,56 @@ import { parseLocalDate } from '../utils/dates';
 
 const DATE_RANGE_OPTIONS = [
     { id: 'month', label: 'Este mes', subtitle: 'Mes en curso' },
-    { id: 'quarter', label: '3 meses', subtitle: 'Últimos 3 meses' },
     { id: 'year', label: 'Este año', subtitle: 'Año en curso' },
-    { id: 'all', label: 'Todo', subtitle: 'Total histórico' }
+    { id: 'all', label: 'Todo', subtitle: 'Total histórico' },
+    { id: 'custom', label: 'Personalizado', subtitle: 'Rango personalizado' }
 ];
 
 function AnalyticsScreen({ onClose, transactions, stockItems }) {
     const scrollRef = useRef(null);
     const [dateRange, setDateRange] = useState('all');
+    const [customRange, setCustomRange] = useState({ start: '', end: '' });
     const [analyticsProductType, setAnalyticsProductType] = useState('musculosa');
     const [stockProductType, setStockProductType] = useState('remera');
 
-    const activeRangeMeta = DATE_RANGE_OPTIONS.find((opt) => opt.id === dateRange) || DATE_RANGE_OPTIONS[3];
+    const activeRangeMeta = DATE_RANGE_OPTIONS.find((opt) => opt.id === dateRange) || DATE_RANGE_OPTIONS[2];
+
+    const activeRangeSubtitle = useMemo(() => {
+        if (dateRange === 'custom') {
+            if (customRange.start && customRange.end) {
+                return `${customRange.start} a ${customRange.end}`;
+            }
+            if (customRange.start) return `Desde ${customRange.start}`;
+            if (customRange.end) return `Hasta ${customRange.end}`;
+            return 'Elegí fechas';
+        }
+        return activeRangeMeta.subtitle;
+    }, [dateRange, customRange, activeRangeMeta]);
 
     const scopedTransactions = useMemo(() => {
         if (dateRange === 'all') return transactions;
         const now = new Date();
         const currentMonth = now.getMonth();
         const currentYear = now.getFullYear();
-        const quarterStart = new Date(currentYear, currentMonth - 2, 1);
+
+        let customStart = null;
+        let customEnd = null;
+        if (dateRange === 'custom') {
+            if (customRange.start) {
+                const parsedStart = parseLocalDate(customRange.start);
+                if (parsedStart) {
+                    parsedStart.setHours(0, 0, 0, 0);
+                    customStart = parsedStart.getTime();
+                }
+            }
+            if (customRange.end) {
+                const parsedEnd = parseLocalDate(customRange.end);
+                if (parsedEnd) {
+                    parsedEnd.setHours(23, 59, 59, 999);
+                    customEnd = parsedEnd.getTime();
+                }
+            }
+        }
 
         return transactions.filter((tx) => {
             const txDate = parseLocalDate(tx.fullDate, tx.createdAt);
@@ -31,15 +62,18 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
             if (dateRange === 'month') {
                 return txDate.getFullYear() === currentYear && txDate.getMonth() === currentMonth;
             }
-            if (dateRange === 'quarter') {
-                return txDate >= quarterStart;
-            }
             if (dateRange === 'year') {
                 return txDate.getFullYear() === currentYear;
             }
+            if (dateRange === 'custom') {
+                const txTime = txDate.getTime();
+                if (customStart !== null && txTime < customStart) return false;
+                if (customEnd !== null && txTime > customEnd) return false;
+                return true;
+            }
             return true;
         });
-    }, [transactions, dateRange]);
+    }, [transactions, dateRange, customRange]);
 
     const monthlyComparison = useMemo(() => {
         const now = new Date();
@@ -389,17 +423,41 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
             <main ref={scrollRef} className="flex-1 overflow-y-auto px-5 sm:px-6 py-5 pb-28">
                 <div className="max-w-xl mx-auto w-full space-y-5">
                 {/* Selector de período */}
-                <section className="bg-white rounded-2xl p-1.5 border border-pink-100/80 shadow-card grid grid-cols-4 gap-1">
-                    {DATE_RANGE_OPTIONS.map((opt) => (
-                        <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => setDateRange(opt.id)}
-                            className={`py-2 px-2 rounded-xl text-xs font-bold transition-all ${dateRange === opt.id ? 'bg-primary text-white shadow-sm' : 'text-text-muted hover:bg-pink-50'}`}
-                        >
-                            {opt.label}
-                        </button>
-                    ))}
+                <section className="space-y-2.5">
+                    <div className="bg-white rounded-2xl p-1.5 border border-pink-100/80 shadow-card grid grid-cols-4 gap-1">
+                        {DATE_RANGE_OPTIONS.map((opt) => (
+                            <button
+                                key={opt.id}
+                                type="button"
+                                onClick={() => setDateRange(opt.id)}
+                                className={`py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all truncate ${dateRange === opt.id ? 'bg-primary text-white shadow-sm' : 'text-text-muted hover:bg-pink-50'}`}
+                            >
+                                {opt.label}
+                            </button>
+                        ))}
+                    </div>
+                    {dateRange === 'custom' && (
+                        <div className="bg-white rounded-2xl p-3.5 border border-pink-100/80 shadow-card grid grid-cols-2 gap-3 animate-fade-in">
+                            <div>
+                                <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted block mb-1">Desde</label>
+                                <input
+                                    type="date"
+                                    value={customRange.start}
+                                    onChange={(e) => setCustomRange((prev) => ({ ...prev, start: e.target.value }))}
+                                    className="w-full rounded-xl border border-pink-100 bg-gray-50 px-2.5 py-2 text-base sm:text-sm text-text-main focus:ring-primary focus:border-primary"
+                                />
+                            </div>
+                            <div>
+                                <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted block mb-1">Hasta</label>
+                                <input
+                                    type="date"
+                                    value={customRange.end}
+                                    onChange={(e) => setCustomRange((prev) => ({ ...prev, end: e.target.value }))}
+                                    className="w-full rounded-xl border border-pink-100 bg-gray-50 px-2.5 py-2 text-base sm:text-sm text-text-main focus:ring-primary focus:border-primary"
+                                />
+                            </div>
+                        </div>
+                    )}
                 </section>
 
                 {/* Tarjetas principales — Jerarquía editorial Boutique Fintech */}
@@ -408,7 +466,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                         <div className="absolute right-0 top-0 w-40 h-40 bg-primary/25 blur-2xl rounded-full -mr-14 -mt-14 pointer-events-none"></div>
                         <div className="relative z-10 flex items-start justify-between gap-4">
                             <div>
-                                <p className="text-xs font-semibold uppercase tracking-widest text-pink-200/90">Balance Neto · {activeRangeMeta.subtitle}</p>
+                                <p className="text-xs font-semibold uppercase tracking-widest text-pink-200/90">Balance Neto · {activeRangeSubtitle}</p>
                                 <p className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight mt-2 tabular-nums">
                                     ${analyticsData.balance.toLocaleString()}
                                 </p>
@@ -451,7 +509,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                     <div className="flex items-center justify-between">
                         <div>
                             <h3 className="text-text-main font-bold text-xl">Prendas Vendidas</h3>
-                            <p className="text-text-muted text-sm mt-1">{activeRangeMeta.subtitle}</p>
+                            <p className="text-text-muted text-sm mt-1">{activeRangeSubtitle}</p>
                         </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4 mt-4">

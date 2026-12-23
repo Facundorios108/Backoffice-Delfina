@@ -148,6 +148,7 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
 
     const isEditing = !!initialData;
     const isExpense = type === 'expense';
+    const formattedAmount = amount ? Number(amount).toLocaleString('es-AR') : '';
 
     return (
         <div className="fixed inset-0 z-50 bg-background-light flex flex-col animate-slide-up">
@@ -166,18 +167,22 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
                         </div>
                     </div>
                     <div className="flex items-center justify-center py-6">
-                        <span className={`text-5xl font-bold mr-2 ${isExpense ? 'text-primary' : 'text-green-600'}`}>$</span>
-                        <input
-                            type="text"
-                            value={amount ? Number(amount).toLocaleString('es-AR') : ''}
-                            onChange={(e) => {
-                                const cleanVal = e.target.value.replace(/\D/g, '');
-                                setAmount(cleanVal);
-                            }}
-                            className={`w-auto max-w-[250px] bg-transparent text-center text-5xl font-bold placeholder-primary/30 focus:outline-none focus:ring-0 border-none outline-none focus-visible:ring-0 focus-visible:outline-none p-0 ${isExpense ? 'text-primary' : 'text-green-600'}`}
-                            placeholder="0"
-                            autoFocus
-                        />
+                        <div className="inline-flex items-baseline justify-center gap-1.5">
+                            <span className={`font-display text-5xl font-bold leading-none select-none ${isExpense ? 'text-primary' : 'text-green-600'}`}>$</span>
+                            <input
+                                type="text"
+                                inputMode="numeric"
+                                value={formattedAmount}
+                                onChange={(e) => {
+                                    const cleanVal = e.target.value.replace(/\D/g, '');
+                                    setAmount(cleanVal);
+                                }}
+                                style={{ width: `${Math.max(1.2, (formattedAmount || '0').length + 0.5)}ch` }}
+                                className={`min-w-[1.5ch] max-w-[260px] bg-transparent text-left font-display text-5xl font-bold leading-none tabular-nums placeholder-primary/30 focus:placeholder:opacity-0 focus:outline-none focus:ring-0 border-none outline-none focus-visible:ring-0 focus-visible:outline-none p-0 ${isExpense ? 'text-primary' : 'text-green-600'}`}
+                                placeholder="0"
+                                autoFocus
+                            />
+                        </div>
                     </div>
                     <div className="bg-white rounded-2xl shadow-soft p-6 space-y-5 border border-pink-50">
                         <div className="space-y-1.5"><label className="text-sm font-medium text-text-main ml-1">Fecha</label><input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="block w-full pl-4 py-3 border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary text-base sm:text-sm" /></div>

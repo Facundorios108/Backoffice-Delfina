@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import AppIcon from '../components/AppIcon';
 import { useSettings } from '../context/SettingsContext';
 import { exportTransactionsCSV, canShareCsvFiles } from '../utils/csvExport';
@@ -305,20 +306,27 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
                 <div className="h-24"></div>
             </div>
 
-            {showCustomDateModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm animate-fade-in">
-                    <div className="bg-white rounded-2xl p-6 w-full max-w-xs shadow-2xl animate-slide-up">
+            {showCustomDateModal && createPortal(
+                <div
+                    className="fixed inset-0 z-[110] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-fade-in"
+                    onClick={() => setShowCustomDateModal(false)}
+                >
+                    <div
+                        className="bg-white rounded-2xl p-6 w-full max-w-xs shadow-2xl animate-slide-up"
+                        onClick={(e) => e.stopPropagation()}
+                    >
                         <h3 className="text-lg font-bold text-text-main mb-4">Filtrar por Fecha</h3>
                         <div className="space-y-4">
                             <div><label className="text-xs font-semibold text-text-muted uppercase mb-1 block">Desde</label><input type="date" value={customRange.start} onChange={(e) => setCustomRange({ ...customRange, start: e.target.value })} className="w-full rounded-xl border-gray-200 bg-gray-50 text-base sm:text-sm focus:ring-primary focus:border-primary" /></div>
                             <div><label className="text-xs font-semibold text-text-muted uppercase mb-1 block">Hasta</label><input type="date" value={customRange.end} onChange={(e) => setCustomRange({ ...customRange, end: e.target.value })} className="w-full rounded-xl border-gray-200 bg-gray-50 text-base sm:text-sm focus:ring-primary focus:border-primary" /></div>
                             <div className="flex gap-2 pt-2">
-                                <button onClick={() => { setShowCustomDateModal(false); setFilterDate('all') }} className="flex-1 py-2.5 rounded-xl border border-gray-200 text-text-muted font-medium text-sm">Cancelar</button>
+                                <button onClick={() => { setShowCustomDateModal(false); setFilterDate('all'); }} className="flex-1 py-2.5 rounded-xl border border-gray-200 text-text-muted font-medium text-sm">Cancelar</button>
                                 <button onClick={() => setShowCustomDateModal(false)} className="flex-1 py-2.5 rounded-xl bg-primary text-white font-bold text-sm shadow-lg shadow-primary/30">Aplicar</button>
                             </div>
                         </div>
                     </div>
-                </div>
+                </div>,
+                document.body
             )}
         </div>
     );

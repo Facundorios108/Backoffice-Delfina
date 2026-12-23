@@ -30,7 +30,7 @@ function DashboardView({ stats, transactions, onTransactionClick, onViewAll, onO
     return (
         <>
             {/* Header compacto unificado */}
-            <header className="sticky top-0 z-20 flex items-center justify-between px-5 sm:px-6 pt-safe-4 pb-3.5 bg-background-light/90 backdrop-blur-xl border-b border-pink-100/60">
+            <header className="sticky top-0 z-20 flex items-center px-5 sm:px-6 pt-safe-4 pb-3.5 bg-background-light/90 backdrop-blur-xl border-b border-pink-100/60">
                 <div className="flex items-center gap-3 min-w-0">
                     <div className="w-11 h-11 rounded-full overflow-hidden bg-white shadow-card border border-pink-100 shrink-0">
                         <img src="/logo-delfina-dashboard.webp" alt="Delfina Logo" className="w-full h-full object-cover" />
@@ -42,25 +42,15 @@ function DashboardView({ stats, transactions, onTransactionClick, onViewAll, onO
                         <p className="text-xs text-text-muted font-medium">Resumen financiero</p>
                     </div>
                 </div>
-                <button
-                    type="button"
-                    onClick={onOpenAnalytics}
-                    className="h-10 w-10 rounded-full bg-white border border-pink-100/80 shadow-card flex items-center justify-center text-text-muted hover:text-primary hover:border-pink-200 transition-all active:scale-95 shrink-0"
-                    aria-label="Abrir Analytics"
-                    title="Analytics"
-                >
-                    <AppIcon name="analytics" size={19} />
-                </button>
             </header>
 
             <main ref={scrollRef} className="flex-1 overflow-y-auto px-5 sm:px-6 py-4 space-y-4 hide-scrollbar">
                 <section className="w-full flex flex-col gap-3.5">
                     {/* Hero Balance Card */}
                     <div
-                        onClick={onOpenAnalytics}
-                        className="w-full bg-gradient-to-br from-primary via-[#eb1e83] to-[#b81163] border border-white/20 rounded-3xl p-6 shadow-glow text-white relative overflow-hidden flex flex-col justify-center min-h-[178px] group cursor-pointer transition-all duration-200 sm:hover:-translate-y-0.5 active:scale-[0.99]"
+                        className="w-full bg-gradient-to-br from-primary via-[#eb1e83] to-[#b81163] border border-white/20 rounded-3xl p-6 shadow-glow text-white relative overflow-hidden flex flex-col justify-center min-h-[178px]"
                     >
-                        <div className="absolute right-0 top-0 w-44 h-44 bg-white/10 rounded-full -mr-16 -mt-16 pointer-events-none group-hover:scale-110 transition-transform duration-500"></div>
+                        <div className="absolute right-0 top-0 w-44 h-44 bg-white/10 rounded-full -mr-16 -mt-16 pointer-events-none"></div>
                         <div className="absolute left-0 bottom-0 w-28 h-28 bg-black/10 rounded-full -ml-10 -mb-12 pointer-events-none"></div>
                         <div className="relative z-10">
                             <div className="flex justify-between items-center">

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import AppIcon from '../components/AppIcon';
 import { useSettings } from '../context/SettingsContext';
 import { exportStockCSV, canShareCsvFiles } from '../utils/csvExport';
@@ -134,10 +135,10 @@ function StockView({ items, onItemClick, onOpenHistory, onQuickAdjust, showToast
                                 <span className="absolute top-2 right-2.5 h-2 w-2 rounded-full bg-primary ring-2 ring-white animate-pulse"></span>
                             )}
                         </button>
-                        {showNotifications && (
+                        {showNotifications && createPortal(
                             <>
-                                <div className="fixed inset-0 z-40" onClick={() => setShowNotifications(false)}></div>
-                                <div className="absolute right-0 top-14 w-80 bg-white rounded-2xl shadow-xl shadow-pink-500/10 border border-pink-100 p-0 overflow-hidden z-50 animate-slide-up origin-top-right">
+                                <div className="fixed inset-0 z-[110] bg-black/20 backdrop-blur-[1px]" onClick={() => setShowNotifications(false)}></div>
+                                <div className="fixed top-[calc(4.5rem+env(safe-area-inset-top))] right-4 left-4 sm:left-auto w-auto sm:w-80 max-w-sm ml-auto bg-white rounded-2xl shadow-2xl shadow-pink-500/10 border border-pink-100 p-0 overflow-hidden z-[111] animate-slide-up origin-top-right">
                                     <div className="flex justify-between items-center p-4 border-b border-pink-50 bg-pink-50/30">
                                         <h4 className="font-bold text-text-main text-sm uppercase tracking-wider">Notificaciones</h4>
                                         <span className={`${unreadNotifications.length > 0 ? 'bg-primary text-white' : 'bg-pink-100 text-primary'} text-[10px] font-bold px-2 py-0.5 rounded-full`}>{unreadNotifications.length}</span>
@@ -173,7 +174,8 @@ function StockView({ items, onItemClick, onOpenHistory, onQuickAdjust, showToast
                                         </div>
                                     )}
                                 </div>
-                            </>
+                            </>,
+                            document.body
                         )}
                     </div>
                 </div>

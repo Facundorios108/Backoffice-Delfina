@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import AppIcon from '../AppIcon';
 import {
     BIOMETRIC_GRACE_OPTIONS,
@@ -192,8 +193,8 @@ export default function ProfileSecurityCard({ showCustomConfirm, showToast }) {
                 </div>
             </div>
 
-            {showPinModal && (
-                <div className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
+            {showPinModal && createPortal(
+                <div className="fixed inset-0 z-[110] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
                     <div className="bg-white rounded-3xl shadow-2xl p-6 max-w-sm w-full border border-pink-100/50 animate-slide-up">
                         <div className="flex items-center gap-3 mb-4">
                             <div className="w-10 h-10 rounded-full bg-purple-50 flex items-center justify-center">
@@ -260,7 +261,8 @@ export default function ProfileSecurityCard({ showCustomConfirm, showToast }) {
                             </button>
                         </div>
                     </div>
-                </div>
+                </div>,
+                document.body
             )}
         </>
     );
