@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { TRANSACTION_CATEGORIES, PAYMENT_METHODS } from '../constants';
 import DetailedTransactionItem from '../components/DetailedTransactionItem';
 
-function TransactionsView({ transactions, totals, onTransactionClick, initialFilterType = 'all', initialFilterDate = 'all' }) {
+function TransactionsView({ transactions, totals, onTransactionClick, initialFilterType = 'all', initialFilterDate = 'all', showToast }) {
     const scrollRef = useRef(null);
 
     // --- State para Filtros ---
@@ -116,7 +116,7 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
 
     const exportToCSV = () => {
         if (filteredTransactions.length === 0) {
-            alert('No hay movimientos para exportar con estos filtros.');
+            showToast?.('No hay movimientos para exportar con estos filtros.', 'warning');
             return;
         }
         let csvContent = "data:text/csv;charset=utf-8,\uFEFF"; 
@@ -229,7 +229,7 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
             <div ref={scrollRef} className="flex-1 overflow-y-auto pb-24 scroll-smooth animate-fade-in">
                 <div className="px-6 pt-6 pb-2">
                     <div className="flex w-full items-center justify-between rounded-2xl bg-gradient-to-br from-primary-soft to-white border border-primary/10 p-4 shadow-sm">
-                        <div className="flex flex-col gap-1"><span className="text-xs font-semibold uppercase tracking-wider text-text-sub">Balance Total</span><span className="text-2xl font-bold text-text-main">${totals.totalBalance.toLocaleString()}</span></div>
+                        <div className="flex flex-col gap-1"><span className="text-xs font-semibold uppercase tracking-wider text-text-sub">Balance Total</span><span className="text-2xl font-bold text-text-main tabular-nums">${totals.totalBalance.toLocaleString()}</span></div>
                         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-primary shadow-sm"><span className="material-symbols-outlined">account_balance_wallet</span></div>
                     </div>
                 </div>

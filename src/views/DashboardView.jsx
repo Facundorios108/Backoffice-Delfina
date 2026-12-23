@@ -48,12 +48,12 @@ function DashboardView({ stats, transactions, onTransactionClick, onViewAll, onO
                                     {isBalanceHidden ? 'visibility_off' : 'visibility'}
                                 </span>
                             </div>
-                            <p className="text-[42px] font-bold tracking-tight leading-none mt-2">
+                            <p className="text-[42px] font-bold tracking-tight leading-none mt-2 tabular-nums">
                                 {isBalanceHidden ? '***' : `$${stats.totalBalance.toLocaleString()}`}
                             </p>
                             <div className={`flex items-center gap-1.5 mt-4 text-xs w-fit px-3 py-1.5 rounded-xl backdrop-blur-md border border-white/10 ${stats.isBalanceUp ? 'bg-white/20' : 'bg-red-900/30'}`}>
                                 <span className="material-symbols-outlined !text-[16px]">{stats.isBalanceUp ? 'trending_up' : 'trending_down'}</span>
-                                <span className="font-medium">{stats.balanceGrowth > 0 ? '+' : ''}{stats.balanceGrowth}% vs mes anterior</span>
+                                <span className="font-medium tabular-nums">{stats.balanceGrowth > 0 ? '+' : ''}{stats.balanceGrowth}% vs mes anterior</span>
                             </div>
                         </div>
                     </div>
@@ -63,18 +63,18 @@ function DashboardView({ stats, transactions, onTransactionClick, onViewAll, onO
                                 <div className="bg-green-100/80 text-green-600 w-10 h-10 flex items-center justify-center rounded-2xl">
                                     <span className="material-symbols-outlined !text-[24px]">arrow_downward</span>
                                 </div>
-                                <span className={`text-xs font-bold px-2 py-1 rounded-xl ${stats.isIncomeUp ? 'text-green-600 bg-green-50' : 'text-red-600 bg-red-50'}`}>{stats.isIncomeUp ? '+' : ''}{stats.incomeGrowth}%</span>
+                                <span className={`text-xs font-bold px-2 py-1 rounded-xl tabular-nums ${stats.isIncomeUp ? 'text-green-600 bg-green-50' : 'text-red-600 bg-red-50'}`}>{stats.isIncomeUp ? '+' : ''}{stats.incomeGrowth}%</span>
                             </div>
-                            <div><span className="text-text-muted text-sm font-medium block mb-1">Ingresos (Mes)</span><p className="text-text-main text-2xl font-bold leading-tight">${stats.currentIncome.toLocaleString()}</p></div>
+                            <div><span className="text-text-muted text-sm font-medium block mb-1">Ingresos (Mes)</span><p className="text-text-main text-2xl font-bold leading-tight tabular-nums">${stats.currentIncome.toLocaleString()}</p></div>
                         </div>
                         <div onClick={() => onNavigateToTransactions && onNavigateToTransactions({ type: 'expense', date: 'month' })} className="bg-white/80 backdrop-blur-xl border border-white/60 rounded-3xl p-5 shadow-sm flex flex-col justify-between h-[165px] cursor-pointer hover:shadow-md transition-shadow active:scale-[0.98]">
                             <div className="flex justify-between items-start">
                                 <div className="bg-orange-100/80 text-orange-600 w-10 h-10 flex items-center justify-center rounded-2xl">
                                     <span className="material-symbols-outlined !text-[24px]">arrow_upward</span>
                                 </div>
-                                <span className={`text-xs font-bold px-2 py-1 rounded-xl ${stats.isExpenseUp ? 'text-orange-600 bg-orange-50' : 'text-green-600 bg-green-50'}`}>{stats.isExpenseUp ? '+' : ''}{stats.expenseGrowth}%</span>
+                                <span className={`text-xs font-bold px-2 py-1 rounded-xl tabular-nums ${stats.isExpenseUp ? 'text-orange-600 bg-orange-50' : 'text-green-600 bg-green-50'}`}>{stats.isExpenseUp ? '+' : ''}{stats.expenseGrowth}%</span>
                             </div>
-                            <div><span className="text-text-muted text-sm font-medium block mb-1">Gastos (Mes)</span><p className="text-text-main text-2xl font-bold leading-tight">${stats.currentExpense.toLocaleString()}</p></div>
+                            <div><span className="text-text-muted text-sm font-medium block mb-1">Gastos (Mes)</span><p className="text-text-main text-2xl font-bold leading-tight tabular-nums">${stats.currentExpense.toLocaleString()}</p></div>
                         </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
@@ -91,7 +91,7 @@ function DashboardView({ stats, transactions, onTransactionClick, onViewAll, onO
                         </div>
                         <div onClick={onOpenProductionTasks} className="relative bg-gradient-to-br from-primary/90 to-pink-600/90 backdrop-blur-md border border-white/20 rounded-3xl p-6 shadow-[0_8px_20px_-4px_rgba(244,37,140,0.3)] hover:shadow-xl transition-all cursor-pointer active:scale-[0.98] flex flex-col justify-between h-[120px] group overflow-hidden">
                             {(tasksInProgress > 0 || tasksPending > 0) && (
-                                <div className="absolute top-3 right-3 bg-white/90 backdrop-blur text-primary w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shadow-md z-20">
+                                <div className="absolute top-3 right-3 bg-white/90 backdrop-blur text-primary w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold tabular-nums shadow-md z-20">
                                     {tasksInProgress + tasksPending}
                                 </div>
                             )}
@@ -107,10 +107,7 @@ function DashboardView({ stats, transactions, onTransactionClick, onViewAll, onO
                         </div>
                     </div>
                 </section>
-                <section className="bg-white rounded-2xl p-6 shadow-soft border border-pink-50">
-                    <div className="flex items-center justify-between mb-6">
-                        <div><h3 className="text-text-main font-bold text-xl">Evolución</h3><p className="text-text-muted text-sm">Historial de balance</p></div>
-                    </div>
+                <section>
                     <FinancialChart transactions={transactions} />
                 </section>
                 <section>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { STOCK_CATEGORIES } from '../constants';
 
-function StockView({ items, onItemClick, onOpenHistory }) {
+function StockView({ items, onItemClick, onOpenHistory, showToast }) {
     const scrollRef = useRef(null);
     const [search, setSearch] = useState('');
     const [activeCategory, setActiveCategory] = useState('all');
@@ -93,7 +93,7 @@ function StockView({ items, onItemClick, onOpenHistory }) {
 
     const exportToCSV = () => {
         if (filteredItems.length === 0) {
-            alert('No hay items de stock para exportar.');
+            showToast?.('No hay items de stock para exportar.', 'warning');
             return;
         }
         let csvContent = "data:text/csv;charset=utf-8,\uFEFF"; 
@@ -208,7 +208,7 @@ function StockView({ items, onItemClick, onOpenHistory }) {
                     <div className="bg-primary rounded-2xl p-5 shadow-glow text-white relative overflow-hidden group">
                         <div className="absolute right-0 top-0 w-24 h-24 bg-white/10 rounded-full -mr-8 -mt-8 pointer-events-none group-hover:scale-110 transition-transform"></div>
                         <span className="text-pink-100 text-xs font-medium uppercase tracking-wider">Total Unidades</span>
-                        <p className="text-3xl font-bold mt-1">{stats.totalItems}</p>
+                        <p className="text-3xl font-bold mt-1 tabular-nums">{stats.totalItems}</p>
                         <div className="flex items-center gap-1 mt-3 text-xs bg-white/20 w-fit px-2 py-1 rounded-lg backdrop-blur-sm">
                             <span className="material-symbols-outlined !text-[14px]">check_circle</span>
                             <span>Inventario OK</span>
@@ -217,10 +217,10 @@ function StockView({ items, onItemClick, onOpenHistory }) {
                     <div onClick={() => setActiveCategory(activeCategory === 'low_stock' ? 'all' : 'low_stock')} className={`rounded-2xl p-5 shadow-soft flex flex-col justify-center cursor-pointer transition-all ${activeCategory === 'low_stock' ? 'bg-pink-50 border border-primary text-primary scale-[1.02]' : 'bg-white border border-pink-100 hover:bg-pink-50'}`}>
                         <span className="text-text-muted text-xs font-medium uppercase tracking-wider">Stock Bajo</span>
                         <div className="flex items-baseline gap-1 mt-1">
-                            <p className="text-3xl font-bold text-text-main">{stats.lowStockCount}</p>
+                            <p className="text-3xl font-bold text-text-main tabular-nums">{stats.lowStockCount}</p>
                             <span className="text-xs text-orange-500 font-medium">alertas</span>
                         </div>
-                        <p className="text-xs text-text-muted mt-2">Menos de 3 unid.</p>
+                        <p className="text-xs text-text-muted mt-2">3 o menos unid.</p>
                     </div>
                 </section>
 
@@ -292,7 +292,7 @@ function StockView({ items, onItemClick, onOpenHistory }) {
                                         </div>
                                         <div className="flex items-end justify-between mt-3">
                                             {/* Desglose de talles */}
-                                            <div className="flex gap-2 text-xs font-medium text-text-muted">
+                                            <div className="flex gap-2 text-xs font-medium text-text-muted tabular-nums">
                                                 <span>S: <span className="text-text-main font-bold">{item.stock?.s || 0}</span></span>
                                                 <span className="text-pink-200">|</span>
                                                 <span>M: <span className="text-text-main font-bold">{item.stock?.m || 0}</span></span>
@@ -305,7 +305,7 @@ function StockView({ items, onItemClick, onOpenHistory }) {
                                             {/* Badge de Total */}
                                             <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg ${totalStock <= 3 ? 'bg-orange-50' : 'bg-green-50'}`}>
                                                 <span className={`w-1.5 h-1.5 rounded-full ${totalStock <= 3 ? 'bg-orange-500' : 'bg-green-500'}`}></span>
-                                                <span className={`text-xs font-bold ${totalStock <= 3 ? 'text-orange-600' : 'text-green-700'}`}>{totalStock}</span>
+                                                <span className={`text-xs font-bold tabular-nums ${totalStock <= 3 ? 'text-orange-600' : 'text-green-700'}`}>{totalStock}</span>
                                             </div>
                                         </div>
                                     </div>

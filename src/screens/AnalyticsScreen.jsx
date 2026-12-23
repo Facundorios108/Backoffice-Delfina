@@ -53,7 +53,13 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
 
         transactions.forEach(tx => {
             const amount = parseFloat(tx.amount) || 0;
-            const txDate = tx.fullDate ? new Date(tx.fullDate) : new Date();
+            let txDate = new Date();
+            if (tx.fullDate && typeof tx.fullDate === 'string' && tx.fullDate.includes('-')) {
+                const [y, m, d] = tx.fullDate.split('-').map(Number);
+                txDate = new Date(y, m - 1, d);
+            } else if (tx.createdAt?.seconds) {
+                txDate = new Date(tx.createdAt.seconds * 1000);
+            }
             const txMonth = txDate.getMonth();
             const txYear = txDate.getFullYear();
 
@@ -323,7 +329,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm font-medium text-green-100 mb-1">Ingresos Totales</p>
-                                <p className="text-3xl font-bold">${analyticsData.totalIncome.toLocaleString()}</p>
+                                <p className="text-3xl font-bold tabular-nums">${analyticsData.totalIncome.toLocaleString()}</p>
                             </div>
                             <span className="material-symbols-outlined text-green-100 !text-[40px]">arrow_downward</span>
                         </div>
@@ -332,7 +338,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm font-medium text-red-100 mb-1">Egresos Totales</p>
-                                <p className="text-3xl font-bold">${analyticsData.totalExpense.toLocaleString()}</p>
+                                <p className="text-3xl font-bold tabular-nums">${analyticsData.totalExpense.toLocaleString()}</p>
                             </div>
                             <span className="material-symbols-outlined text-red-100 !text-[40px]">arrow_upward</span>
                         </div>
@@ -341,7 +347,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm font-medium text-pink-100 mb-1">Balance Neto</p>
-                                <p className="text-3xl font-bold">${analyticsData.balance.toLocaleString()}</p>
+                                <p className="text-3xl font-bold tabular-nums">${analyticsData.balance.toLocaleString()}</p>
                             </div>
                             <span className="material-symbols-outlined text-pink-100 !text-[40px]">account_balance_wallet</span>
                         </div>
@@ -359,11 +365,11 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                     <div className="grid grid-cols-2 gap-4 mt-4">
                         <div className="flex items-center justify-between rounded-2xl bg-primary/10 px-4 py-3">
                             <span className="text-sm font-semibold text-text-main">Musculosas</span>
-                            <span className="text-2xl font-bold text-primary">{analyticsData.soldByProduct.musculosa}</span>
+                            <span className="text-2xl font-bold text-primary tabular-nums">{analyticsData.soldByProduct.musculosa}</span>
                         </div>
                         <div className="flex items-center justify-between rounded-2xl bg-primary/10 px-4 py-3">
                             <span className="text-sm font-semibold text-text-main">Remeras</span>
-                            <span className="text-2xl font-bold text-primary">{analyticsData.soldByProduct.remera}</span>
+                            <span className="text-2xl font-bold text-primary tabular-nums">{analyticsData.soldByProduct.remera}</span>
                         </div>
                     </div>
                 </section>
@@ -395,15 +401,26 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                         <h3 className="text-text-main font-bold text-lg mb-4">Distribución por Diseño</h3>
                         <div className="flex items-center justify-center mb-6">
                             <svg width="200" height="200" viewBox="0 0 200 200">
-                                {pieData.map((slice, index) => (
-                                    <path
-                                        key={index}
-                                        d={createPieSlice(slice.startAngle, slice.endAngle)}
-                                        fill={slice.color}
+                                {pieData.length === 1 || (pieData[0]?.endAngle - pieData[0]?.startAngle >= 359.99) ? (
+                                    <circle
+                                        cx="100"
+                                        cy="100"
+                                        r="80"
+                                        fill={pieData[0].color}
                                         stroke="white"
                                         strokeWidth="2"
                                     />
-                                ))}
+                                ) : (
+                                    pieData.map((slice, index) => (
+                                        <path
+                                            key={index}
+                                            d={createPieSlice(slice.startAngle, slice.endAngle)}
+                                            fill={slice.color}
+                                            stroke="white"
+                                            strokeWidth="2"
+                                        />
+                                    ))
+                                )}
                             </svg>
                         </div>
                         <div className="space-y-2">
@@ -414,8 +431,8 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                                         <span className="text-sm font-medium text-text-main">{slice.label}</span>
                                     </div>
                                     <div className="flex items-center gap-2">
-                                        <span className="text-sm font-bold text-text-main">{slice.count}</span>
-                                        <span className="text-xs text-text-muted">({slice.percentage.toFixed(1)}%)</span>
+                                        <span className="text-sm font-bold text-text-main tabular-nums">{slice.count}</span>
+                                        <span className="text-xs text-text-muted tabular-nums">({slice.percentage.toFixed(1)}%)</span>
                                     </div>
                                 </div>
                             ))}
@@ -524,7 +541,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                                     </div>
                                 </div>
                                 <div className="text-right shrink-0 ml-2">
-                                    <p className="text-lg font-bold text-blue-700 whitespace-nowrap">${analyticsData.paymentMethodIncome.transferencia.toLocaleString()}</p>
+                                    <p className="text-lg font-bold text-blue-700 whitespace-nowrap tabular-nums">${analyticsData.paymentMethodIncome.transferencia.toLocaleString()}</p>
                                 </div>
                             </div>
                         </div>
@@ -540,7 +557,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                                     </div>
                                 </div>
                                 <div className="text-right shrink-0 ml-2">
-                                    <p className="text-lg font-bold text-green-700 whitespace-nowrap">${analyticsData.paymentMethodIncome.efectivo.toLocaleString()}</p>
+                                    <p className="text-lg font-bold text-green-700 whitespace-nowrap tabular-nums">${analyticsData.paymentMethodIncome.efectivo.toLocaleString()}</p>
                                 </div>
                             </div>
                         </div>
@@ -556,7 +573,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                                     </div>
                                 </div>
                                 <div className="text-right shrink-0 ml-2">
-                                    <p className="text-lg font-bold text-purple-700 whitespace-nowrap">${(analyticsData.paymentMethodIncome.tarjeta || 0).toLocaleString()}</p>
+                                    <p className="text-lg font-bold text-purple-700 whitespace-nowrap tabular-nums">${(analyticsData.paymentMethodIncome.tarjeta || 0).toLocaleString()}</p>
                                 </div>
                             </div>
                         </div>
@@ -584,7 +601,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                                     <div key={category} className="space-y-2">
                                         <div className="flex items-center justify-between text-sm">
                                             <span className="font-semibold text-text-main">{categoryLabels[category]}</span>
-                                            <span className="font-bold text-text-main text-base">${amount.toLocaleString()}</span>
+                                            <span className="font-bold text-text-main text-base tabular-nums">${amount.toLocaleString()}</span>
                                         </div>
                                         <div className="w-full bg-gray-100 rounded-full h-3 overflow-hidden">
                                             <div className="h-full rounded-full transition-all duration-500" style={{ width: `${barWidth}%`, backgroundColor: categoryColors[category] }}></div>
@@ -605,7 +622,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                         </div>
                         <span className="material-symbols-outlined text-purple-100 !text-[40px]">inventory_2</span>
                     </div>
-                    <p className="text-4xl font-bold">${inventoryValue.totalValue.toLocaleString()}</p>
+                    <p className="text-4xl font-bold tabular-nums">${inventoryValue.totalValue.toLocaleString()}</p>
                     <p className="text-xs text-purple-200 mt-2">Precio base: $35,000 por unidad</p>
                 </section>
 
@@ -694,12 +711,12 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                             <div className="flex items-end justify-between">
                                 <div>
                                     <p className="text-xs text-green-600 mb-1">Mes Actual</p>
-                                    <p className="text-3xl font-bold text-green-700">${analyticsData.currentMonthIncome.toLocaleString()}</p>
+                                    <p className="text-3xl font-bold text-green-700 tabular-nums">${analyticsData.currentMonthIncome.toLocaleString()}</p>
                                 </div>
                                 {analyticsData.previousMonthIncome > 0 && (
                                     <div className="text-right">
                                         <p className="text-xs text-green-600 mb-1">Mes Anterior</p>
-                                        <p className="text-xl font-semibold text-green-600">${analyticsData.previousMonthIncome.toLocaleString()}</p>
+                                        <p className="text-xl font-semibold text-green-600 tabular-nums">${analyticsData.previousMonthIncome.toLocaleString()}</p>
                                     </div>
                                 )}
                             </div>
@@ -719,12 +736,12 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                             <div className="flex items-end justify-between">
                                 <div>
                                     <p className="text-xs text-red-600 mb-1">Mes Actual</p>
-                                    <p className="text-3xl font-bold text-red-700">${analyticsData.currentMonthExpense.toLocaleString()}</p>
+                                    <p className="text-3xl font-bold text-red-700 tabular-nums">${analyticsData.currentMonthExpense.toLocaleString()}</p>
                                 </div>
                                 {analyticsData.previousMonthExpense > 0 && (
                                     <div className="text-right">
                                         <p className="text-xs text-red-600 mb-1">Mes Anterior</p>
-                                        <p className="text-xl font-semibold text-red-600">${analyticsData.previousMonthExpense.toLocaleString()}</p>
+                                        <p className="text-xl font-semibold text-red-600 tabular-nums">${analyticsData.previousMonthExpense.toLocaleString()}</p>
                                     </div>
                                 )}
                             </div>

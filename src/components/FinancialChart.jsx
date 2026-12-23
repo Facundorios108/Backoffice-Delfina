@@ -58,11 +58,11 @@ function FinancialChart({ transactions }) {
             });
         }
 
-        const viewBoxWidth = 800;
-        const viewBoxHeight = 350;
-        const paddingX = 40;
-        const paddingYTop = 30;
-        const paddingYBottom = 60;
+        const viewBoxWidth = 640;
+        const viewBoxHeight = 280;
+        const paddingX = 56;
+        const paddingYTop = 24;
+        const paddingYBottom = 46;
         
         const usableWidth = viewBoxWidth - (paddingX * 2);
         const usableHeight = viewBoxHeight - paddingYTop - paddingYBottom;
@@ -160,23 +160,23 @@ function FinancialChart({ transactions }) {
     if (!chartData) return null;
 
     return (
-        <div className="relative w-full overflow-visible bg-white rounded-2xl shadow-soft border border-pink-50/50 p-4 mb-2">
-            <div className="flex justify-between items-end mb-4 px-2">
+        <div className="relative w-full overflow-hidden bg-white rounded-2xl shadow-soft border border-pink-50 p-5">
+            <div className="flex justify-between items-center mb-4">
                 <div>
-                    <h3 className="text-sm font-bold text-text-main flex items-center gap-1.5">
-                        <span className="material-symbols-outlined !text-[18px] text-primary">insights</span>
-                        Movimientos Diarios
+                    <h3 className="text-text-main font-bold text-lg flex items-center gap-1.5">
+                        <span className="material-symbols-outlined !text-[20px] text-primary">insights</span>
+                        Evolución
                     </h3>
-                    <p className="text-xs text-text-muted mt-0.5 ml-6">Ingresos y Egresos (30 días)</p>
+                    <p className="text-xs text-text-muted mt-0.5">Balance diario · Últimos 30 días</p>
                 </div>
             </div>
 
-            <div className="relative w-full" style={{ paddingBottom: '45%' }}>
+            <div className="relative w-full">
                 <svg 
                     ref={svgRef}
-                    className="absolute top-0 left-0 w-full h-full cursor-crosshair overflow-visible touch-none" 
+                    className="w-full h-auto block cursor-crosshair overflow-visible touch-none" 
                     viewBox={`0 0 ${chartData.viewBoxWidth} ${chartData.viewBoxHeight}`}
-                    preserveAspectRatio="none"
+                    preserveAspectRatio="xMidYMid meet"
                     onMouseMove={handleMouseMove}
                     onTouchMove={(e) => handleMouseMove(e.touches[0])}
                     onMouseLeave={handleMouseLeave}
@@ -232,9 +232,9 @@ function FinancialChart({ transactions }) {
                         />
                     )}
 
-                    <text x={chartData.points[0].x} y={chartData.viewBoxHeight - 30} fill="#a1a1aa" fontSize="12" textAnchor="start" fontFamily="Inter, sans-serif" fontWeight="600">{chartData.startDateStr}</text>
-                    <text x={chartData.points[Math.floor(chartData.points.length / 2)].x} y={chartData.viewBoxHeight - 30} fill="#a1a1aa" fontSize="12" textAnchor="middle" fontFamily="Inter, sans-serif" fontWeight="600">hace 15 días</text>
-                    <text x={chartData.points[chartData.points.length - 1].x} y={chartData.viewBoxHeight - 30} fill="#a1a1aa" fontSize="12" textAnchor="end" fontFamily="Inter, sans-serif" fontWeight="600">{chartData.endDateStr}</text>
+                    <text x={chartData.points[0].x} y={chartData.viewBoxHeight - 16} fill="#a1a1aa" fontSize="11" textAnchor="start" fontFamily="Inter, sans-serif" fontWeight="600">{chartData.startDateStr}</text>
+                    <text x={chartData.points[Math.floor(chartData.points.length / 2)].x} y={chartData.viewBoxHeight - 16} fill="#a1a1aa" fontSize="11" textAnchor="middle" fontFamily="Inter, sans-serif" fontWeight="600">hace 15 días</text>
+                    <text x={chartData.points[chartData.points.length - 1].x} y={chartData.viewBoxHeight - 16} fill="#a1a1aa" fontSize="11" textAnchor="end" fontFamily="Inter, sans-serif" fontWeight="600">{chartData.endDateStr}</text>
 
                     <g className="animate-fade-in-up" strokeLinecap="round" strokeLinejoin="round">
                         <path d={chartData.areaPath} fill="url(#premiumGradient)" stroke="none" />
@@ -279,8 +279,8 @@ function FinancialChart({ transactions }) {
                     <div 
                         className="absolute bg-gray-900/95 text-white rounded-xl shadow-2xl px-4 py-3 pointer-events-none transition-all duration-100 block backdrop-blur-md z-50 border border-white/10"
                         style={{
-                            left: `max(15px, min(calc(${(hoveredPoint.x / chartData.viewBoxWidth) * 100}% - 70px), calc(100% - 140px)))`,
-                            top: `min(calc(${(hoveredPoint.y / chartData.viewBoxHeight) * 100}% - 80px), calc(100% - 100px))`
+                            left: `clamp(8px, calc(${(hoveredPoint.x / chartData.viewBoxWidth) * 100}% - 72px), calc(100% - 152px))`,
+                            top: `clamp(4px, calc(${(hoveredPoint.y / chartData.viewBoxHeight) * 100}% - 84px), calc(100% - 92px))`
                         }}
                     >
                         <p className="text-[11px] text-gray-300 font-bold uppercase tracking-wider mb-2 pb-1 border-b border-white/10">
@@ -291,19 +291,19 @@ function FinancialChart({ transactions }) {
                             {hoveredPoint.income > 0 && (
                                 <div className="flex justify-between items-center text-xs">
                                     <span className="text-gray-400">Ingresos</span>
-                                    <span className="text-green-400 font-bold">+${hoveredPoint.income.toLocaleString()}</span>
+                                    <span className="text-green-400 font-bold tabular-nums">+${hoveredPoint.income.toLocaleString()}</span>
                                 </div>
                             )}
                             {hoveredPoint.expense > 0 && (
                                 <div className="flex justify-between items-center text-xs">
                                     <span className="text-gray-400">Egresos</span>
-                                    <span className="text-red-400 font-bold">-${hoveredPoint.expense.toLocaleString()}</span>
+                                    <span className="text-red-400 font-bold tabular-nums">-${hoveredPoint.expense.toLocaleString()}</span>
                                 </div>
                             )}
                             
                             <div className="flex justify-between items-center mt-1 pt-1 border-t border-white/10">
                                 <span className="text-xs font-semibold text-gray-200">Total Día</span>
-                                <span className={`text-sm font-extrabold ${hoveredPoint.net > 0 ? 'text-green-400' : hoveredPoint.net < 0 ? 'text-red-400' : 'text-white'}`}>
+                                <span className={`text-sm font-extrabold tabular-nums ${hoveredPoint.net > 0 ? 'text-green-400' : hoveredPoint.net < 0 ? 'text-red-400' : 'text-white'}`}>
                                     ${hoveredPoint.net.toLocaleString()}
                                 </span>
                             </div>

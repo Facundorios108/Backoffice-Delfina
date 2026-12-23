@@ -37,6 +37,9 @@ import {
 
 // Subcomponents
 import NavButton from './components/NavButton';
+import AppSkeleton, { ModalLoadingFallback } from './components/AppSkeleton';
+import ConfirmDialog from './components/ConfirmDialog';
+import ToastContainer from './components/ToastContainer';
 
 // Screens (eager: Login only)
 import LoginScreen from './screens/LoginScreen';
@@ -55,15 +58,6 @@ const ProfileView = lazy(() => import('./views/ProfileView'));
 import DashboardView from './views/DashboardView';
 import TransactionsView from './views/TransactionsView';
 import StockView from './views/StockView';
-
-const ModalLoadingFallback = () => (
-    <div className="fixed inset-0 z-50 bg-background-light/95 flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3 text-primary">
-            <span className="material-symbols-outlined text-3xl animate-spin">progress_activity</span>
-            <span className="text-xs font-medium text-text-muted">Cargando...</span>
-        </div>
-    </div>
-);
 
 // --- Utils para fechas ---
 const getLocalDateISO = () => {
@@ -106,14 +100,29 @@ export default function App() {
     const [showAuthModal, setShowAuthModal] = useState(false);
 
     // Sistema de diálogos in-app premium
-    const [dialog, setDialog] = useState(null); // { type, title, message, onConfirm, onCancel }
+    const [dialog, setDialog] = useState(null); // { type, title, message, onConfirm, onCancel, variant, confirmLabel, cancelLabel }
+
+    // Sistema de Toasts no bloqueantes
+    const [toasts, setToasts] = useState([]);
+
+    const dismissToast = (id) => {
+        setToasts(prev => prev.filter(t => t.id !== id));
+    };
+
+    const showToast = (message, type = 'info', duration = 3500) => {
+        const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        setToasts(prev => [...prev.slice(-2), { id, message, type }]);
+        setTimeout(() => {
+            setToasts(prev => prev.filter(t => t.id !== id));
+        }, duration);
+    };
 
     const showCustomAlert = (title, message, onConfirm = null) => {
         setDialog({ type: 'alert', title, message, onConfirm });
     };
 
-    const showCustomConfirm = (title, message, onConfirm, onCancel = null) => {
-        setDialog({ type: 'confirm', title, message, onConfirm, onCancel });
+    const showCustomConfirm = (title, message, onConfirm, onCancel = null, options = {}) => {
+        setDialog({ type: 'confirm', title, message, onConfirm, onCancel, ...options });
     };
 
     const [customPhotoURL, setCustomPhotoURL] = useState('');
@@ -283,11 +292,6 @@ export default function App() {
         
         loadSettings();
     }, [user]);
-
-    // Sobrescribir alert del navegador con nuestro diálogo premium
-    useEffect(() => {
-        window.alert = (msg) => showCustomAlert('Notificación', msg);
-    }, []);
 
     // --- MANEJADORES DE AUTENTICACIÓN GOOGLE & EMAIL ---
     const handleLinkGoogle = async () => {
@@ -711,7 +715,7 @@ export default function App() {
     const handleSaveTransaction = async (txData) => {
         if (!user) {
             console.error('❌ No hay usuario autenticado');
-            alert('Error: No hay usuario autenticado. Recarga la página.');
+            showToast('No hay usuario autenticado. Recargá la página.', 'error');
             return;
         }
 
@@ -753,18 +757,19 @@ export default function App() {
             }
         } catch (e) {
             console.error('❌ Error al guardar transacción:', e);
-            alert(`Error al guardar: ${e.message}`);
+            showToast(`Error al guardar: ${e.message}`, 'error');
             setIsSavingTransaction(false); // Desactivar loading
             return;
         }
         setIsSavingTransaction(false); // Desactivar loading
         setShowTransactionModal(false); setEditingTransaction(null);
+        showToast(editingTransaction ? 'Movimiento actualizado' : 'Movimiento guardado', 'success');
     };
 
     const handleDeleteTransaction = async (id) => {
         if (!user) {
             console.error('❌ No hay usuario autenticado');
-            alert('Error: No hay usuario autenticado.');
+            showToast('No hay usuario autenticado.', 'error');
             return;
         }
         setIsSavingTransaction(true); // Activar loading
@@ -781,12 +786,13 @@ export default function App() {
             await deleteDoc(docRef);
         } catch (e) {
             console.error('❌ Error al eliminar:', e);
-            alert(`Error al eliminar: ${e.message}`);
+            showToast(`Error al eliminar: ${e.message}`, 'error');
             setIsSavingTransaction(false); // Desactivar loading
             return;
         }
         setIsSavingTransaction(false); // Desactivar loading
         setShowTransactionModal(false); setEditingTransaction(null);
+        showToast('Movimiento eliminado', 'success');
     };
 
     const handleSaveStock = async (itemData) => {
@@ -851,12 +857,13 @@ export default function App() {
             }
         } catch (e) { 
             console.error(e); 
-            alert("Error al guardar stock."); 
+            showToast("Error al guardar stock.", 'error'); 
             setIsSavingStock(false); // Desactivar loading
             return;
         }
         setIsSavingStock(false); // Desactivar loading
         setShowStockModal(false); setEditingStock(null);
+        showToast(editingStock ? 'Stock actualizado' : 'Producto creado', 'success');
     };
 
     const handleDeleteStock = async (id) => {
@@ -885,16 +892,19 @@ export default function App() {
             }
         } catch (e) { 
             console.error(e); 
+            showToast("Error al eliminar producto.", 'error');
             setIsSavingStock(false); // Desactivar loading
+            return;
         }
         setIsSavingStock(false); // Desactivar loading
         setShowStockModal(false); setEditingStock(null);
+        showToast('Producto eliminado', 'success');
     };
 
     // --- FAB Logic ---
     const handleFabClick = () => {
         if (!user) {
-            alert('Esperando autenticación... Por favor, espera unos segundos y vuelve a intentar.');
+            showToast('Esperando autenticación... Intentá de nuevo en unos segundos.', 'warning');
             return;
         }
 
@@ -916,9 +926,10 @@ export default function App() {
         try {
             const taskRef = doc(db, 'artifacts', appId, 'users', user.uid, 'productionTasks', taskId);
             await updateDoc(taskRef, { status: newStatus });
+            showToast('Estado de tarea actualizado', 'success');
         } catch (e) {
             console.error('❌ Error al actualizar tarea:', e);
-            alert('Error al actualizar la tarea');
+            showToast('Error al actualizar la tarea', 'error');
         }
     };
 
@@ -927,9 +938,10 @@ export default function App() {
         try {
             const taskRef = doc(db, 'artifacts', appId, 'users', user.uid, 'productionTasks', taskId);
             await updateDoc(taskRef, { notes: notes });
+            showToast('Notas actualizadas', 'success');
         } catch (e) {
             console.error('❌ Error al actualizar notas:', e);
-            alert('Error al actualizar las notas');
+            showToast('Error al actualizar las notas', 'error');
         }
     };
 
@@ -937,21 +949,15 @@ export default function App() {
         if (!user) return;
         try {
             await deleteDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'productionTasks', taskId));
+            showToast('Tarea eliminada', 'success');
         } catch (e) {
             console.error('❌ Error al eliminar tarea:', e);
-            alert('Error al eliminar la tarea');
+            showToast('Error al eliminar la tarea', 'error');
         }
     };
 
     if (isLoading) {
-        return (
-            <div className="flex min-h-dvh w-full items-center justify-center bg-background-light text-primary">
-                <div className="flex flex-col items-center gap-3">
-                    <span className="material-symbols-outlined text-4xl animate-spin">sync</span>
-                    <span className="text-sm font-medium">Cargando Delfina Concept...</span>
-                </div>
-            </div>
-        );
+        return <AppSkeleton />;
     }
 
     if (!user) {
@@ -963,37 +969,8 @@ export default function App() {
                     onLoginEmail={handleLoginEmail}
                     onRegisterEmail={handleRegisterEmail}
                 />
-                {dialog && (
-                    <div className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
-                        <div className="bg-white rounded-3xl shadow-2xl p-6 max-w-sm w-full border border-pink-100/50 animate-slide-up">
-                            <div className="flex items-center gap-3 mb-4">
-                                <div className={`w-10 h-10 rounded-full flex items-center justify-center ${dialog.type === 'confirm' ? 'bg-pink-50 text-primary' : 'bg-green-50 text-green-600'}`}>
-                                    <span className="material-symbols-outlined !text-[24px]">
-                                        {dialog.type === 'confirm' ? 'help_outline' : 'info'}
-                                    </span>
-                                </div>
-                                <h4 className="text-base font-bold text-text-main">{dialog.title}</h4>
-                            </div>
-                            <p className="text-sm text-text-muted leading-relaxed mb-6">{dialog.message}</p>
-                            <div className="flex gap-3 justify-end">
-                                {dialog.type === 'confirm' && (
-                                    <button 
-                                        onClick={() => { dialog.onCancel?.(); setDialog(null); }}
-                                        className="px-4 py-2 text-xs font-bold text-text-muted hover:bg-gray-100 rounded-xl border border-gray-100 transition-colors focus:outline-none"
-                                    >
-                                        Cancelar
-                                    </button>
-                                )}
-                                <button 
-                                    onClick={() => { dialog.onConfirm?.(); setDialog(null); }}
-                                    className="px-5 py-2 text-xs font-bold text-white bg-primary hover:bg-primary-dark rounded-xl shadow-md transition-colors focus:outline-none"
-                                >
-                                    Aceptar
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                )}
+                <ConfirmDialog dialog={dialog} onClose={() => setDialog(null)} />
+                <ToastContainer toasts={toasts} onDismiss={dismissToast} />
             </>
         );
     }
@@ -1012,12 +989,12 @@ export default function App() {
         <div className="relative flex min-h-dvh w-full max-w-lg mx-auto flex-col overflow-hidden pb-32 bg-background-light">
             <div key={activeTab} className="flex-1 w-full h-full flex flex-col animate-[fade-in-up_0.3s_ease-out_forwards]">
                 {activeTab === 'stock' ? (
-                    <StockView items={stockItems} onItemClick={openEditStock} onOpenHistory={() => setShowStockHistoryModal(true)} />
+                    <StockView items={stockItems} onItemClick={openEditStock} onOpenHistory={() => setShowStockHistoryModal(true)} showToast={showToast} />
                 ) : activeTab === 'movimientos' ? (
-                    <TransactionsView transactions={transactions} totals={financialStats} onTransactionClick={openEditTransaction} initialFilterType={initialTxFilters.type} initialFilterDate={initialTxFilters.date} />
+                    <TransactionsView transactions={transactions} totals={financialStats} onTransactionClick={openEditTransaction} initialFilterType={initialTxFilters.type} initialFilterDate={initialTxFilters.date} showToast={showToast} />
                 ) : activeTab === 'perfil' ? (
                     <Suspense fallback={<ModalLoadingFallback />}>
-                        <ProfileView user={user} onOpenAuthModal={() => setShowAuthModal(true)} onLogout={handleLogout} transactions={transactions} stockItems={stockItems} showCustomAlert={showCustomAlert} showCustomConfirm={showCustomConfirm} settings={settings} onUpdateSettings={(newSettings) => { setSettings(newSettings); updateGlobalArrays(newSettings); }} customPhotoURL={customPhotoURL} onUpdateCustomPhoto={setCustomPhotoURL} customDisplayName={customDisplayName} onUpdateCustomDisplayName={setCustomDisplayName} />
+                        <ProfileView user={user} onOpenAuthModal={() => setShowAuthModal(true)} onLogout={handleLogout} transactions={transactions} stockItems={stockItems} showCustomAlert={showCustomAlert} showCustomConfirm={showCustomConfirm} showToast={showToast} settings={settings} onUpdateSettings={(newSettings) => { setSettings(newSettings); updateGlobalArrays(newSettings); }} customPhotoURL={customPhotoURL} onUpdateCustomPhoto={setCustomPhotoURL} customDisplayName={customDisplayName} onUpdateCustomDisplayName={setCustomDisplayName} />
                     </Suspense>
                 ) : (
                     <DashboardView stats={financialStats} transactions={transactions} onTransactionClick={openEditTransaction} onViewAll={() => { setInitialTxFilters({ type: 'all', date: 'all' }); setActiveTab('movimientos'); }} onOpenAnalytics={() => setShowAnalyticsModal(true)} onOpenProductionTasks={() => setShowProductionTasksModal(true)} productionTasks={productionTasks} onNavigateToTransactions={(filters) => { setInitialTxFilters(filters); setActiveTab('movimientos'); }} />
@@ -1047,6 +1024,8 @@ export default function App() {
                         onDelete={handleDeleteTransaction} 
                         initialData={editingTransaction}
                         isSaving={isSavingTransaction}
+                        showToast={showToast}
+                        showCustomConfirm={showCustomConfirm}
                     />
                 )}
 
@@ -1057,6 +1036,8 @@ export default function App() {
                         onDelete={handleDeleteStock} 
                         initialData={editingStock}
                         isSaving={isSavingStock}
+                        showToast={showToast}
+                        showCustomConfirm={showCustomConfirm}
                     />
                 )}
 
@@ -1075,6 +1056,7 @@ export default function App() {
                         onUpdateStatus={handleUpdateTaskStatus}
                         onUpdateNotes={handleUpdateTaskNotes}
                         onDeleteTask={handleDeleteTask}
+                        showCustomConfirm={showCustomConfirm}
                     />
                 )}
 
@@ -1091,37 +1073,8 @@ export default function App() {
                 )}
             </Suspense>
 
-            {dialog && (
-                <div className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
-                    <div className="bg-white rounded-3xl shadow-2xl p-6 max-w-sm w-full border border-pink-100/50 animate-slide-up">
-                        <div className="flex items-center gap-3 mb-4">
-                            <div className={`w-10 h-10 rounded-full flex items-center justify-center ${dialog.type === 'confirm' ? 'bg-pink-50 text-primary' : 'bg-green-50 text-green-600'}`}>
-                                <span className="material-symbols-outlined !text-[24px]">
-                                    {dialog.type === 'confirm' ? 'help_outline' : 'info'}
-                                </span>
-                            </div>
-                            <h4 className="text-base font-bold text-text-main">{dialog.title}</h4>
-                        </div>
-                        <p className="text-sm text-text-muted leading-relaxed mb-6">{dialog.message}</p>
-                        <div className="flex gap-3 justify-end">
-                            {dialog.type === 'confirm' && (
-                                <button 
-                                    onClick={() => { dialog.onCancel?.(); setDialog(null); }}
-                                    className="px-4 py-2 text-xs font-bold text-text-muted hover:bg-gray-100 rounded-xl border border-gray-100 transition-colors focus:outline-none"
-                                >
-                                    Cancelar
-                                </button>
-                            )}
-                            <button 
-                                onClick={() => { dialog.onConfirm?.(); setDialog(null); }}
-                                    className="px-5 py-2 text-xs font-bold text-white bg-primary hover:bg-primary-dark rounded-xl shadow-md transition-colors focus:outline-none"
-                            >
-                                Aceptar
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
+            <ConfirmDialog dialog={dialog} onClose={() => setDialog(null)} />
+            <ToastContainer toasts={toasts} onDismiss={dismissToast} />
         </div>
     );
 }

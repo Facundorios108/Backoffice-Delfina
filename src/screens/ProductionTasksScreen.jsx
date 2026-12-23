@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react';
 
-function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, onDeleteTask }) {
+function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, onDeleteTask, showCustomConfirm }) {
     const scrollRef = useRef(null);
     const [activeFilter, setActiveFilter] = useState('all');
     const [searchQuery, setSearchQuery] = useState('');
@@ -152,6 +152,23 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
         setNotesValue(task.notes || '');
     };
 
+    const confirmDeleteTask = (taskId, isCompleted = false) => {
+        const message = isCompleted
+            ? '¿Estás segura de que quieres eliminar esta tarea completada?'
+            : '¿Estás segura de que quieres eliminar esta tarea?';
+        if (showCustomConfirm) {
+            showCustomConfirm(
+                'Eliminar Tarea',
+                message,
+                () => onDeleteTask(taskId),
+                null,
+                { variant: 'danger', confirmLabel: 'Eliminar' }
+            );
+        } else {
+            onDeleteTask(taskId);
+        }
+    };
+
     const stats = useMemo(() => {
         return {
             total: tasks.length,
@@ -183,37 +200,37 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                     <button
                         onClick={() => setActiveFilter(activeFilter === 'pendiente' ? 'all' : 'pendiente')}
                         className={`rounded-xl p-3 text-center border-2 transition-all cursor-pointer hover:scale-105 ${activeFilter === 'pendiente' ? 'bg-gray-100 border-gray-400 shadow-md' : 'bg-gray-50 border-gray-200'}`}>
-                        <p className="text-xl font-bold text-gray-700">{stats.pendiente}</p>
+                        <p className="text-xl font-bold text-gray-700 tabular-nums">{stats.pendiente}</p>
                         <p className="text-[10px] text-gray-500 mt-0.5">Pendientes</p>
                     </button>
                     <button
                         onClick={() => setActiveFilter(activeFilter === 'produccion' ? 'all' : 'produccion')}
                         className={`rounded-xl p-3 text-center border-2 transition-all cursor-pointer hover:scale-105 ${activeFilter === 'produccion' ? 'bg-pink-100 border-pink-400 shadow-md' : 'bg-pink-50 border-pink-200'}`}>
-                        <p className="text-xl font-bold text-primary">{stats.produccion}</p>
+                        <p className="text-xl font-bold text-primary tabular-nums">{stats.produccion}</p>
                         <p className="text-[10px] text-primary mt-0.5 font-medium">Producción</p>
                     </button>
                     <button
                         onClick={() => setActiveFilter(activeFilter === 'lavado' ? 'all' : 'lavado')}
                         className={`rounded-xl p-3 text-center border-2 transition-all cursor-pointer hover:scale-105 ${activeFilter === 'lavado' ? 'bg-cyan-100 border-cyan-400 shadow-md' : 'bg-cyan-50 border-cyan-200'}`}>
-                        <p className="text-xl font-bold text-cyan-600">{stats.lavado}</p>
+                        <p className="text-xl font-bold text-cyan-600 tabular-nums">{stats.lavado}</p>
                         <p className="text-[10px] text-cyan-600 mt-0.5">Lavado</p>
                     </button>
                     <button
                         onClick={() => setActiveFilter(activeFilter === 'entretela' ? 'all' : 'entretela')}
                         className={`rounded-xl p-3 text-center border-2 transition-all cursor-pointer hover:scale-105 ${activeFilter === 'entretela' ? 'bg-blue-100 border-blue-400 shadow-md' : 'bg-blue-50 border-blue-200'}`}>
-                        <p className="text-xl font-bold text-blue-600">{stats.entretela}</p>
+                        <p className="text-xl font-bold text-blue-600 tabular-nums">{stats.entretela}</p>
                         <p className="text-[10px] text-blue-600 mt-0.5">Entre Tela</p>
                     </button>
                     <button
                         onClick={() => setActiveFilter(activeFilter === 'empaquetado' ? 'all' : 'empaquetado')}
                         className={`rounded-xl p-3 text-center border-2 transition-all cursor-pointer hover:scale-105 ${activeFilter === 'empaquetado' ? 'bg-orange-100 border-orange-400 shadow-md' : 'bg-orange-50 border-orange-200'}`}>
-                        <p className="text-xl font-bold text-orange-600">{stats.empaquetado}</p>
+                        <p className="text-xl font-bold text-orange-600 tabular-nums">{stats.empaquetado}</p>
                         <p className="text-[10px] text-orange-600 mt-0.5">Empaquetado</p>
                     </button>
                     <button
                         onClick={() => setActiveFilter(activeFilter === 'entregado' ? 'all' : 'entregado')}
                         className={`rounded-xl p-3 text-center border-2 transition-all cursor-pointer hover:scale-105 ${activeFilter === 'entregado' ? 'bg-green-100 border-green-400 shadow-md' : 'bg-green-50 border-green-200'}`}>
-                        <p className="text-xl font-bold text-green-600">{stats.entregado}</p>
+                        <p className="text-xl font-bold text-green-600 tabular-nums">{stats.entregado}</p>
                         <p className="text-[10px] text-green-500 mt-0.5">Entregados</p>
                     </button>
                 </section>
@@ -361,11 +378,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                         <span className="text-sm">A Lavado</span>
                                                     </button>
                                                     <button
-                                                        onClick={() => {
-                                                            if (confirm('¿Estás segura de que quieres eliminar esta tarea?')) {
-                                                                onDeleteTask(task.id);
-                                                            }
-                                                        }}
+                                                        onClick={() => confirmDeleteTask(task.id)}
                                                         className="bg-red-50 text-red-500 font-semibold py-2.5 px-4 rounded-xl border border-red-200 active:scale-[0.98] transition-all hover:bg-red-100">
                                                         <span className="material-symbols-outlined !text-[18px]">delete</span>
                                                     </button>
@@ -478,11 +491,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                         <span className="text-sm">Producción</span>
                                                     </button>
                                                     <button
-                                                        onClick={() => {
-                                                            if (confirm('¿Estás segura de que quieres eliminar esta tarea?')) {
-                                                                onDeleteTask(task.id);
-                                                            }
-                                                        }}
+                                                        onClick={() => confirmDeleteTask(task.id)}
                                                         className="bg-red-50 text-red-500 font-semibold py-2.5 px-4 rounded-xl border border-red-200 active:scale-[0.98] transition-all hover:bg-red-100">
                                                         <span className="material-symbols-outlined !text-[18px]">delete</span>
                                                     </button>
@@ -595,11 +604,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                         <span className="text-sm">A Entre Tela</span>
                                                     </button>
                                                     <button
-                                                        onClick={() => {
-                                                            if (confirm('¿Estás segura de que quieres eliminar esta tarea?')) {
-                                                                onDeleteTask(task.id);
-                                                            }
-                                                        }}
+                                                        onClick={() => confirmDeleteTask(task.id)}
                                                         className="bg-red-50 text-red-500 font-semibold py-2.5 px-4 rounded-xl border border-red-200 active:scale-[0.98] transition-all hover:bg-red-100">
                                                         <span className="material-symbols-outlined !text-[18px]">delete</span>
                                                     </button>
@@ -712,11 +717,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                         <span className="text-sm">Empaquetar</span>
                                                     </button>
                                                     <button
-                                                        onClick={() => {
-                                                            if (confirm('¿Estás segura de que quieres eliminar esta tarea?')) {
-                                                                onDeleteTask(task.id);
-                                                            }
-                                                        }}
+                                                        onClick={() => confirmDeleteTask(task.id)}
                                                         className="bg-red-50 text-red-500 font-semibold py-2.5 px-4 rounded-xl border border-red-200 active:scale-[0.98] transition-all hover:bg-red-100">
                                                         <span className="material-symbols-outlined !text-[18px]">delete</span>
                                                     </button>
@@ -829,11 +830,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                         <span className="text-sm">Entregar</span>
                                                     </button>
                                                     <button
-                                                        onClick={() => {
-                                                            if (confirm('¿Estás segura de que quieres eliminar esta tarea?')) {
-                                                                onDeleteTask(task.id);
-                                                            }
-                                                        }}
+                                                        onClick={() => confirmDeleteTask(task.id)}
                                                         className="bg-red-50 text-red-500 font-semibold py-2.5 px-4 rounded-xl border border-red-200 active:scale-[0.98] transition-all hover:bg-red-100">
                                                         <span className="material-symbols-outlined !text-[18px]">delete</span>
                                                     </button>
@@ -896,11 +893,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                                                         {statusConfig.label}
                                                     </span>
                                                     <button
-                                                        onClick={() => {
-                                                            if (confirm('¿Eliminar esta tarea completada?')) {
-                                                                onDeleteTask(task.id);
-                                                            }
-                                                        }}
+                                                        onClick={() => confirmDeleteTask(task.id, true)}
                                                         className="text-red-400 hover:text-red-600 transition-colors">
                                                         <span className="material-symbols-outlined !text-[20px]">delete</span>
                                                     </button>

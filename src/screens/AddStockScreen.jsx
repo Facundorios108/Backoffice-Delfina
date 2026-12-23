@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { PRODUCT_TYPES, STOCK_CATEGORIES } from '../constants';
 
-function AddStockScreen({ onClose, onSave, onDelete, initialData, isSaving = false }) {
+function AddStockScreen({ onClose, onSave, onDelete, initialData, isSaving = false, showToast, showCustomConfirm }) {
     const [name, setName] = useState(initialData?.name || '');
     const [collection, setCollection] = useState(initialData?.collection || '');
     const [category, setCategory] = useState(initialData?.category || '');
@@ -16,7 +16,7 @@ function AddStockScreen({ onClose, onSave, onDelete, initialData, isSaving = fal
     const handleSubmit = (e) => {
         e.preventDefault();
         if (!name || !category) {
-            alert('Por favor completa el nombre y color.');
+            showToast?.('Completá el tipo de prenda y el color.', 'warning');
             return;
         }
 
@@ -142,7 +142,19 @@ function AddStockScreen({ onClose, onSave, onDelete, initialData, isSaving = fal
                         {isEditing && (
                             <button 
                                 type="button" 
-                                onClick={() => onDelete(initialData.id)} 
+                                onClick={() => {
+                                    if (showCustomConfirm) {
+                                        showCustomConfirm(
+                                            'Eliminar Producto',
+                                            `Se eliminará "${initialData.name}" del inventario y se registrará la baja en el historial de stock.`,
+                                            () => onDelete(initialData.id),
+                                            null,
+                                            { variant: 'danger', confirmLabel: 'Eliminar' }
+                                        );
+                                    } else {
+                                        onDelete(initialData.id);
+                                    }
+                                }} 
                                 disabled={isSaving}
                                 className="w-full bg-red-50 text-red-500 font-bold py-4 px-6 rounded-2xl border border-red-100 active:scale-[0.98] transition-all flex items-center justify-center gap-2 text-lg hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed"
                             >

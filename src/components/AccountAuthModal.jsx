@@ -27,7 +27,7 @@ function AccountAuthModal({ onClose, onLink, onLogin, onLogout, user, customPhot
                             <div>
                                 <h4 className="text-sm font-bold text-text-main">¿Por qué asegurar tu cuenta?</h4>
                                 <p className="text-xs text-text-muted mt-1 leading-relaxed">
-                                    Actualmente usas un perfil temporal. Si limpias el historial del navegador o entras desde otro dispositivo, **perderás tus datos**.
+                                    Actualmente usas un perfil temporal. Si limpias el historial del navegador o entras desde otro dispositivo, <strong className="font-bold text-text-main">perderás tus datos</strong>.
                                 </p>
                             </div>
                         </div>
@@ -61,7 +61,7 @@ function AccountAuthModal({ onClose, onLink, onLogin, onLogout, user, customPhot
                                     Opción B: Cargar cuenta existente
                                 </h5>
                                 <p className="text-xs text-text-muted mt-1 leading-relaxed pl-3.5">
-                                    Carga la información que ya vinculaste previamente en otro celular o navegador. *(Se descartará el perfil temporal actual)*.
+                                    Carga la información que ya vinculaste previamente en otro celular o navegador. <em className="italic">(Se descartará el perfil temporal actual)</em>.
                                 </p>
                                 <button onClick={onLogin} className="w-full mt-3 bg-white text-text-main border border-pink-200 hover:border-primary/30 hover:bg-pink-50/20 font-bold py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 text-sm active:scale-[0.98]">
                                     <span className="material-symbols-outlined !text-[20px] text-primary">login</span>

@@ -23,6 +23,7 @@ export default function ProfileView({
     stockItems, 
     showCustomAlert, 
     showCustomConfirm, 
+    showToast,
     settings, 
     onUpdateSettings, 
     customPhotoURL, 
@@ -59,6 +60,10 @@ export default function ProfileView({
     const [newItemColorCode, setNewItemColorCode] = useState('bg-pink-500');
     const [editingItemId, setEditingItemId] = useState(null);
     const [editingItemName, setEditingItemName] = useState('');
+
+    // Estados reactivos de seguridad local (evita leer localStorage directo en render)
+    const [biometricEnabled, setBiometricEnabled] = useState(() => localStorage.getItem('delfina_biometric_enabled') === 'true');
+    const [hasBackupPin, setHasBackupPin] = useState(() => Boolean(localStorage.getItem('delfina_backup_pin')));
 
     // Estados para el editor de nombre personalizado
     const [isEditingName, setIsEditingName] = useState(false);
@@ -127,7 +132,7 @@ export default function ProfileView({
                 const currentData = snap.exists() ? snap.data() : {};
                 await setDoc(profileRef, { ...currentData, customPhotoURL: base64data });
                 
-                showCustomAlert('Foto Actualizada', '¡Tu foto de perfil se ha guardado correctamente!');
+                showToast ? showToast('Foto de perfil actualizada', 'success') : showCustomAlert('Foto Actualizada', '¡Tu foto de perfil se ha guardado correctamente!');
             } catch (err) {
                 console.error('Error saving profile photo:', err);
                 showCustomAlert('Error', 'No se pudo guardar la imagen en la base de datos.');
@@ -151,7 +156,7 @@ export default function ProfileView({
             await setDoc(profileRef, { ...currentData, customDisplayName: tempName.trim() });
             
             setIsEditingName(false);
-            showCustomAlert('Nombre Actualizado', '¡Tu nombre de perfil se ha guardado correctamente!');
+            showToast ? showToast('Nombre actualizado', 'success') : showCustomAlert('Nombre Actualizado', '¡Tu nombre de perfil se ha guardado correctamente!');
         } catch (err) {
             console.error('Error saving profile name:', err);
             showCustomAlert('Error', 'No se pudo guardar el nombre en la base de datos.');
@@ -232,7 +237,7 @@ export default function ProfileView({
             await setDoc(settingsRef, tempSettings);
             
             onUpdateSettings(tempSettings);
-            showCustomAlert('Configuración Guardada', 'La Sala de Control se ha actualizado con éxito y los cambios ya están aplicados en toda la aplicación.');
+            showToast ? showToast('Ajustes de Sala de Control guardados', 'success') : showCustomAlert('Configuración Guardada', 'La Sala de Control se ha actualizado con éxito y los cambios ya están aplicados en toda la aplicación.');
         } catch (err) {
             console.error(err);
             showCustomAlert('Error', 'Hubo un error al guardar los ajustes.');
@@ -273,7 +278,7 @@ export default function ProfileView({
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            showCustomAlert('Copia de Seguridad', 'Se ha exportado correctamente todo el historial financiero a CSV.');
+            showToast ? showToast('Historial financiero exportado a CSV', 'success') : showCustomAlert('Copia de Seguridad', 'Se ha exportado correctamente todo el historial financiero a CSV.');
         } catch (err) {
             console.error(err);
             showCustomAlert('Error', 'Hubo un error al generar la copia de seguridad.');
@@ -312,7 +317,7 @@ export default function ProfileView({
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            showCustomAlert('Copia de Seguridad', 'Se ha exportado correctamente todo el catálogo de stock a CSV.');
+            showToast ? showToast('Catálogo de stock exportado a CSV', 'success') : showCustomAlert('Copia de Seguridad', 'Se ha exportado correctamente todo el catálogo de stock a CSV.');
         } catch (err) {
             console.error(err);
             showCustomAlert('Error', 'Hubo un error al generar la copia de seguridad.');
@@ -348,10 +353,13 @@ export default function ProfileView({
         }
         
         localStorage.setItem('delfina_backup_pin', pinInput);
-        showCustomAlert(
-            pinModalMode === 'create' ? 'PIN Configurado' : 'PIN Actualizado',
-            'Tu PIN de respaldo ha sido guardado correctamente.'
-        );
+        setHasBackupPin(true);
+        showToast
+            ? showToast(pinModalMode === 'create' ? 'PIN configurado' : 'PIN actualizado', 'success')
+            : showCustomAlert(
+                pinModalMode === 'create' ? 'PIN Configurado' : 'PIN Actualizado',
+                'Tu PIN de respaldo ha sido guardado correctamente.'
+            );
         handleClosePinModal();
     };
     
@@ -486,7 +494,7 @@ export default function ProfileView({
                                                     setTempName(customDisplayName || (user && !user.isAnonymous ? (user.displayName || user.email?.split('@')[0] || '') : '')); 
                                                     setIsEditingName(true); 
                                                 }} 
-                                                className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity p-0.5 hover:bg-pink-50 rounded text-text-muted hover:text-primary shrink-0 active:scale-90" 
+                                                className="opacity-80 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity p-0.5 hover:bg-pink-50 rounded text-text-muted hover:text-primary shrink-0 active:scale-90" 
                                                 title="Editar nombre"
                                             >
                                                 <span className="material-symbols-outlined !text-[16px]">edit</span>
@@ -570,16 +578,17 @@ export default function ProfileView({
                             <label className="relative inline-block w-14 h-7 shrink-0 cursor-pointer">
                                 <input 
                                     type="checkbox" 
-                                    checked={localStorage.getItem('delfina_biometric_enabled') === 'true'}
+                                    checked={biometricEnabled}
                                     onChange={(e) => {
                                         const enabled = e.target.checked;
                                         localStorage.setItem('delfina_biometric_enabled', String(enabled));
+                                        setBiometricEnabled(enabled);
                                         
                                         if (!enabled) {
                                             localStorage.removeItem('delfina_biometric_credential');
-                                            showCustomAlert('Biometría Desactivada', 'La autenticación biométrica ha sido desactivada.');
+                                            showToast ? showToast('Biometría desactivada', 'info') : showCustomAlert('Biometría Desactivada', 'La autenticación biométrica ha sido desactivada.');
                                         } else {
-                                            showCustomAlert('Biometría Activada', 'La próxima vez que abras la app, se te pedirá usar Face ID, Touch ID o huella digital.');
+                                            showToast ? showToast('Biometría activada para el próximo ingreso', 'success') : showCustomAlert('Biometría Activada', 'La próxima vez que abras la app, se te pedirá usar Face ID, Touch ID o huella digital.');
                                         }
                                     }}
                                     className="peer sr-only" 
@@ -609,13 +618,13 @@ export default function ProfileView({
                                 <div className="flex-1 min-w-0">
                                     <h4 className="text-sm font-bold text-text-main">PIN de Respaldo</h4>
                                     <p className="text-xs text-text-muted mt-0.5">
-                                        {localStorage.getItem('delfina_backup_pin') ? 'PIN configurado' : 'Método alternativo (4-6 dígitos)'}
+                                        {hasBackupPin ? 'PIN configurado' : 'Método alternativo (4-6 dígitos)'}
                                     </p>
                                 </div>
                             </div>
                             
                             <div className="flex items-center gap-2 shrink-0">
-                                {localStorage.getItem('delfina_backup_pin') ? (
+                                {hasBackupPin ? (
                                     <>
                                         <button
                                             onClick={() => {
@@ -636,8 +645,11 @@ export default function ProfileView({
                                                     '¿Estás seguro? Solo podrás usar biometría para desbloquear.',
                                                     () => {
                                                         localStorage.removeItem('delfina_backup_pin');
-                                                        showCustomAlert('PIN Eliminado', 'Tu PIN de respaldo ha sido eliminado.');
-                                                    }
+                                                        setHasBackupPin(false);
+                                                        showToast ? showToast('PIN eliminado', 'info') : showCustomAlert('PIN Eliminado', 'Tu PIN de respaldo ha sido eliminado.');
+                                                    },
+                                                    null,
+                                                    { variant: 'danger', confirmLabel: 'Eliminar' }
                                                 );
                                             }}
                                             className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors active:scale-95"

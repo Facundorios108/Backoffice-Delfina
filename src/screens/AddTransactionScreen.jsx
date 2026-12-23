@@ -14,7 +14,7 @@ const getLocalDateISO = () => {
     return new Date(now.getTime() - offset).toISOString().split('T')[0];
 };
 
-function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving = false }) {
+function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving = false, showToast, showCustomConfirm }) {
     const [type, setType] = useState(initialData?.type || 'income');
     const [amount, setAmount] = useState(initialData?.amount || '');
     const [category, setCategory] = useState(initialData?.category || '');
@@ -68,12 +68,12 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        if (!amount || !category) { alert('Completa los campos requeridos'); return; }
+        if (!amount || !category) { showToast?.('Completa los campos requeridos', 'warning'); return; }
 
         // Validar campos de venta online
         if (category === 'online') {
             if (!quantity || quantity < 1 || !Number.isInteger(quantity)) {
-                alert('Por favor ingresa una cantidad válida (mínimo 1)');
+                showToast?.('Ingresá una cantidad válida (mínimo 1)', 'warning');
                 return;
             }
 
@@ -83,23 +83,23 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
             for (let i = 0; i < quantity; i++) {
                 const product = products[i] || {};
                 if (onlineFields.productType && !product.productType) {
-                    alert(`Por favor selecciona el tipo de prenda para el artículo ${i + 1}`);
+                    showToast?.(`Seleccioná el tipo de prenda para el artículo ${i + 1}`, 'warning');
                     return;
                 }
                 if (onlineFields.musculosaDesign && !product.musculosaDesign) {
-                    alert(`Por favor selecciona el diseño para el artículo ${i + 1}`);
+                    showToast?.(`Seleccioná el diseño para el artículo ${i + 1}`, 'warning');
                     return;
                 }
                 if (onlineFields.musculosaDesign && product.musculosaDesign === 'otro' && !product.musculosaCustomDesign) {
-                    alert(`Por favor especifica el diseño personalizado para el artículo ${i + 1}`);
+                    showToast?.(`Especificá el diseño personalizado para el artículo ${i + 1}`, 'warning');
                     return;
                 }
                 if (onlineFields.musculosaColor && !product.musculosaColor) {
-                    alert(`Por favor selecciona el color para el artículo ${i + 1}`);
+                    showToast?.(`Seleccioná el color para el artículo ${i + 1}`, 'warning');
                     return;
                 }
                 if (onlineFields.musculosaSize && !product.musculosaSize) {
-                    alert(`Por favor selecciona el talle para el artículo ${i + 1}`);
+                    showToast?.(`Seleccioná el talle para el artículo ${i + 1}`, 'warning');
                     return;
                 }
             }
@@ -340,7 +340,22 @@ function AddTransactionScreen({ onClose, onSave, onDelete, initialData, isSaving
                         {isEditing && (
                             <button 
                                 type="button" 
-                                onClick={() => onDelete(initialData.id)} 
+                                onClick={() => {
+                                    const message = initialData.category === 'online'
+                                        ? 'Se eliminará este movimiento y se revertirán automáticamente el stock y las tareas de producción asociadas.'
+                                        : '¿Estás segura de que deseas eliminar este movimiento? Esta acción no se puede deshacer.';
+                                    if (showCustomConfirm) {
+                                        showCustomConfirm(
+                                            'Eliminar Movimiento',
+                                            message,
+                                            () => onDelete(initialData.id),
+                                            null,
+                                            { variant: 'danger', confirmLabel: 'Eliminar' }
+                                        );
+                                    } else {
+                                        onDelete(initialData.id);
+                                    }
+                                }} 
                                 disabled={isSaving}
                                 className="w-full bg-red-50 text-red-500 font-bold py-4 rounded-2xl border border-red-100 active:scale-[0.98] hover:bg-red-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                             >
