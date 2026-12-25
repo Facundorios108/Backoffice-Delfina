@@ -1,5 +1,5 @@
 import { getLocalDateISO } from './dates';
-import { isSingleSizeItem, getItemTotalStock, hasValidMoney } from './stock';
+import { isSingleSizeItem, getItemTotalStock, hasValidMoney, collectAllSizedKeys } from './stock';
 
 function escapeCsvCell(value) {
     const str = String(value ?? '').replace(/\r?\n/g, ' ');
@@ -75,11 +75,13 @@ export async function exportTransactionsCSV(transactions, categories = [], payme
     return deliverCsv(csv, filename, 'Movimientos Delfina Concept', share);
 }
 
-export async function exportStockCSV(stockItems, stockCategories = [], { share = false } = {}) {
+export async function exportStockCSV(stockItems, stockCategories = [], { share = false, sizes = [] } = {}) {
     if (!stockItems || stockItems.length === 0) return { ok: false, empty: true };
 
+    const sizedKeys = collectAllSizedKeys(stockItems, sizes, sizes);
+    const sizeHeaders = sizedKeys.map((sz) => `Talle ${sz.label}`);
     const rows = [
-        ['Articulo', 'Categoría', 'Modo', 'Precio Venta', 'Costo Unitario', 'Talle S', 'Talle M', 'Talle L', 'Talle XL', 'Talle Único', 'Total Unidades']
+        ['Articulo', 'Categoría', 'Modo', 'Precio Venta', 'Costo Unitario', ...sizeHeaders, 'Talle Único', 'Total Unidades']
     ];
 
     stockItems.forEach((item) => {
@@ -89,14 +91,11 @@ export async function exportStockCSV(stockItems, stockCategories = [], { share =
         const modo = single ? 'Talle único' : 'Por talles';
         const precioVenta = hasValidMoney(item.salePrice) ? item.salePrice : (item.price ?? '');
         const costoUnitario = hasValidMoney(item.unitCost) ? item.unitCost : '';
-        const s = single ? '' : (item.stock?.s || 0);
-        const m = single ? '' : (item.stock?.m || 0);
-        const l = single ? '' : (item.stock?.l || 0);
-        const xl = single ? '' : (item.stock?.xl || 0);
+        const sizeCells = sizedKeys.map((sz) => (single ? '' : (item.stock?.[sz.id] || 0)));
         const unico = single ? (item.stock?.unico || 0) : '';
         const total = getItemTotalStock(item);
 
-        rows.push([nombre, cat, modo, precioVenta, costoUnitario, s, m, l, xl, unico, total]);
+        rows.push([nombre, cat, modo, precioVenta, costoUnitario, ...sizeCells, unico, total]);
     });
 
     const csv = rows.map((row) => row.map(escapeCsvCell).join(',')).join('\r\n') + '\r\n';

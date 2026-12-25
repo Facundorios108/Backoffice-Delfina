@@ -15,14 +15,14 @@ export default function ProfileSupportCard({
     showCustomAlert,
     showToast
 }) {
-    const { transactionCategories, paymentMethods, stockCategories } = useSettings();
+    const { allTransactionCategories, allPaymentMethods, allColors, allMusculosaSizes } = useSettings();
     const supportsShare = useMemo(() => canShareCsvFiles(), []);
     const [ticketTitle, setTicketTitle] = useState('');
     const [ticketMessage, setTicketMessage] = useState('');
     const [isSubmittingTicket, setIsSubmittingTicket] = useState(false);
 
     const handleExportTransactions = async (share = false) => {
-        const res = await exportTransactionsCSV(transactions, transactionCategories, paymentMethods, { share });
+        const res = await exportTransactionsCSV(transactions, allTransactionCategories, allPaymentMethods, { share });
         if (res.cancelled) return;
         if (!res.ok) {
             showToast?.('No hay transacciones para exportar.', 'warning');
@@ -32,7 +32,7 @@ export default function ProfileSupportCard({
     };
 
     const handleExportStock = async (share = false) => {
-        const res = await exportStockCSV(stockItems, stockCategories, { share });
+        const res = await exportStockCSV(stockItems, allColors, { share, sizes: allMusculosaSizes });
         if (res.cancelled) return;
         if (!res.ok) {
             showToast?.('No hay items en el stock para exportar.', 'warning');

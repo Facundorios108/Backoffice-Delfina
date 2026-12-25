@@ -63,6 +63,10 @@ function AddTransactionScreen({
         productTypes,
         musculosaDesigns,
         musculosaSizes,
+        allTransactionCategories,
+        allPaymentMethods,
+        allMusculosaDesigns,
+        allMusculosaSizes,
         colors,
         allColors,
         onlineFields
@@ -315,18 +319,18 @@ function AddTransactionScreen({
             }
         }
 
-        const selectedCat = transactionCategories.find((c) => c.id === category);
+        const selectedCat = allTransactionCategories.find((c) => c.id === category);
 
         let finalTitle = desc || 'Movimiento';
         if (isOnlineSale && preparedProducts.length > 0) {
             if (preparedProducts.length === 1) {
                 const product = preparedProducts[0];
                 const colorName = resolveColorInfo(product.musculosaColor, stockCategories, allColorOptions).name;
-                const sizeLabel = formatStockSizeLabel(product.musculosaSize);
+                const sizeLabel = formatStockSizeLabel(product.musculosaSize, allMusculosaSizes);
                 const sizeText = sizeLabel === 'Único' ? '(Talle único)' : `talle ${sizeLabel}`;
                 const designName = product.musculosaDesign === 'otro'
                     ? product.musculosaCustomDesign
-                    : musculosaDesigns.find((d) => d.id === product.musculosaDesign)?.name;
+                    : allMusculosaDesigns.find((d) => d.id === product.musculosaDesign)?.name || product.musculosaDesign;
                 const productName = allProductTypeOptions.find((p) => p.id === product.productType)?.name || product.productType;
                 finalTitle = `${productName} ${colorName} ${sizeText}${designName ? ` - ${designName}` : ''}`;
                 if (desc) finalTitle += ` (${desc})`;
@@ -338,7 +342,7 @@ function AddTransactionScreen({
             if (preparedProducts.length === 1) {
                 const product = preparedProducts[0];
                 const colorName = resolveColorInfo(product.musculosaColor, stockCategories, allColorOptions).name;
-                const sizeLabel = formatStockSizeLabel(product.musculosaSize);
+                const sizeLabel = formatStockSizeLabel(product.musculosaSize, allMusculosaSizes);
                 const sizeText = sizeLabel === 'Único' ? '(Talle único)' : `talle ${sizeLabel}`;
                 const productName = allProductTypeOptions.find((p) => p.id === product.productType)?.name || product.productType;
                 finalTitle = `${productName} ${colorName} ${sizeText}`;
@@ -506,7 +510,7 @@ function AddTransactionScreen({
                                         ? resolveColorInfo(resolvedItem.category, stockCategories, allColorOptions).name
                                         : '';
                                     const resolvedSizeLabel = resolution.effectiveSizeKey
-                                        ? formatStockSizeLabel(resolution.effectiveSizeKey)
+                                        ? formatStockSizeLabel(resolution.effectiveSizeKey, allMusculosaSizes)
                                         : '';
 
                                     return (
@@ -595,6 +599,11 @@ function AddTransactionScreen({
                                                             {musculosaDesigns.map((design) => (
                                                                 <option key={design.id} value={design.id}>{design.name}</option>
                                                             ))}
+                                                            {product.musculosaDesign && !musculosaDesigns.some((d) => d.id === product.musculosaDesign) && (
+                                                                <option value={product.musculosaDesign}>
+                                                                    {allMusculosaDesigns.find((d) => d.id === product.musculosaDesign)?.name || product.musculosaDesign}
+                                                                </option>
+                                                            )}
                                                         </select>
                                                     </div>
 
@@ -629,6 +638,11 @@ function AddTransactionScreen({
                                                         {allColorOptions.map((color) => (
                                                             <option key={color.id} value={color.id}>{color.name}</option>
                                                         ))}
+                                                        {product.musculosaColor && !allColorOptions.some((c) => c.id === product.musculosaColor) && (
+                                                            <option value={product.musculosaColor}>
+                                                                {resolveColorInfo(product.musculosaColor, allColors).name}
+                                                            </option>
+                                                        )}
                                                     </select>
                                                 </div>
                                             )}
@@ -649,17 +663,33 @@ function AddTransactionScreen({
                                                         className="block w-full pl-4 py-3 border-pink-100 rounded-xl bg-white text-text-main focus:ring-primary focus:border-primary text-base sm:text-sm"
                                                     >
                                                         <option value="">Seleccionar talle...</option>
-                                                        {musculosaSizes.map((size) => {
-                                                            const sizeUnits = resolvedItem
-                                                                ? getAvailableUnitsForSize(resolvedItem, size.id) +
-                                                                  (previouslyDeductedByKey.get(`${resolvedItem.id}::${String(size.id).toLowerCase()}`) || 0)
-                                                                : null;
-                                                            return (
-                                                                <option key={size.id} value={size.id}>
-                                                                    {size.name}{sizeUnits !== null ? ` (${sizeUnits} disp.)` : ''}
-                                                                </option>
-                                                            );
-                                                        })}
+                                                        {(() => {
+                                                            const sizeOptions = [...musculosaSizes];
+                                                            if (
+                                                                product.musculosaSize &&
+                                                                product.musculosaSize !== 'unico' &&
+                                                                !sizeOptions.some((s) => String(s.id).toLowerCase() === String(product.musculosaSize).toLowerCase())
+                                                            ) {
+                                                                const legacy = allMusculosaSizes.find(
+                                                                    (s) => String(s.id).toLowerCase() === String(product.musculosaSize).toLowerCase()
+                                                                );
+                                                                sizeOptions.push(legacy || {
+                                                                    id: product.musculosaSize,
+                                                                    name: formatStockSizeLabel(product.musculosaSize, allMusculosaSizes)
+                                                                });
+                                                            }
+                                                            return sizeOptions.map((size) => {
+                                                                const sizeUnits = resolvedItem
+                                                                    ? getAvailableUnitsForSize(resolvedItem, size.id) +
+                                                                      (previouslyDeductedByKey.get(`${resolvedItem.id}::${String(size.id).toLowerCase()}`) || 0)
+                                                                    : null;
+                                                                return (
+                                                                    <option key={size.id} value={size.id}>
+                                                                        {size.name}{sizeUnits !== null ? ` (${sizeUnits} disp.)` : ''}
+                                                                    </option>
+                                                                );
+                                                            });
+                                                        })()}
                                                     </select>
                                                 </div>
                                             )}
@@ -720,27 +750,39 @@ function AddTransactionScreen({
                                 {paymentMethods.map((method) => (
                                     <option key={method.id} value={method.id}>{method.name}</option>
                                 ))}
+                                {paymentMethod && !paymentMethods.some((m) => m.id === paymentMethod) && (
+                                    <option value={paymentMethod}>
+                                        {allPaymentMethods.find((m) => m.id === paymentMethod)?.name || paymentMethod}
+                                    </option>
+                                )}
                             </select>
                         </div>
 
                         <div className="space-y-1.5">
                             <label className="text-sm font-medium text-text-main ml-1">Categoría</label>
                             <div className="grid grid-cols-2 gap-3 mt-2">
-                                {transactionCategories.map((cat) => (
-                                    <label key={cat.id} className="cursor-pointer relative group">
-                                        <input
-                                            type="radio"
-                                            name="category"
-                                            className="peer sr-only"
-                                            checked={category === cat.id}
-                                            onChange={() => setCategory(cat.id)}
-                                        />
-                                        <div className="flex flex-col items-center justify-center p-3 rounded-xl border border-pink-100 bg-gray-50 peer-checked:bg-pink-50 peer-checked:border-primary peer-checked:text-primary transition-all">
-                                            <AppIcon name={cat.icon} size={22} className={`mb-1 ${category === cat.id ? 'text-primary' : 'text-gray-400'}`} />
-                                            <span className="text-xs font-medium">{cat.name}</span>
-                                        </div>
-                                    </label>
-                                ))}
+                                {(() => {
+                                    const visibleCats = [...transactionCategories];
+                                    if (category && !visibleCats.some((c) => c.id === category)) {
+                                        const legacyCat = allTransactionCategories.find((c) => c.id === category);
+                                        visibleCats.push(legacyCat || { id: category, name: category, icon: 'category' });
+                                    }
+                                    return visibleCats.map((cat) => (
+                                        <label key={cat.id} className="cursor-pointer relative group">
+                                            <input
+                                                type="radio"
+                                                name="category"
+                                                className="peer sr-only"
+                                                checked={category === cat.id}
+                                                onChange={() => setCategory(cat.id)}
+                                            />
+                                            <div className="flex flex-col items-center justify-center p-3 rounded-xl border border-pink-100 bg-gray-50 peer-checked:bg-pink-50 peer-checked:border-primary peer-checked:text-primary transition-all">
+                                                <AppIcon name={cat.icon} size={22} className={`mb-1 ${category === cat.id ? 'text-primary' : 'text-gray-400'}`} />
+                                                <span className="text-xs font-medium">{cat.name}</span>
+                                            </div>
+                                        </label>
+                                    ));
+                                })()}
                             </div>
                         </div>
                     </div>

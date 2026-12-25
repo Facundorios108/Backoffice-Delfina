@@ -8,7 +8,9 @@ import {
     hasValidMoney,
     formatStockSizeLabel,
     resolveColorInfo,
-    normalizeStockKey
+    normalizeStockKey,
+    getSizedKeysFromStock,
+    resolveItemSizeList
 } from '../utils/stock';
 
 const DATE_RANGE_OPTIONS = [
@@ -97,10 +99,14 @@ function getCategoryColor(catId, index = 0) {
 function AnalyticsScreen({ onClose, transactions, stockItems }) {
     const {
         productTypes,
-        musculosaDesigns,
-        allColors,
         paymentMethods,
-        transactionCategories
+        musculosaSizes,
+        allProductTypes,
+        allMusculosaDesigns,
+        allMusculosaSizes,
+        allPaymentMethods,
+        allTransactionCategories,
+        allColors
     } = useSettings();
     const stockCategories = allColors;
     const musculosaColors = allColors;
@@ -202,11 +208,11 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
 
     const productTypeLabelMap = useMemo(() => {
         const map = {};
-        productTypes.forEach((pt) => {
+        allProductTypes.forEach((pt) => {
             if (pt?.id) map[pt.id] = pt.name || pt.id;
         });
         return map;
-    }, [productTypes]);
+    }, [allProductTypes]);
 
     const analyticsData = useMemo(() => {
         let totalIncome = 0;
@@ -251,7 +257,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
             if (!paymentMethodStats[methodId]) {
                 paymentMethodStats[methodId] = {
                     id: methodId,
-                    name: paymentMethods.find((m) => m.id === methodId)?.name || methodId,
+                    name: allPaymentMethods.find((m) => m.id === methodId)?.name || methodId,
                     icon: PAYMENT_METHOD_STYLES[methodId]?.icon || 'payments',
                     incomeCount: 0,
                     expenseCount: 0,
@@ -365,7 +371,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
             .sort((a, b) => b[1] - a[1])
             .map(([catId, amount], idx) => {
                 const catName =
-                    transactionCategories.find((c) => c.id === catId)?.name ||
+                    allTransactionCategories.find((c) => c.id === catId)?.name ||
                     (catId === 'sin_categoria' ? 'Sin categoría' : catId);
                 return {
                     id: catId,
@@ -387,7 +393,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
             expenseEntries,
             ...monthlyComparison
         };
-    }, [scopedTransactions, monthlyComparison, productTypes, productTypeLabelMap, paymentMethods, transactionCategories]);
+    }, [scopedTransactions, monthlyComparison, productTypes, productTypeLabelMap, paymentMethods, allPaymentMethods, allTransactionCategories]);
 
     const analyticsProductTabs = useMemo(() => {
         const tabs = [{ id: 'all', label: 'Todas' }];
@@ -420,7 +426,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
             const percentage = (count / total) * 100;
             const angle = (count / total) * 360;
             const label =
-                musculosaDesigns.find((d) => d.id === design)?.name ||
+                allMusculosaDesigns.find((d) => d.id === design)?.name ||
                 (design === 'otro' ? 'Otro' : design.replace(/_/g, ' '));
             const slice = {
                 design,
@@ -434,7 +440,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
             currentAngle += angle;
             return slice;
         });
-    }, [analyticsData.designCountsByProduct, activeAnalyticsProductType, musculosaDesigns]);
+    }, [analyticsData.designCountsByProduct, activeAnalyticsProductType, allMusculosaDesigns]);
 
     const activeColorEntries = useMemo(() => {
         const raw = analyticsData.colorCountsByProduct?.[activeAnalyticsProductType] || {};
@@ -450,7 +456,10 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
 
     const activeSizeEntries = useMemo(() => {
         const raw = analyticsData.sizeCountsByProduct?.[activeAnalyticsProductType] || {};
-        const preferredOrder = ['s', 'm', 'l', 'xl', 'unico'];
+        const preferredOrder = [
+            ...allMusculosaSizes.map((s) => String(s?.id || '').trim().toLowerCase()).filter(Boolean),
+            'unico'
+        ];
         return Object.entries(raw)
             .filter(([, count]) => count > 0)
             .sort((a, b) => {
@@ -463,10 +472,10 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
             })
             .map(([sizeKey, count]) => ({
                 sizeKey,
-                label: formatStockSizeLabel(sizeKey),
+                label: formatStockSizeLabel(sizeKey, allMusculosaSizes),
                 count
             }));
-    }, [analyticsData.sizeCountsByProduct, activeAnalyticsProductType]);
+    }, [analyticsData.sizeCountsByProduct, activeAnalyticsProductType, allMusculosaSizes]);
 
     const polarToCartesian = (centerX, centerY, radius, angleInDegrees) => {
         const angleInRadians = (angleInDegrees - 90) * Math.PI / 180.0;
@@ -563,7 +572,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                     colorClass: colorInfo.colorCodeClass,
                     isLight: colorInfo.isLight,
                     total: 0,
-                    sizes: { s: 0, m: 0, l: 0, xl: 0 },
+                    sizes: {},
                     unico: 0,
                     hasSized: false,
                     hasSingle: false,
@@ -584,10 +593,10 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                 g.unico += Math.max(0, Number(item.stock?.unico) || 0);
             } else {
                 g.hasSized = true;
-                g.sizes.s += Math.max(0, Number(item.stock?.s) || 0);
-                g.sizes.m += Math.max(0, Number(item.stock?.m) || 0);
-                g.sizes.l += Math.max(0, Number(item.stock?.l) || 0);
-                g.sizes.xl += Math.max(0, Number(item.stock?.xl) || 0);
+                getSizedKeysFromStock(item.stock).forEach((rawKey) => {
+                    const sizeId = String(rawKey).trim().toLowerCase();
+                    g.sizes[sizeId] = (g.sizes[sizeId] || 0) + Math.max(0, Number(item.stock[rawKey]) || 0);
+                });
             }
         });
 
@@ -1081,16 +1090,19 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                                             <span className="text-xl font-extrabold text-primary tabular-nums shrink-0">{entry.total}</span>
                                         </div>
 
-                                        {entry.hasSized && (
-                                            <div className="grid grid-cols-4 gap-2">
-                                                {['s', 'm', 'l', 'xl'].map((sz) => (
-                                                    <div key={sz} className="bg-white rounded-lg p-2 text-center border border-gray-200/80">
-                                                        <p className="text-[11px] font-medium text-text-muted uppercase mb-0.5">{sz}</p>
-                                                        <p className="text-base font-bold text-text-main tabular-nums">{entry.sizes[sz]}</p>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        )}
+                                        {entry.hasSized && (() => {
+                                            const entrySizes = resolveItemSizeList({ stock: entry.sizes }, musculosaSizes, allMusculosaSizes);
+                                            return (
+                                                <div className={`grid gap-2 ${entrySizes.length <= 4 ? 'grid-cols-4' : 'grid-cols-3 sm:grid-cols-4'}`}>
+                                                    {entrySizes.map((sz) => (
+                                                        <div key={sz.id} className="bg-white rounded-lg p-2 text-center border border-gray-200/80">
+                                                            <p className="text-[11px] font-medium text-text-muted uppercase mb-0.5 truncate">{sz.label}</p>
+                                                            <p className="text-base font-bold text-text-main tabular-nums">{entry.sizes[sz.id] || 0}</p>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            );
+                                        })()}
 
                                         {entry.hasSingle && (
                                             <div className={`bg-white rounded-lg px-3 py-2 flex items-center justify-between border border-gray-200/80 ${entry.hasSized ? 'mt-2' : ''}`}>

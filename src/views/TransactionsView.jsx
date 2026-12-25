@@ -6,7 +6,7 @@ import { exportTransactionsCSV, canShareCsvFiles } from '../utils/csvExport';
 import DetailedTransactionItem from '../components/DetailedTransactionItem';
 
 function TransactionsView({ transactions, totals, onTransactionClick, initialFilterType = 'all', initialFilterDate = 'all', showToast }) {
-    const { transactionCategories, paymentMethods } = useSettings();
+    const { transactionCategories, paymentMethods, allTransactionCategories, allPaymentMethods } = useSettings();
     const scrollRef = useRef(null);
 
     // --- State para Filtros ---
@@ -94,7 +94,7 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
 
             let searchMatch = true;
             if (q) {
-                const catName = transactionCategories.find(c => c.id === tx.category)?.name || '';
+                const catName = allTransactionCategories.find(c => c.id === tx.category)?.name || '';
                 searchMatch = (tx.title || '').toLowerCase().includes(q)
                     || (tx.description || '').toLowerCase().includes(q)
                     || (tx.subtitle || '').toLowerCase().includes(q)
@@ -107,7 +107,7 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
             const dateB = b.fullDate || "2023-01-01";
             return dateB.localeCompare(dateA);
         });
-    }, [transactions, filterDate, filterCategory, filterType, customRange, filterPaymentMethod, searchQuery, transactionCategories]);
+    }, [transactions, filterDate, filterCategory, filterType, customRange, filterPaymentMethod, searchQuery, allTransactionCategories]);
 
     const visibleTransactions = useMemo(
         () => filteredTransactions.slice(0, visibleCount),
@@ -146,7 +146,7 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
     };
 
     const exportToCSV = async (share = false) => {
-        const res = await exportTransactionsCSV(filteredTransactions, transactionCategories, paymentMethods, { share });
+        const res = await exportTransactionsCSV(filteredTransactions, allTransactionCategories, allPaymentMethods, { share });
         if (res.cancelled) return;
         if (!res.ok) {
             showToast?.('No hay movimientos para exportar con estos filtros.', 'warning');
@@ -157,7 +157,7 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
 
     const getCategoryLabel = () => {
         if (filterCategory === 'all') return 'Categoría';
-        const cat = transactionCategories.find(c => c.id === filterCategory);
+        const cat = allTransactionCategories.find(c => c.id === filterCategory);
         return cat ? cat.name : 'Categoría';
     };
 
@@ -169,7 +169,7 @@ function TransactionsView({ transactions, totals, onTransactionClick, initialFil
 
     const getPaymentMethodLabel = () => {
         if (filterPaymentMethod === 'all') return 'Pago';
-        const method = paymentMethods.find(m => m.id === filterPaymentMethod);
+        const method = allPaymentMethods.find(m => m.id === filterPaymentMethod);
         return method ? method.name : 'Pago';
     };
 

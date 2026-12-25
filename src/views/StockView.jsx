@@ -3,10 +3,10 @@ import { createPortal } from 'react-dom';
 import AppIcon from '../components/AppIcon';
 import { useSettings } from '../context/SettingsContext';
 import { exportStockCSV, canShareCsvFiles } from '../utils/csvExport';
-import { STOCK_SIZE_KEYS, isSingleSizeItem, getItemTotalStock, hasValidMoney, resolveColorInfo } from '../utils/stock';
+import { isSingleSizeItem, getItemTotalStock, hasValidMoney, resolveColorInfo, resolveItemSizeList } from '../utils/stock';
 
 function StockView({ items, onItemClick, onOpenHistory, onQuickAdjust, showToast }) {
-    const { colors, allColors } = useSettings();
+    const { colors, allColors, musculosaSizes, allMusculosaSizes } = useSettings();
     const supportsShare = useMemo(() => canShareCsvFiles(), []);
     const scrollRef = useRef(null);
     const [search, setSearch] = useState('');
@@ -95,7 +95,7 @@ function StockView({ items, onItemClick, onOpenHistory, onQuickAdjust, showToast
     }, [items]);
 
     const exportToCSV = async (share = false) => {
-        const res = await exportStockCSV(filteredItems, allColors, { share });
+        const res = await exportStockCSV(filteredItems, allColors, { share, sizes: allMusculosaSizes });
         if (res.cancelled) return;
         if (!res.ok) {
             showToast?.('No hay items de stock para exportar.', 'warning');
@@ -238,6 +238,7 @@ function StockView({ items, onItemClick, onOpenHistory, onQuickAdjust, showToast
                             const isSingle = isSingleSizeItem(item);
                             const totalStock = getItemTotalStock(item);
                             const colorInfo = resolveColorInfo(item.category, allColors);
+                            const cardSizes = isSingle ? [] : resolveItemSizeList(item, musculosaSizes, allMusculosaSizes);
 
                             return (
                                 <div key={item.id} onClick={() => onItemClick(item)} className="bg-white p-3 rounded-2xl shadow-soft border border-pink-50 flex items-center gap-4 transition-transform active:scale-[0.99] cursor-pointer">
@@ -312,27 +313,27 @@ function StockView({ items, onItemClick, onOpenHistory, onQuickAdjust, showToast
                                                     </div>
                                                 </div>
                                             ) : (
-                                                /* Ajuste rápido +1 / -1 por talle */
-                                                <div className="grid grid-cols-4 gap-1.5 flex-1">
-                                                    {STOCK_SIZE_KEYS.map((sizeKey) => {
-                                                        const count = item.stock?.[sizeKey] || 0;
+                                                /* Ajuste rápido +1 / -1 por talle dinámico */
+                                                <div className={`grid gap-1.5 flex-1 ${cardSizes.length <= 4 ? 'grid-cols-4' : 'grid-cols-3 sm:grid-cols-4'}`}>
+                                                    {cardSizes.map((sz) => {
+                                                        const count = item.stock?.[sz.id] || 0;
                                                         return (
                                                             <div
-                                                                key={sizeKey}
+                                                                key={sz.id}
                                                                 onClick={(e) => e.stopPropagation()}
                                                                 className="flex flex-col items-center bg-gray-50/90 border border-gray-100 rounded-xl py-1 px-1"
                                                             >
-                                                                <span className="text-[10px] font-bold uppercase text-text-muted leading-none mb-1">{sizeKey}</span>
+                                                                <span className="text-[10px] font-bold uppercase text-text-muted leading-none mb-1 truncate max-w-full">{sz.label}</span>
                                                                 <div className="flex items-center justify-between w-full gap-0.5">
                                                                     <button
                                                                         type="button"
                                                                         disabled={count <= 0 || !onQuickAdjust}
                                                                         onClick={(e) => {
                                                                             e.stopPropagation();
-                                                                            onQuickAdjust?.(item, sizeKey, -1);
+                                                                            onQuickAdjust?.(item, sz.id, -1);
                                                                         }}
                                                                         className="w-5 h-5 rounded-md bg-white border border-gray-200 flex items-center justify-center text-text-muted hover:text-rose-500 hover:border-rose-200 disabled:opacity-35 active:scale-90 transition-all"
-                                                                        aria-label={`Restar 1 ${item.name} talle ${sizeKey.toUpperCase()}`}
+                                                                        aria-label={`Restar 1 ${item.name} talle ${sz.label}`}
                                                                     >
                                                                         <AppIcon name="remove" size={11} />
                                                                     </button>
@@ -342,10 +343,10 @@ function StockView({ items, onItemClick, onOpenHistory, onQuickAdjust, showToast
                                                                         disabled={!onQuickAdjust}
                                                                         onClick={(e) => {
                                                                             e.stopPropagation();
-                                                                            onQuickAdjust?.(item, sizeKey, 1);
+                                                                            onQuickAdjust?.(item, sz.id, 1);
                                                                         }}
                                                                         className="w-5 h-5 rounded-md bg-white border border-pink-100 flex items-center justify-center text-primary hover:bg-pink-50 active:scale-90 transition-all"
-                                                                        aria-label={`Sumar 1 ${item.name} talle ${sizeKey.toUpperCase()}`}
+                                                                        aria-label={`Sumar 1 ${item.name} talle ${sz.label}`}
                                                                     >
                                                                         <AppIcon name="add" size={11} />
                                                                     </button>

@@ -46,7 +46,7 @@ export default function ProfileView({
                 </div>
             </header>
 
-            <main ref={scrollRef} className="flex-1 overflow-y-auto px-5 sm:px-6 py-4 space-y-5 hide-scrollbar">
+            <main ref={scrollRef} className="flex-1 overflow-y-auto px-5 sm:px-6 pt-4 pb-36 space-y-5 hide-scrollbar">
                 <ProfileAccountCard
                     user={user}
                     customPhotoURL={customPhotoURL}

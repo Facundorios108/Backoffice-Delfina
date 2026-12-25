@@ -2,12 +2,20 @@ import { COLOR_CODES, COLOR_LABELS, inferColorHex, isLightColorHex } from './col
 
 export const STOCK_SIZE_KEYS = ['s', 'm', 'l', 'xl'];
 
+export function getSizedKeysFromStock(stockObj) {
+    if (!stockObj || typeof stockObj !== 'object') return [];
+    return Object.keys(stockObj).filter((key) => {
+        const norm = String(key || '').trim().toLowerCase();
+        return norm && norm !== 'unico' && norm !== 'único';
+    });
+}
+
 export function isSingleSizeItem(item) {
     if (item?.stockMode === 'single') return true;
     if (item?.stockMode === 'sized') return false;
     return (
         typeof item?.stock?.unico === 'number' &&
-        !STOCK_SIZE_KEYS.some((k) => (Number(item?.stock?.[k]) || 0) > 0)
+        !getSizedKeysFromStock(item.stock).some((k) => (Number(item?.stock?.[k]) || 0) > 0)
     );
 }
 
@@ -16,16 +24,78 @@ export function getItemTotalStock(item) {
     if (isSingleSizeItem(item)) {
         return Math.max(0, Number(item.stock.unico) || 0);
     }
-    return STOCK_SIZE_KEYS.reduce(
+    return getSizedKeysFromStock(item.stock).reduce(
         (sum, k) => sum + Math.max(0, Number(item.stock[k]) || 0),
         0
     );
 }
 
-export function formatStockSizeLabel(sizeKey) {
+export function formatStockSizeLabel(sizeKey, allSizes = []) {
     const normalized = String(sizeKey || '').trim().toLowerCase();
     if (normalized === 'unico' || normalized === 'único') return 'Único';
+    if (Array.isArray(allSizes) && allSizes.length > 0) {
+        const matched = allSizes.find((s) => String(s?.id || '').trim().toLowerCase() === normalized);
+        if (matched?.name) return matched.name;
+    }
     return String(sizeKey || '').toUpperCase();
+}
+
+export function resolveItemSizeList(item, activeSizes = [], allSizes = []) {
+    const list = [];
+    const seen = new Set();
+
+    const baseSizes = Array.isArray(activeSizes) && activeSizes.length > 0
+        ? activeSizes
+        : STOCK_SIZE_KEYS.map((id) => ({ id, name: id.toUpperCase() }));
+
+    baseSizes.forEach((sz) => {
+        const id = String(sz?.id || '').trim().toLowerCase();
+        if (!id || id === 'unico' || id === 'único' || seen.has(id)) return;
+        seen.add(id);
+        list.push({ id, label: sz.name || id.toUpperCase() });
+    });
+
+    // Preservar talles desactivados si todavía tienen stock > 0 en el producto
+    getSizedKeysFromStock(item?.stock).forEach((rawKey) => {
+        const id = String(rawKey).trim().toLowerCase();
+        const qty = Number(item?.stock?.[rawKey]) || 0;
+        if (!id || seen.has(id) || qty <= 0) return;
+        seen.add(id);
+        list.push({ id, label: formatStockSizeLabel(id, allSizes) });
+    });
+
+    return list;
+}
+
+export function collectAllSizedKeys(stockItems = [], activeSizes = [], allSizes = []) {
+    const list = [];
+    const seen = new Set();
+
+    const baseSizes = Array.isArray(activeSizes) && activeSizes.length > 0
+        ? activeSizes
+        : STOCK_SIZE_KEYS.map((id) => ({ id, name: id.toUpperCase() }));
+
+    baseSizes.forEach((sz) => {
+        const id = String(sz?.id || '').trim().toLowerCase();
+        if (!id || id === 'unico' || id === 'único' || seen.has(id)) return;
+        seen.add(id);
+        list.push({ id, label: sz.name || id.toUpperCase() });
+    });
+
+    if (Array.isArray(stockItems)) {
+        stockItems.forEach((item) => {
+            if (isSingleSizeItem(item)) return;
+            getSizedKeysFromStock(item?.stock).forEach((rawKey) => {
+                const id = String(rawKey).trim().toLowerCase();
+                const qty = Number(item?.stock?.[rawKey]) || 0;
+                if (!id || seen.has(id) || qty <= 0) return;
+                seen.add(id);
+                list.push({ id, label: formatStockSizeLabel(id, allSizes) });
+            });
+        });
+    }
+
+    return list;
 }
 
 export function parseOptionalMoney(value) {

@@ -13,12 +13,12 @@ import {
 import { useSettings } from '../context/SettingsContext';
 import { getLocalDateISO, getMonthKey, parseLocalDate } from '../utils/dates';
 import {
-    STOCK_SIZE_KEYS,
     isSingleSizeItem,
     getItemTotalStock,
     formatStockSizeLabel,
     findBestMatchingStock,
-    resolveColorInfo
+    resolveColorInfo,
+    collectAllSizedKeys
 } from '../utils/stock';
 
 const COMMIT_TIMEOUT_MS = 2500;
@@ -45,7 +45,13 @@ function getTransactionProducts(tx) {
 }
 
 export default function useFirestoreData({ user, showStockHistoryModal, showToast }) {
-    const { productTypes, musculosaDesigns, musculosaColors, stockCategories } = useSettings();
+    const {
+        allProductTypes: productTypes,
+        allMusculosaDesigns: musculosaDesigns,
+        allColors: musculosaColors,
+        allColors: stockCategories,
+        allMusculosaSizes
+    } = useSettings();
 
     const [transactions, setTransactions] = useState([]);
     const [stockItems, setStockItems] = useState([]);
@@ -636,12 +642,18 @@ export default function useFirestoreData({ user, showStockHistoryModal, showToas
                             });
                         }
                     } else if (!oldSingle && !newSingle) {
-                        STOCK_SIZE_KEYS.forEach((size) => {
+                        const unionSizes = collectAllSizedKeys([oldData, itemData], allMusculosaSizes, allMusculosaSizes);
+                        const allKeys = new Set([
+                            ...unionSizes.map((s) => s.id),
+                            ...Object.keys(oldData.stock || {}).filter((k) => k.toLowerCase() !== 'unico'),
+                            ...Object.keys(itemData.stock || {}).filter((k) => k.toLowerCase() !== 'unico')
+                        ]);
+                        allKeys.forEach((size) => {
                             const oldVal = oldData.stock?.[size] || 0;
                             const newVal = itemData.stock?.[size] || 0;
                             if (oldVal !== newVal) {
                                 changes.push({
-                                    size: size.toUpperCase(),
+                                    size: formatStockSizeLabel(size, allMusculosaSizes),
                                     oldValue: oldVal,
                                     newValue: newVal,
                                     difference: newVal - oldVal
@@ -702,7 +714,7 @@ export default function useFirestoreData({ user, showStockHistoryModal, showToas
             setIsSavingStock(false);
             return false;
         }
-    }, [user, stockItems, commitBatchOfflineSafe, showToast]);
+    }, [user, stockItems, allMusculosaSizes, commitBatchOfflineSafe, showToast]);
 
     const deleteStock = useCallback(async (id) => {
         if (!user) return false;
@@ -742,7 +754,7 @@ export default function useFirestoreData({ user, showStockHistoryModal, showToas
             setIsSavingStock(false);
             return false;
         }
-    }, [user, stockItems, commitBatchOfflineSafe, showToast]);
+    }, [user, stockItems, allMusculosaSizes, commitBatchOfflineSafe, showToast]);
 
     const updateTaskStatus = useCallback(async (taskId, newStatus) => {
         if (!user) return;
@@ -803,7 +815,7 @@ export default function useFirestoreData({ user, showStockHistoryModal, showToas
         const historyCol = collection(db, ...userBase, 'stockHistory');
 
         try {
-            const sizeLabel = formatStockSizeLabel(sizeKey);
+            const sizeLabel = formatStockSizeLabel(sizeKey, allMusculosaSizes);
             const batch = writeBatch(db);
             batch.update(doc(stockCol, item.id), { [`stock.${sizeKey}`]: newVal });
             batch.set(doc(historyCol), {

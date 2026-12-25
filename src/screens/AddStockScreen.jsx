@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import AppIcon from '../components/AppIcon';
 import { useSettings } from '../context/SettingsContext';
-import { isSingleSizeItem, parseOptionalMoney } from '../utils/stock';
+import { isSingleSizeItem, parseOptionalMoney, resolveItemSizeList, getSizedKeysFromStock } from '../utils/stock';
 
 function AddStockScreen({ onClose, onSave, onDelete, initialData, isSaving = false, showToast, showCustomConfirm }) {
-    const { productTypes, colors, allColors } = useSettings();
+    const { productTypes, colors, allColors, musculosaSizes, allMusculosaSizes } = useSettings();
     const initialIsSingle = isSingleSizeItem(initialData);
 
     const [name, setName] = useState(initialData?.name || '');
@@ -12,17 +12,29 @@ function AddStockScreen({ onClose, onSave, onDelete, initialData, isSaving = fal
     const [category, setCategory] = useState(initialData?.category || '');
     const [historyDescription, setHistoryDescription] = useState('');
 
-    // Modo de stock: 'sized' (S/M/L/XL) o 'single' (Talle único / Cantidad directa)
+    // Modo de stock: 'sized' (talles dinámicos) o 'single' (Talle único / Cantidad directa)
     const [stockMode, setStockMode] = useState(initialIsSingle ? 'single' : 'sized');
     const [stockUnico, setStockUnico] = useState(
         initialIsSingle ? String(initialData?.stock?.unico ?? '') : ''
     );
 
-    // Estados individuales para talles
-    const [stockS, setStockS] = useState(!initialIsSingle ? (initialData?.stock?.s || '') : '');
-    const [stockM, setStockM] = useState(!initialIsSingle ? (initialData?.stock?.m || '') : '');
-    const [stockL, setStockL] = useState(!initialIsSingle ? (initialData?.stock?.l || '') : '');
-    const [stockXL, setStockXL] = useState(!initialIsSingle ? (initialData?.stock?.xl || '') : '');
+    // Talles visibles (activos + cualquier talle desactivado que ya tenga stock > 0 en este producto)
+    const visibleSizes = useMemo(
+        () => resolveItemSizeList(initialData, musculosaSizes, allMusculosaSizes),
+        [initialData, musculosaSizes, allMusculosaSizes]
+    );
+
+    // Estado dinámico de cantidades por talle
+    const [stockBySize, setStockBySize] = useState(() => {
+        const map = {};
+        if (!initialIsSingle && initialData?.stock) {
+            getSizedKeysFromStock(initialData.stock).forEach((key) => {
+                const val = initialData.stock[key];
+                map[String(key).toLowerCase()] = val ? String(val) : '';
+            });
+        }
+        return map;
+    });
 
     // Valorización opcional
     const [salePrice, setSalePrice] = useState(
@@ -47,11 +59,10 @@ function AddStockScreen({ onClose, onSave, onDelete, initialData, isSaving = fal
     const handleModeChange = (nextMode) => {
         if (nextMode === stockMode) return;
         if (nextMode === 'single' && stockUnico === '') {
-            const sizedSum =
-                (parseInt(stockS, 10) || 0) +
-                (parseInt(stockM, 10) || 0) +
-                (parseInt(stockL, 10) || 0) +
-                (parseInt(stockXL, 10) || 0);
+            const sizedSum = Object.values(stockBySize).reduce(
+                (sum, val) => sum + (parseInt(val, 10) || 0),
+                0
+            );
             if (sizedSum > 0) {
                 setStockUnico(String(sizedSum));
             }
@@ -73,15 +84,15 @@ function AddStockScreen({ onClose, onSave, onDelete, initialData, isSaving = fal
             return;
         }
 
-        const stockPayload =
-            stockMode === 'single'
-                ? { unico: Math.max(0, parseInt(stockUnico, 10) || 0) }
-                : {
-                    s: Math.max(0, parseInt(stockS, 10) || 0),
-                    m: Math.max(0, parseInt(stockM, 10) || 0),
-                    l: Math.max(0, parseInt(stockL, 10) || 0),
-                    xl: Math.max(0, parseInt(stockXL, 10) || 0)
-                };
+        let stockPayload;
+        if (stockMode === 'single') {
+            stockPayload = { unico: Math.max(0, parseInt(stockUnico, 10) || 0) };
+        } else {
+            stockPayload = {};
+            visibleSizes.forEach((sz) => {
+                stockPayload[sz.id] = Math.max(0, parseInt(stockBySize[sz.id], 10) || 0);
+            });
+        }
 
         const matchedType = productTypes.find((t) => t.name === name);
 
@@ -145,7 +156,7 @@ function AddStockScreen({ onClose, onSave, onDelete, initialData, isSaving = fal
                                     onClick={() => handleModeChange('sized')}
                                     className={`py-2 px-2 rounded-lg text-xs font-bold transition-all ${stockMode === 'sized' ? 'bg-white text-primary shadow-sm' : 'text-text-muted hover:text-text-main'}`}
                                 >
-                                    Por talles (S–XL)
+                                    Por talles
                                 </button>
                                 <button
                                     type="button"
@@ -157,23 +168,21 @@ function AddStockScreen({ onClose, onSave, onDelete, initialData, isSaving = fal
                             </div>
 
                             {stockMode === 'sized' ? (
-                                <div className="flex gap-3">
-                                    <div className="flex-1">
-                                        <label className="text-xs text-text-muted mb-1 block text-center">S</label>
-                                        <input type="number" min="0" inputMode="numeric" value={stockS} onChange={e => setStockS(e.target.value)} className="block w-full px-2 py-3 text-center border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary focus:border-primary text-base sm:text-sm tabular-nums placeholder-gray-300 focus:placeholder:opacity-0" placeholder="0" />
-                                    </div>
-                                    <div className="flex-1">
-                                        <label className="text-xs text-text-muted mb-1 block text-center">M</label>
-                                        <input type="number" min="0" inputMode="numeric" value={stockM} onChange={e => setStockM(e.target.value)} className="block w-full px-2 py-3 text-center border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary focus:border-primary text-base sm:text-sm tabular-nums placeholder-gray-300 focus:placeholder:opacity-0" placeholder="0" />
-                                    </div>
-                                    <div className="flex-1">
-                                        <label className="text-xs text-text-muted mb-1 block text-center">L</label>
-                                        <input type="number" min="0" inputMode="numeric" value={stockL} onChange={e => setStockL(e.target.value)} className="block w-full px-2 py-3 text-center border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary focus:border-primary text-base sm:text-sm tabular-nums placeholder-gray-300 focus:placeholder:opacity-0" placeholder="0" />
-                                    </div>
-                                    <div className="flex-1">
-                                        <label className="text-xs text-text-muted mb-1 block text-center">XL</label>
-                                        <input type="number" min="0" inputMode="numeric" value={stockXL} onChange={e => setStockXL(e.target.value)} className="block w-full px-2 py-3 text-center border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary focus:border-primary text-base sm:text-sm tabular-nums placeholder-gray-300 focus:placeholder:opacity-0" placeholder="0" />
-                                    </div>
+                                <div className={`grid gap-2.5 ${visibleSizes.length <= 4 ? 'grid-cols-4' : 'grid-cols-3 sm:grid-cols-4'}`}>
+                                    {visibleSizes.map((sz) => (
+                                        <div key={sz.id}>
+                                            <label className="text-xs text-text-muted mb-1 block text-center truncate">{sz.label}</label>
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                inputMode="numeric"
+                                                value={stockBySize[sz.id] ?? ''}
+                                                onChange={(e) => setStockBySize((prev) => ({ ...prev, [sz.id]: e.target.value }))}
+                                                className="block w-full px-2 py-3 text-center border-pink-100 rounded-xl bg-gray-50 text-text-main focus:ring-primary focus:border-primary text-base sm:text-sm tabular-nums placeholder-gray-300 focus:placeholder:opacity-0"
+                                                placeholder="0"
+                                            />
+                                        </div>
+                                    ))}
                                 </div>
                             ) : (
                                 <div className="space-y-1">

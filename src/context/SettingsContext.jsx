@@ -73,9 +73,12 @@ function normalizeColorKey(id) {
         .replace(/\s+/g, ' ');
 }
 
+function resolveList(list, fallback) {
+    return Array.isArray(list) ? list : fallback;
+}
+
 function filterEnabled(list, fallback) {
-    if (!Array.isArray(list)) return fallback.filter((item) => item.enabled !== false);
-    return list.filter((item) => item.enabled !== false);
+    return resolveList(list, fallback).filter((item) => item.enabled !== false);
 }
 
 /**
@@ -211,13 +214,25 @@ export function SettingsProvider({ user, children }) {
         const allColors = mergeMasterColors(current.musculosaColors, current.stockCategories);
         const activeColors = allColors.filter((c) => c.enabled !== false);
 
+        const allTransactionCategories = resolveList(current.transactionCategories, DEFAULT_CONTROL_ROOM_SETTINGS.transactionCategories);
+        const allPaymentMethods = resolveList(current.paymentMethods, DEFAULT_CONTROL_ROOM_SETTINGS.paymentMethods);
+        const allProductTypes = resolveList(current.productTypes, DEFAULT_CONTROL_ROOM_SETTINGS.productTypes);
+        const allMusculosaDesigns = resolveList(current.musculosaDesigns, DEFAULT_CONTROL_ROOM_SETTINGS.musculosaDesigns);
+        const allMusculosaSizes = resolveList(current.musculosaSizes, DEFAULT_CONTROL_ROOM_SETTINGS.musculosaSizes);
+
         return {
             rawSettings: current,
-            transactionCategories: filterEnabled(current.transactionCategories, DEFAULT_CONTROL_ROOM_SETTINGS.transactionCategories),
-            paymentMethods: filterEnabled(current.paymentMethods, DEFAULT_CONTROL_ROOM_SETTINGS.paymentMethods),
-            productTypes: filterEnabled(current.productTypes, DEFAULT_CONTROL_ROOM_SETTINGS.productTypes),
-            musculosaDesigns: filterEnabled(current.musculosaDesigns, DEFAULT_CONTROL_ROOM_SETTINGS.musculosaDesigns),
-            musculosaSizes: filterEnabled(current.musculosaSizes, DEFAULT_CONTROL_ROOM_SETTINGS.musculosaSizes),
+            transactionCategories: filterEnabled(allTransactionCategories, DEFAULT_CONTROL_ROOM_SETTINGS.transactionCategories),
+            paymentMethods: filterEnabled(allPaymentMethods, DEFAULT_CONTROL_ROOM_SETTINGS.paymentMethods),
+            productTypes: filterEnabled(allProductTypes, DEFAULT_CONTROL_ROOM_SETTINGS.productTypes),
+            musculosaDesigns: filterEnabled(allMusculosaDesigns, DEFAULT_CONTROL_ROOM_SETTINGS.musculosaDesigns),
+            musculosaSizes: filterEnabled(allMusculosaSizes, DEFAULT_CONTROL_ROOM_SETTINGS.musculosaSizes),
+            // Listas completas (incluyen desactivados para resolver etiquetas históricas y edición)
+            allTransactionCategories,
+            allPaymentMethods,
+            allProductTypes,
+            allMusculosaDesigns,
+            allMusculosaSizes,
             // Única fuente de verdad para colores en toda la app
             colors: activeColors,
             allColors,
@@ -246,6 +261,11 @@ export function useSettings() {
             productTypes: DEFAULT_CONTROL_ROOM_SETTINGS.productTypes,
             musculosaDesigns: DEFAULT_CONTROL_ROOM_SETTINGS.musculosaDesigns,
             musculosaSizes: DEFAULT_CONTROL_ROOM_SETTINGS.musculosaSizes,
+            allTransactionCategories: DEFAULT_CONTROL_ROOM_SETTINGS.transactionCategories,
+            allPaymentMethods: DEFAULT_CONTROL_ROOM_SETTINGS.paymentMethods,
+            allProductTypes: DEFAULT_CONTROL_ROOM_SETTINGS.productTypes,
+            allMusculosaDesigns: DEFAULT_CONTROL_ROOM_SETTINGS.musculosaDesigns,
+            allMusculosaSizes: DEFAULT_CONTROL_ROOM_SETTINGS.musculosaSizes,
             colors: DEFAULT_MASTER_COLORS,
             allColors: DEFAULT_MASTER_COLORS,
             musculosaColors: DEFAULT_MASTER_COLORS,

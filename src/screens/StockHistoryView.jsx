@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import AppIcon from '../components/AppIcon';
 import { formatDateTimeAR } from '../utils/dates';
-import { formatStockSizeLabel, resolveColorInfo } from '../utils/stock';
+import { formatStockSizeLabel, resolveColorInfo, getSizedKeysFromStock } from '../utils/stock';
 import { useSettings } from '../context/SettingsContext';
 
 function StockHistoryView({ onClose, history, isLoading = false }) {
-    const { allColors } = useSettings();
+    const { allColors, allMusculosaSizes } = useSettings();
     const [visibleCount, setVisibleCount] = useState(50);
     const visibleHistory = history.slice(0, visibleCount);
 
@@ -119,17 +119,23 @@ function StockHistoryView({ onClose, history, isLoading = false }) {
                                     )}
 
                                     {entry.stock && !entry.changes && (
-                                        <div className="mt-2 flex gap-2 text-xs text-text-muted tabular-nums">
-                                            {typeof entry.stock.unico === 'number' && !['s', 'm', 'l', 'xl'].some((k) => k in entry.stock) ? (
-                                                <span>Cantidad (Talle único): {entry.stock.unico}</span>
-                                            ) : (
-                                                <>
-                                                    <span>S: {entry.stock.s || 0}</span>
-                                                    <span>M: {entry.stock.m || 0}</span>
-                                                    <span>L: {entry.stock.l || 0}</span>
-                                                    <span>XL: {entry.stock.xl || 0}</span>
-                                                </>
-                                            )}
+                                        <div className="mt-2 flex flex-wrap gap-2 text-xs text-text-muted tabular-nums">
+                                            {(() => {
+                                                const sizedKeys = getSizedKeysFromStock(entry.stock);
+                                                if (typeof entry.stock.unico === 'number' && sizedKeys.length === 0) {
+                                                    return <span>Cantidad (Talle único): {entry.stock.unico}</span>;
+                                                }
+                                                const orderIndex = (k) => {
+                                                    const idx = allMusculosaSizes.findIndex((s) => String(s.id).toLowerCase() === String(k).toLowerCase());
+                                                    return idx === -1 ? 999 : idx;
+                                                };
+                                                const sorted = [...sizedKeys].sort((a, b) => orderIndex(a) - orderIndex(b) || a.localeCompare(b));
+                                                return sorted.map((k) => (
+                                                    <span key={k}>
+                                                        {formatStockSizeLabel(k, allMusculosaSizes)}: {entry.stock[k] || 0}
+                                                    </span>
+                                                ));
+                                            })()}
                                         </div>
                                     )}
 
