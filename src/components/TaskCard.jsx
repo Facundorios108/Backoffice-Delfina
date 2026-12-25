@@ -1,8 +1,8 @@
 import React from 'react';
 import AppIcon from './AppIcon';
-import { getColorHex } from '../utils/colors';
 import { formatDateTimeAR } from '../utils/dates';
-import { formatStockSizeLabel } from '../utils/stock';
+import { formatStockSizeLabel, resolveColorInfo } from '../utils/stock';
+import { useSettings } from '../context/SettingsContext';
 
 const PRIORITY_CONFIG = {
     alta: 'bg-red-500',
@@ -23,8 +23,10 @@ export default function TaskCard({
     onRevertStatus,
     onDelete
 }) {
+    const { allColors } = useSettings();
     const isCompleted = task.status === 'entregado';
-    const colorHex = getColorHex(task.color, '#ccc');
+    const colorInfo = resolveColorInfo(task.color, allColors);
+    const colorHex = colorInfo.hex || '#ccc';
     const priorityDot = PRIORITY_CONFIG[task.priority] || PRIORITY_CONFIG.media;
     const rawSize = task.sizeName || task.size || '';
     const formattedSize = rawSize ? formatStockSizeLabel(rawSize) : '';
@@ -39,10 +41,10 @@ export default function TaskCard({
             <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-2 flex-1 min-w-0">
                     <div
-                        className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${task.color === 'blanco' ? 'border-2 border-gray-300' : ''}`}
+                        className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${colorInfo.isLight ? 'border-2 border-gray-300' : ''}`}
                         style={{ backgroundColor: colorHex }}
                     >
-                        <span className={`${task.color === 'blanco' ? 'text-gray-600' : 'text-white'} text-xs font-bold`}>
+                        <span className={`${colorInfo.isLight ? 'text-gray-700' : 'text-white'} text-xs font-bold`}>
                             {badgeSizeText}
                         </span>
                     </div>

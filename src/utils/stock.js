@@ -1,4 +1,4 @@
-import { COLOR_CODES, COLOR_LABELS } from './colors';
+import { COLOR_CODES, COLOR_LABELS, inferColorHex, isLightColorHex } from './colors';
 
 export const STOCK_SIZE_KEYS = ['s', 'm', 'l', 'xl'];
 
@@ -92,29 +92,37 @@ export function buildProductTypeAliases(productTypeId, productTypes = []) {
 export function resolveColorInfo(colorId, stockCategories = [], musculosaColors = []) {
     const safeId = colorId || 'sin_color';
     const normTarget = normalizeStockKey(safeId);
-    const stockCat = stockCategories.find(
+    const findMatch = (list) => list.find(
         (c) => c.id === safeId || normalizeStockKey(c.id) === normTarget || normalizeStockKey(c.name) === normTarget
     );
-    const saleColor = musculosaColors.find(
-        (c) => c.id === safeId || normalizeStockKey(c.id) === normTarget || normalizeStockKey(c.name) === normTarget
-    );
+    const primary = findMatch(stockCategories);
+    const secondary = findMatch(musculosaColors);
+    const matched = primary || secondary;
 
-    const canonicalId = stockCat?.id || saleColor?.id || safeId;
+    const canonicalId = matched?.id || safeId;
     const name =
-        stockCat?.name ||
-        saleColor?.name ||
+        primary?.name ||
+        secondary?.name ||
         COLOR_LABELS[canonicalId] ||
         COLOR_LABELS[safeId] ||
         (safeId === 'sin_color' ? 'Sin color' : safeId);
 
-    const hex = COLOR_CODES[canonicalId] || COLOR_CODES[safeId] || null;
-    const colorCodeClass = stockCat?.colorCode || '';
+    const colorCodeClass = primary?.colorCode || secondary?.colorCode || '';
+    const hex =
+        primary?.hex ||
+        secondary?.hex ||
+        inferColorHex(canonicalId, colorCodeClass, name) ||
+        inferColorHex(safeId, '', name) ||
+        COLOR_CODES[canonicalId] ||
+        COLOR_CODES[safeId] ||
+        null;
 
     return {
         id: safeId,
         name,
         hex,
-        colorCodeClass
+        colorCodeClass,
+        isLight: isLightColorHex(hex)
     };
 }
 

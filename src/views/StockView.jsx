@@ -3,11 +3,10 @@ import { createPortal } from 'react-dom';
 import AppIcon from '../components/AppIcon';
 import { useSettings } from '../context/SettingsContext';
 import { exportStockCSV, canShareCsvFiles } from '../utils/csvExport';
-import { getColorHex, getColorLabel } from '../utils/colors';
-import { STOCK_SIZE_KEYS, isSingleSizeItem, getItemTotalStock, hasValidMoney } from '../utils/stock';
+import { STOCK_SIZE_KEYS, isSingleSizeItem, getItemTotalStock, hasValidMoney, resolveColorInfo } from '../utils/stock';
 
 function StockView({ items, onItemClick, onOpenHistory, onQuickAdjust, showToast }) {
-    const { stockCategories } = useSettings();
+    const { colors, allColors } = useSettings();
     const supportsShare = useMemo(() => canShareCsvFiles(), []);
     const scrollRef = useRef(null);
     const [search, setSearch] = useState('');
@@ -96,7 +95,7 @@ function StockView({ items, onItemClick, onOpenHistory, onQuickAdjust, showToast
     }, [items]);
 
     const exportToCSV = async (share = false) => {
-        const res = await exportStockCSV(filteredItems, stockCategories, { share });
+        const res = await exportStockCSV(filteredItems, allColors, { share });
         if (res.cancelled) return;
         if (!res.ok) {
             showToast?.('No hay items de stock para exportar.', 'warning');
@@ -151,7 +150,7 @@ function StockView({ items, onItemClick, onOpenHistory, onQuickAdjust, showToast
                                     ) : (
                                         <div className="max-h-[60vh] overflow-y-auto">
                                             {unreadNotifications.map(item => {
-                                                const catName = stockCategories.find(c => c.id === item.category)?.name || item.category;
+                                                const catName = resolveColorInfo(item.category, allColors).name;
                                                 return (
                                                     <div key={item.id} onClick={() => handleNotificationClick(item)} className="p-3 border-b border-pink-50 hover:bg-pink-50/50 cursor-pointer flex gap-3 transition-colors last:border-b-0 active:bg-pink-100">
                                                         <div className="h-10 w-10 shrink-0 rounded-full bg-red-50 text-red-500 flex items-center justify-center shadow-sm">
@@ -220,7 +219,7 @@ function StockView({ items, onItemClick, onOpenHistory, onQuickAdjust, showToast
                         className={`px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${activeCategory === 'all' ? 'bg-primary text-white shadow-md' : 'bg-white text-text-muted border border-pink-100'}`}>
                         Todas
                     </button>
-                    {stockCategories.map(cat => (
+                    {colors.map(cat => (
                         <button
                             key={cat.id}
                             onClick={() => setActiveCategory(cat.id)}
@@ -238,18 +237,19 @@ function StockView({ items, onItemClick, onOpenHistory, onQuickAdjust, showToast
                             // Calcular total y modo para la tarjeta
                             const isSingle = isSingleSizeItem(item);
                             const totalStock = getItemTotalStock(item);
+                            const colorInfo = resolveColorInfo(item.category, allColors);
 
                             return (
                                 <div key={item.id} onClick={() => onItemClick(item)} className="bg-white p-3 rounded-2xl shadow-soft border border-pink-50 flex items-center gap-4 transition-transform active:scale-[0.99] cursor-pointer">
                                     <div className="h-20 w-20 shrink-0 rounded-xl overflow-hidden relative bg-gray-100 flex items-center justify-center text-primary">
                                         <AppIcon name="checkroom" size={32} />
                                         {item.category && (
-                                            <div className="absolute bottom-1 right-1 px-2 py-0.5 rounded-md text-[10px] font-bold shadow-sm" style={{
-                                                backgroundColor: getColorHex(item.category),
-                                                color: item.category === 'blanco' ? '#000' : '#fff',
-                                                border: item.category === 'blanco' ? '1px solid #d1d5db' : 'none'
+                                            <div className="absolute bottom-1 right-1 px-2 py-0.5 rounded-md text-[10px] font-bold shadow-sm max-w-[90%] truncate" style={{
+                                                backgroundColor: colorInfo.hex || '#cbd5e1',
+                                                color: colorInfo.isLight ? '#111827' : '#fff',
+                                                border: colorInfo.isLight ? '1px solid #d1d5db' : 'none'
                                             }}>
-                                                {getColorLabel(item.category, true)}
+                                                {colorInfo.name}
                                             </div>
                                         )}
                                     </div>

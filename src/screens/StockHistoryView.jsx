@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import AppIcon from '../components/AppIcon';
 import { formatDateTimeAR } from '../utils/dates';
-import { getColorLabel } from '../utils/colors';
-import { formatStockSizeLabel } from '../utils/stock';
+import { formatStockSizeLabel, resolveColorInfo } from '../utils/stock';
+import { useSettings } from '../context/SettingsContext';
 
 function StockHistoryView({ onClose, history, isLoading = false }) {
+    const { allColors } = useSettings();
     const [visibleCount, setVisibleCount] = useState(50);
     const visibleHistory = history.slice(0, visibleCount);
 
@@ -88,7 +89,7 @@ function StockHistoryView({ onClose, history, isLoading = false }) {
 
                                     <h4 className="text-text-main font-bold text-sm">{entry.itemName}</h4>
                                     <p className="text-text-muted text-xs">
-                                        {getColorLabel(entry.itemColor)}
+                                        {resolveColorInfo(entry.itemColor, allColors).name}
                                     </p>
 
                                     {entry.changes && entry.changes.length > 0 && (

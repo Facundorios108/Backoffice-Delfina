@@ -98,11 +98,12 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
     const {
         productTypes,
         musculosaDesigns,
-        musculosaColors,
-        stockCategories,
+        allColors,
         paymentMethods,
         transactionCategories
     } = useSettings();
+    const stockCategories = allColors;
+    const musculosaColors = allColors;
 
     const scrollRef = useRef(null);
     const [dateRange, setDateRange] = useState('all');
@@ -560,6 +561,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                     label: colorInfo.name,
                     hex: colorInfo.hex,
                     colorClass: colorInfo.colorCodeClass,
+                    isLight: colorInfo.isLight,
                     total: 0,
                     sizes: { s: 0, m: 0, l: 0, xl: 0 },
                     unico: 0,
@@ -843,9 +845,9 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                                                         <div className="flex items-center justify-between text-sm">
                                                             <div className="flex items-center gap-2">
                                                                 {entry.hex ? (
-                                                                    <div className={`w-4 h-4 rounded-full ${entry.colorId === 'blanco' ? 'border border-gray-300' : ''}`} style={{ backgroundColor: entry.hex }}></div>
+                                                                    <div className={`w-4 h-4 rounded-full shrink-0 ${entry.isLight ? 'border border-gray-300' : ''}`} style={{ backgroundColor: entry.hex }}></div>
                                                                 ) : (
-                                                                    <div className={`w-4 h-4 rounded-full ${entry.colorCodeClass || 'bg-gray-300'}`}></div>
+                                                                    <div className={`w-4 h-4 rounded-full shrink-0 ${entry.colorCodeClass || 'bg-gray-300'}`}></div>
                                                                 )}
                                                                 <span className="font-medium text-text-main">{entry.name}</span>
                                                             </div>
@@ -1054,7 +1056,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                                             <div className="flex items-center gap-3 min-w-0">
                                                 {entry.hex ? (
                                                     <div
-                                                        className={`w-6 h-6 rounded-full shrink-0 ${entry.colorKey === 'blanco' ? 'border border-gray-300' : ''}`}
+                                                        className={`w-6 h-6 rounded-full shrink-0 ${entry.isLight ? 'border border-gray-300' : ''}`}
                                                         style={{ backgroundColor: entry.hex }}
                                                     ></div>
                                                 ) : (

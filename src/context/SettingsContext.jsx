@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
 import { db, appId, doc, onSnapshot, setDoc } from '../firebase';
+import { inferColorHex, inferColorClass } from '../utils/colors';
 
 export const DEFAULT_ONLINE_FIELDS = {
     productType: true,
@@ -7,6 +8,15 @@ export const DEFAULT_ONLINE_FIELDS = {
     musculosaColor: true,
     musculosaSize: true
 };
+
+const DEFAULT_MASTER_COLORS = [
+    { id: 'azul', name: 'Azul', colorCode: 'bg-blue-500', hex: '#3b82f6', enabled: true },
+    { id: 'blanco', name: 'Blanco', colorCode: 'bg-white border border-gray-200', hex: '#f3f4f6', enabled: true },
+    { id: 'chocolate', name: 'Chocolate', colorCode: 'bg-[#7B3F00]', hex: '#7B3F00', enabled: true },
+    { id: 'gris_petroleo', name: 'Gris Petróleo', colorCode: 'bg-gray-700', hex: '#374151', enabled: true },
+    { id: 'negro', name: 'Negro', colorCode: 'bg-black', hex: '#000000', enabled: true },
+    { id: 'verde', name: 'Verde', colorCode: 'bg-green-600', hex: '#22c55e', enabled: true }
+];
 
 export const DEFAULT_CONTROL_ROOM_SETTINGS = {
     transactionCategories: [
@@ -40,36 +50,87 @@ export const DEFAULT_CONTROL_ROOM_SETTINGS = {
         { id: 'saturno_dorado', name: 'Saturno dorado', enabled: true },
         { id: 'otro', name: 'Otro', enabled: true }
     ],
-    musculosaColors: [
-        { id: 'azul', name: 'Azul', enabled: true },
-        { id: 'blanco', name: 'Blanco', enabled: true },
-        { id: 'chocolate', name: 'Chocolate', enabled: true },
-        { id: 'gris_petroleo', name: 'Gris Petróleo', enabled: true },
-        { id: 'negro', name: 'Negro', enabled: true },
-        { id: 'verde', name: 'Verde', enabled: true }
-    ],
+    musculosaColors: DEFAULT_MASTER_COLORS,
     musculosaSizes: [
         { id: 's', name: 'S', enabled: true },
         { id: 'm', name: 'M', enabled: true },
         { id: 'l', name: 'L', enabled: true },
         { id: 'xl', name: 'XL', enabled: true }
     ],
-    stockCategories: [
-        { id: 'azul', name: 'Azul', colorCode: 'bg-blue-500', enabled: true },
-        { id: 'blanco', name: 'Blanco', colorCode: 'bg-white border border-gray-200', enabled: true },
-        { id: 'chocolate', name: 'Chocolate', colorCode: 'bg-[#7B3F00]', enabled: true },
-        { id: 'gris_petroleo', name: 'Gris Petróleo', colorCode: 'bg-gray-700', enabled: true },
-        { id: 'negro', name: 'Negro', colorCode: 'bg-black', enabled: true },
-        { id: 'verde', name: 'Verde', colorCode: 'bg-green-600', enabled: true }
-    ],
+    stockCategories: DEFAULT_MASTER_COLORS,
     onlineFields: DEFAULT_ONLINE_FIELDS
 };
 
 const SettingsContext = createContext(null);
 
+function normalizeColorKey(id) {
+    return String(id || '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[_-]+/g, ' ')
+        .replace(/\s+/g, ' ');
+}
+
 function filterEnabled(list, fallback) {
     if (!Array.isArray(list)) return fallback.filter((item) => item.enabled !== false);
     return list.filter((item) => item.enabled !== false);
+}
+
+/**
+ * Unifica `musculosaColors` y `stockCategories` en una única lista maestra de colores.
+ * Mantiene retrocompatibilidad con documentos ya guardados en Firestore (ej. colores agregados
+ * en cualquiera de las dos listas previas) e infiere `hex` / `colorCode` si faltan.
+ */
+export function mergeMasterColors(musculosaColors, stockCategories) {
+    const primary = Array.isArray(musculosaColors) ? musculosaColors : [];
+    const secondary = Array.isArray(stockCategories) ? stockCategories : [];
+
+    const source = primary.length > 0 || secondary.length > 0
+        ? [primary, secondary]
+        : [DEFAULT_MASTER_COLORS, []];
+
+    const byKey = new Map();
+    const order = [];
+
+    const upsert = (item, isPrimary) => {
+        if (!item?.id) return;
+        const key = normalizeColorKey(item.id);
+        if (!key) return;
+
+        const existing = byKey.get(key);
+        if (!existing) {
+            const name = item.name || item.id;
+            const hex = item.hex || inferColorHex(item.id, item.colorCode, name) || null;
+            const colorCode = item.colorCode || inferColorClass(item.id, hex, name);
+            byKey.set(key, {
+                id: item.id,
+                name,
+                enabled: item.enabled !== false,
+                hex,
+                colorCode
+            });
+            order.push(key);
+            return;
+        }
+
+        // Si viene de la lista secundaria (stockCategories), solo completar metadata visual faltante
+        if (!isPrimary) {
+            const nextHex = existing.hex || item.hex || inferColorHex(existing.id, item.colorCode, existing.name) || null;
+            const nextColorCode = existing.colorCode || item.colorCode || inferColorClass(existing.id, nextHex, existing.name);
+            byKey.set(key, {
+                ...existing,
+                hex: nextHex,
+                colorCode: nextColorCode
+            });
+        }
+    };
+
+    source[0].forEach((item) => upsert(item, true));
+    source[1].forEach((item) => upsert(item, false));
+
+    return order.map((key) => byKey.get(key));
 }
 
 export function SettingsProvider({ user, children }) {
@@ -112,9 +173,21 @@ export function SettingsProvider({ user, children }) {
     const saveSettings = useCallback(async (newSettings) => {
         if (!user) return { queuedOffline: false };
         const settingsRef = doc(db, 'artifacts', appId, 'users', user.uid, 'settings', 'controlRoom');
-        setRawSettings(newSettings);
 
-        const writePromise = setDoc(settingsRef, newSettings).catch((err) => {
+        const unifiedColors = mergeMasterColors(
+            newSettings?.musculosaColors,
+            newSettings?.musculosaColors ? [] : newSettings?.stockCategories
+        );
+
+        const normalizedSettings = {
+            ...newSettings,
+            musculosaColors: unifiedColors,
+            stockCategories: unifiedColors
+        };
+
+        setRawSettings(normalizedSettings);
+
+        const writePromise = setDoc(settingsRef, normalizedSettings).catch((err) => {
             console.error('Error saving controlRoom settings:', err);
             throw err;
         });
@@ -135,15 +208,21 @@ export function SettingsProvider({ user, children }) {
 
     const value = useMemo(() => {
         const current = rawSettings || DEFAULT_CONTROL_ROOM_SETTINGS;
+        const allColors = mergeMasterColors(current.musculosaColors, current.stockCategories);
+        const activeColors = allColors.filter((c) => c.enabled !== false);
+
         return {
             rawSettings: current,
             transactionCategories: filterEnabled(current.transactionCategories, DEFAULT_CONTROL_ROOM_SETTINGS.transactionCategories),
             paymentMethods: filterEnabled(current.paymentMethods, DEFAULT_CONTROL_ROOM_SETTINGS.paymentMethods),
             productTypes: filterEnabled(current.productTypes, DEFAULT_CONTROL_ROOM_SETTINGS.productTypes),
             musculosaDesigns: filterEnabled(current.musculosaDesigns, DEFAULT_CONTROL_ROOM_SETTINGS.musculosaDesigns),
-            musculosaColors: filterEnabled(current.musculosaColors, DEFAULT_CONTROL_ROOM_SETTINGS.musculosaColors),
             musculosaSizes: filterEnabled(current.musculosaSizes, DEFAULT_CONTROL_ROOM_SETTINGS.musculosaSizes),
-            stockCategories: filterEnabled(current.stockCategories, DEFAULT_CONTROL_ROOM_SETTINGS.stockCategories),
+            // Única fuente de verdad para colores en toda la app
+            colors: activeColors,
+            allColors,
+            musculosaColors: activeColors,
+            stockCategories: activeColors,
             onlineFields: current.onlineFields || DEFAULT_ONLINE_FIELDS,
             hasPendingSettingsWrite,
             saveSettings
@@ -166,9 +245,11 @@ export function useSettings() {
             paymentMethods: DEFAULT_CONTROL_ROOM_SETTINGS.paymentMethods,
             productTypes: DEFAULT_CONTROL_ROOM_SETTINGS.productTypes,
             musculosaDesigns: DEFAULT_CONTROL_ROOM_SETTINGS.musculosaDesigns,
-            musculosaColors: DEFAULT_CONTROL_ROOM_SETTINGS.musculosaColors,
             musculosaSizes: DEFAULT_CONTROL_ROOM_SETTINGS.musculosaSizes,
-            stockCategories: DEFAULT_CONTROL_ROOM_SETTINGS.stockCategories,
+            colors: DEFAULT_MASTER_COLORS,
+            allColors: DEFAULT_MASTER_COLORS,
+            musculosaColors: DEFAULT_MASTER_COLORS,
+            stockCategories: DEFAULT_MASTER_COLORS,
             onlineFields: DEFAULT_ONLINE_FIELDS,
             hasPendingSettingsWrite: false,
             saveSettings: async () => ({ queuedOffline: false })

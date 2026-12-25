@@ -4,7 +4,7 @@ import { useSettings } from '../context/SettingsContext';
 import { isSingleSizeItem, parseOptionalMoney } from '../utils/stock';
 
 function AddStockScreen({ onClose, onSave, onDelete, initialData, isSaving = false, showToast, showCustomConfirm }) {
-    const { productTypes, stockCategories } = useSettings();
+    const { productTypes, colors, allColors } = useSettings();
     const initialIsSingle = isSingleSizeItem(initialData);
 
     const [name, setName] = useState(initialData?.name || '');
@@ -241,19 +241,38 @@ function AddStockScreen({ onClose, onSave, onDelete, initialData, isSaving = fal
                             )}
                         </div>
 
-                        {/* Categorías (Color) */}
+                        {/* Colores (fuente unificada de Sala de Control) */}
                         <div className="space-y-1.5">
                             <label className="text-sm font-medium text-text-main ml-1">Color</label>
                             <div className="grid grid-cols-2 gap-3 mt-2">
-                                {stockCategories.map((cat) => (
-                                    <label key={cat.id} className="cursor-pointer relative group">
-                                        <input type="radio" name="stock_category" className="peer sr-only" checked={category === cat.id} onChange={() => setCategory(cat.id)} />
-                                        <div className={`flex items-center justify-center p-3 rounded-xl border border-pink-100 bg-gray-50 peer-checked:bg-pink-50 peer-checked:border-primary peer-checked:text-primary transition-all`}>
-                                            <div className={`w-3 h-3 rounded-full mr-2 ${cat.colorCode}`}></div>
-                                            <span className="text-xs font-medium">{cat.name}</span>
-                                        </div>
-                                    </label>
-                                ))}
+                                {(() => {
+                                    const availableColors = [...colors];
+                                    if (initialData?.category && !availableColors.some((c) => c.id === initialData.category)) {
+                                        const legacyColor = allColors.find((c) => c.id === initialData.category);
+                                        availableColors.push(legacyColor || {
+                                            id: initialData.category,
+                                            name: initialData.category,
+                                            hex: null,
+                                            colorCode: 'bg-gray-400'
+                                        });
+                                    }
+                                    return availableColors.map((cat) => (
+                                        <label key={cat.id} className="cursor-pointer relative group">
+                                            <input type="radio" name="stock_category" className="peer sr-only" checked={category === cat.id} onChange={() => setCategory(cat.id)} />
+                                            <div className="flex items-center justify-center p-3 rounded-xl border border-pink-100 bg-gray-50 peer-checked:bg-pink-50 peer-checked:border-primary peer-checked:text-primary transition-all">
+                                                {cat.hex ? (
+                                                    <div
+                                                        className="w-3 h-3 rounded-full mr-2 shrink-0 border border-black/15"
+                                                        style={{ backgroundColor: cat.hex }}
+                                                    ></div>
+                                                ) : (
+                                                    <div className={`w-3 h-3 rounded-full mr-2 shrink-0 ${cat.colorCode || 'bg-gray-400'}`}></div>
+                                                )}
+                                                <span className="text-xs font-medium truncate">{cat.name}</span>
+                                            </div>
+                                        </label>
+                                    ));
+                                })()}
                             </div>
                         </div>
                     </div>

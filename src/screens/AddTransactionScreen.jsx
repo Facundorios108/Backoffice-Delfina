@@ -6,7 +6,6 @@ import {
     isSingleSizeItem,
     getItemTotalStock,
     formatStockSizeLabel,
-    mergeColorOptions,
     findMatchingStockCandidates,
     getAvailableUnitsForSize,
     inferProductTypeIdFromStockItem,
@@ -63,11 +62,13 @@ function AddTransactionScreen({
         paymentMethods,
         productTypes,
         musculosaDesigns,
-        musculosaColors,
         musculosaSizes,
-        stockCategories,
+        colors,
+        allColors,
         onlineFields
     } = useSettings();
+    const stockCategories = allColors;
+    const musculosaColors = allColors;
 
     const [type, setType] = useState(initialData?.type || 'income');
     const [amount, setAmount] = useState(initialData?.amount || '');
@@ -88,11 +89,8 @@ function AddTransactionScreen({
     const isDirectStockSale = type === 'income' && Boolean(category) && category !== 'online' && deductStock;
     const showProductSelector = isOnlineSale || isDirectStockSale;
 
-    // Colores unificados (Ventas + Stock)
-    const allColorOptions = useMemo(
-        () => mergeColorOptions(musculosaColors, stockCategories),
-        [musculosaColors, stockCategories]
-    );
+    // Colores activos desde la única fuente de verdad (Sala de Control)
+    const allColorOptions = useMemo(() => colors, [colors]);
 
     // Tipos de prenda unificados (Control Room + nombres reales en Stock)
     const allProductTypeOptions = useMemo(() => {

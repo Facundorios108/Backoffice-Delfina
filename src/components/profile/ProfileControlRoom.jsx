@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import AppIcon from '../AppIcon';
-import { useSettings } from '../../context/SettingsContext';
+import { useSettings, mergeMasterColors } from '../../context/SettingsContext';
+import { COLOR_SWATCH_OPTIONS, inferColorHex } from '../../utils/colors';
 
 const ICON_OPTIONS = [
     { id: 'checkroom', label: '👕 Percha' },
@@ -15,19 +16,6 @@ const ICON_OPTIONS = [
     { id: 'category', label: '📦 Paquete' }
 ];
 
-const COLOR_OPTIONS = [
-    { code: 'bg-blue-500', name: 'Azul' },
-    { code: 'bg-white border border-gray-200', name: 'Blanco' },
-    { code: 'bg-[#7B3F00]', name: 'Marrón' },
-    { code: 'bg-gray-700', name: 'Gris' },
-    { code: 'bg-black', name: 'Negro' },
-    { code: 'bg-green-600', name: 'Verde' },
-    { code: 'bg-red-500', name: 'Rojo' },
-    { code: 'bg-yellow-500', name: 'Amarillo' },
-    { code: 'bg-purple-600', name: 'Púrpura' },
-    { code: 'bg-pink-500', name: 'Rosa' }
-];
-
 export default function ProfileControlRoom({ showCustomAlert, showCustomConfirm, showToast }) {
     const { rawSettings, saveSettings } = useSettings();
     const [tempSettings, setTempSettings] = useState(null);
@@ -35,17 +23,24 @@ export default function ProfileControlRoom({ showCustomAlert, showCustomConfirm,
     const [selectedListKey, setSelectedListKey] = useState('transactionCategories');
     const [newItemName, setNewItemName] = useState('');
     const [newItemIcon, setNewItemIcon] = useState('checkroom');
-    const [newItemColorCode, setNewItemColorCode] = useState('bg-pink-500');
+    const [newItemColorCode, setNewItemColorCode] = useState('bg-violet-500');
     const [editingItemId, setEditingItemId] = useState(null);
     const [editingItemName, setEditingItemName] = useState('');
+    const [editingItemColorCode, setEditingItemColorCode] = useState('');
 
     useEffect(() => {
         if (rawSettings) {
-            setTempSettings(JSON.parse(JSON.stringify(rawSettings)));
+            const cloned = JSON.parse(JSON.stringify(rawSettings));
+            const unifiedColors = mergeMasterColors(cloned.musculosaColors, cloned.stockCategories);
+            cloned.musculosaColors = unifiedColors;
+            cloned.stockCategories = unifiedColors;
+            setTempSettings(cloned);
         }
     }, [rawSettings]);
 
     if (!tempSettings) return null;
+
+    const getSwatchByCode = (code) => COLOR_SWATCH_OPTIONS.find((opt) => opt.code === code) || null;
 
     const handleAddItem = () => {
         if (!newItemName.trim()) return;
@@ -58,13 +53,24 @@ export default function ProfileControlRoom({ showCustomAlert, showCustomConfirm,
         }
 
         const newItem = { id: key, name: newItemName.trim(), enabled: true };
-        if (selectedListKey === 'transactionCategories') newItem.icon = newItemIcon;
-        else if (selectedListKey === 'stockCategories') newItem.colorCode = newItemColorCode;
+        if (selectedListKey === 'transactionCategories') {
+            newItem.icon = newItemIcon;
+        } else if (selectedListKey === 'musculosaColors') {
+            const swatch = getSwatchByCode(newItemColorCode);
+            newItem.colorCode = newItemColorCode;
+            newItem.hex = swatch?.hex || inferColorHex(key, newItemColorCode, newItemName.trim()) || '#ec4899';
+        }
 
-        setTempSettings({
+        const updatedList = [...newList, newItem];
+        const nextSettings = {
             ...tempSettings,
-            [selectedListKey]: [...newList, newItem]
-        });
+            [selectedListKey]: updatedList
+        };
+        if (selectedListKey === 'musculosaColors') {
+            nextSettings.stockCategories = updatedList;
+        }
+
+        setTempSettings(nextSettings);
         setNewItemName('');
     };
 
@@ -72,7 +78,11 @@ export default function ProfileControlRoom({ showCustomAlert, showCustomConfirm,
         const updatedList = (tempSettings[selectedListKey] || []).map((item) =>
             item.id === itemId ? { ...item, enabled: !item.enabled } : item
         );
-        setTempSettings({ ...tempSettings, [selectedListKey]: updatedList });
+        const nextSettings = { ...tempSettings, [selectedListKey]: updatedList };
+        if (selectedListKey === 'musculosaColors') {
+            nextSettings.stockCategories = updatedList;
+        }
+        setTempSettings(nextSettings);
     };
 
     const handleDeleteItem = (itemId) => {
@@ -85,16 +95,49 @@ export default function ProfileControlRoom({ showCustomAlert, showCustomConfirm,
         showCustomConfirm?.(
             'Confirmar Eliminación',
             '¿Estás seguro de que deseas eliminar esta opción? Los movimientos o stock existentes con esta categoría seguirán registrados, pero no podrás seleccionarla para nuevos registros.',
-            () => setTempSettings({ ...tempSettings, [selectedListKey]: remaining }),
+            () => {
+                const nextSettings = { ...tempSettings, [selectedListKey]: remaining };
+                if (selectedListKey === 'musculosaColors') {
+                    nextSettings.stockCategories = remaining;
+                }
+                setTempSettings(nextSettings);
+            },
             null,
             { variant: 'danger', confirmLabel: 'Eliminar' }
         );
     };
 
+    const handleSaveEdit = () => {
+        if (!editingItemName.trim()) return;
+        const updatedList = (tempSettings[selectedListKey] || []).map((item) => {
+            if (item.id !== editingItemId) return item;
+            const updated = { ...item, name: editingItemName.trim() };
+            if (selectedListKey === 'musculosaColors') {
+                const swatch = getSwatchByCode(editingItemColorCode);
+                updated.colorCode = editingItemColorCode || item.colorCode;
+                updated.hex = swatch?.hex || inferColorHex(item.id, editingItemColorCode, editingItemName.trim()) || item.hex;
+            }
+            return updated;
+        });
+
+        const nextSettings = { ...tempSettings, [selectedListKey]: updatedList };
+        if (selectedListKey === 'musculosaColors') {
+            nextSettings.stockCategories = updatedList;
+        }
+        setTempSettings(nextSettings);
+        setEditingItemId(null);
+        setEditingItemName('');
+        setEditingItemColorCode('');
+    };
+
     const handleSaveControlRoom = async () => {
         setIsSavingSettings(true);
         try {
-            const result = await saveSettings(tempSettings);
+            const payload = {
+                ...tempSettings,
+                stockCategories: tempSettings.musculosaColors
+            };
+            const result = await saveSettings(payload);
             if (result?.queuedOffline) {
                 showToast?.('Ajustes guardados localmente · Se sincronizarán al reconectar', 'info');
             } else {
@@ -113,7 +156,7 @@ export default function ProfileControlRoom({ showCustomAlert, showCustomConfirm,
             <h3 className="text-sm font-bold text-text-muted uppercase tracking-wider pl-1">Sala de Control</h3>
             <div className="bg-white rounded-3xl border border-pink-100/50 p-6 shadow-soft space-y-5">
                 <p className="text-xs text-text-muted leading-relaxed">
-                    Personalizá los campos de tus formularios (categorías, opciones de prendas, diseños, colores, y campos de Venta Online) sin tocar código.
+                    Personalizá los campos de tus formularios (categorías, opciones de prendas, diseños, colores y campos de Venta Online) sin tocar código.
                 </p>
 
                 <div className="space-y-2.5">
@@ -158,16 +201,17 @@ export default function ProfileControlRoom({ showCustomAlert, showCustomConfirm,
                             onChange={(e) => {
                                 setSelectedListKey(e.target.value);
                                 setEditingItemId(null);
+                                setEditingItemName('');
+                                setEditingItemColorCode('');
                                 setNewItemName('');
                             }}
                             className="w-full px-4 py-3 rounded-xl border border-pink-100 bg-gray-50/30 text-base sm:text-xs font-bold text-text-main focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
                         >
                             <option value="transactionCategories">Categorías de Finanzas (Ingreso/Egreso)</option>
-                            <option value="stockCategories">Categorías de Stock (Prendas)</option>
                             <option value="paymentMethods">Métodos de Pago</option>
                             <option value="productTypes">Tipos de Prenda</option>
                             <option value="musculosaDesigns">Diseños de Estampado</option>
-                            <option value="musculosaColors">Colores de Prenda</option>
+                            <option value="musculosaColors">Colores de Prenda (Stock y Ventas)</option>
                             <option value="musculosaSizes">Talles de Prenda</option>
                         </select>
                     </div>
@@ -182,7 +226,7 @@ export default function ProfileControlRoom({ showCustomAlert, showCustomConfirm,
                                 type="text"
                                 value={editingItemId ? editingItemName : newItemName}
                                 onChange={(e) => (editingItemId ? setEditingItemName(e.target.value) : setNewItemName(e.target.value))}
-                                placeholder="Ej: Boxer, Crop top, Rayado..."
+                                placeholder="Ej: Violeta, Crop top, Rayado..."
                                 className="flex-1 px-3.5 py-2.5 rounded-xl border border-gray-100 text-base sm:text-xs text-text-main placeholder-gray-300 bg-white focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
                             />
 
@@ -190,22 +234,14 @@ export default function ProfileControlRoom({ showCustomAlert, showCustomConfirm,
                                 <div className="flex gap-1.5">
                                     <button
                                         type="button"
-                                        onClick={() => {
-                                            if (!editingItemName.trim()) return;
-                                            const updatedList = tempSettings[selectedListKey].map((item) =>
-                                                item.id === editingItemId ? { ...item, name: editingItemName.trim() } : item
-                                            );
-                                            setTempSettings({ ...tempSettings, [selectedListKey]: updatedList });
-                                            setEditingItemId(null);
-                                            setEditingItemName('');
-                                        }}
+                                        onClick={handleSaveEdit}
                                         className="px-3 py-2 rounded-xl bg-green-500 hover:bg-green-600 text-white font-bold text-xs shadow-sm active:scale-95"
                                     >
                                         Ok
                                     </button>
                                     <button
                                         type="button"
-                                        onClick={() => { setEditingItemId(null); setEditingItemName(''); }}
+                                        onClick={() => { setEditingItemId(null); setEditingItemName(''); setEditingItemColorCode(''); }}
                                         className="px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-text-muted font-bold text-xs active:scale-95"
                                     >
                                         Esc
@@ -240,21 +276,27 @@ export default function ProfileControlRoom({ showCustomAlert, showCustomConfirm,
                             </div>
                         )}
 
-                        {!editingItemId && selectedListKey === 'stockCategories' && (
+                        {selectedListKey === 'musculosaColors' && (
                             <div className="space-y-1">
-                                <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">Seleccionar Color del Item</label>
+                                <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">
+                                    Color visual (se usa en Stock, Ventas y Analytics)
+                                </label>
                                 <div className="flex flex-wrap gap-1.5">
-                                    {COLOR_OPTIONS.map((colorOpt) => (
-                                        <button
-                                            key={colorOpt.code}
-                                            type="button"
-                                            onClick={() => setNewItemColorCode(colorOpt.code)}
-                                            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-[10px] font-bold transition-all ${newItemColorCode === colorOpt.code ? 'bg-primary-soft border-primary text-primary shadow-sm' : 'bg-white border-gray-100 hover:border-pink-100 text-text-muted'}`}
-                                        >
-                                            <span className={`w-2.5 h-2.5 rounded-full ${colorOpt.code}`}></span>
-                                            <span>{colorOpt.name}</span>
-                                        </button>
-                                    ))}
+                                    {COLOR_SWATCH_OPTIONS.map((colorOpt) => {
+                                        const currentCode = editingItemId ? editingItemColorCode : newItemColorCode;
+                                        const isSelected = currentCode === colorOpt.code;
+                                        return (
+                                            <button
+                                                key={colorOpt.code}
+                                                type="button"
+                                                onClick={() => (editingItemId ? setEditingItemColorCode(colorOpt.code) : setNewItemColorCode(colorOpt.code))}
+                                                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-[10px] font-bold transition-all ${isSelected ? 'bg-primary-soft border-primary text-primary shadow-sm' : 'bg-white border-gray-100 hover:border-pink-100 text-text-muted'}`}
+                                            >
+                                                <span className="w-2.5 h-2.5 rounded-full border border-black/10" style={{ backgroundColor: colorOpt.hex }}></span>
+                                                <span>{colorOpt.name}</span>
+                                            </button>
+                                        );
+                                    })}
                                 </div>
                             </div>
                         )}
@@ -269,8 +311,11 @@ export default function ProfileControlRoom({ showCustomAlert, showCustomConfirm,
                                             <AppIcon name={item.icon || 'category'} size={16} />
                                         </span>
                                     )}
-                                    {selectedListKey === 'stockCategories' && (
-                                        <span className={`w-3.5 h-3.5 rounded-full ${item.colorCode || 'bg-gray-400'} shrink-0 shadow-sm border border-black/10`}></span>
+                                    {selectedListKey === 'musculosaColors' && (
+                                        <span
+                                            className="w-3.5 h-3.5 rounded-full shrink-0 shadow-sm border border-black/10"
+                                            style={{ backgroundColor: item.hex || inferColorHex(item.id, item.colorCode, item.name) || '#cbd5e1' }}
+                                        ></span>
                                     )}
                                     <span className="font-bold text-text-main truncate">{item.name}</span>
                                 </div>
@@ -285,7 +330,11 @@ export default function ProfileControlRoom({ showCustomAlert, showCustomConfirm,
                                     </button>
                                     <button
                                         type="button"
-                                        onClick={() => { setEditingItemId(item.id); setEditingItemName(item.name); }}
+                                        onClick={() => {
+                                            setEditingItemId(item.id);
+                                            setEditingItemName(item.name);
+                                            setEditingItemColorCode(item.colorCode || '');
+                                        }}
                                         className="text-text-muted hover:text-primary p-1 active:scale-95"
                                     >
                                         <AppIcon name="edit" size={16} />
