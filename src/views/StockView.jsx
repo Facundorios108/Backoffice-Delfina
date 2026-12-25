@@ -177,7 +177,7 @@ function StockView({ items, onItemClick, onOpenHistory, onQuickAdjust, showToast
                 </div>
             </header>
 
-            <main ref={scrollRef} className="flex-1 overflow-y-auto px-6 py-2 space-y-6 pb-24 hide-scrollbar animate-fade-in">
+            <main ref={scrollRef} className="flex-1 overflow-y-auto px-6 py-2 space-y-6 pb-28 hide-scrollbar animate-fade-in">
                 <section className="flex gap-3">
                     <div className="relative flex-1">
                         <AppIcon name="search" size={20} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-pink-300" />
@@ -230,7 +230,7 @@ function StockView({ items, onItemClick, onOpenHistory, onQuickAdjust, showToast
                     ))}
                 </section>
 
-                <section className="space-y-4 pb-20">
+                <section className="space-y-4 pb-36">
                     {filteredItems.length === 0 ? (
                         <p className="text-text-muted text-sm text-center py-10">No se encontraron prendas.</p>
                     ) : (

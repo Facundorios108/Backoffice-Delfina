@@ -383,14 +383,17 @@ function AddTransactionScreen({
 
     return (
         <div className="fixed inset-0 z-50 bg-background-light flex flex-col animate-slide-up">
-            <header className="flex items-center justify-between px-6 pt-safe-6 pb-4 bg-background-light/95 backdrop-blur-md sticky top-0 z-20">
-                <button onClick={onClose} className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-pink-50 text-text-main transition-colors">
-                    <AppIcon name="arrow_back" size={22} />
-                </button>
-                <h2 className="text-text-main text-lg font-bold tracking-tight">{isEditing ? 'Editar Movimiento' : 'Nuevo Movimiento'}</h2>
-                <button className="w-10 h-10 opacity-0 pointer-events-none"></button>
+            <header className="bg-background-light/95 backdrop-blur-md sticky top-0 z-20 border-b border-pink-100/60">
+                <div className="max-w-xl mx-auto w-full flex items-center justify-between px-5 sm:px-6 pt-safe-4 pb-3.5">
+                    <button onClick={onClose} className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-pink-50 text-text-main transition-colors">
+                        <AppIcon name="arrow_back" size={22} />
+                    </button>
+                    <h2 className="text-text-main text-lg font-bold tracking-tight">{isEditing ? 'Editar Movimiento' : 'Nuevo Movimiento'}</h2>
+                    <button className="w-10 h-10 opacity-0 pointer-events-none"></button>
+                </div>
             </header>
-            <main className="flex-1 overflow-y-auto px-6 py-2 space-y-6 pb-32">
+            <main className="flex-1 overflow-y-auto px-5 sm:px-6 py-4 pb-32">
+                <div className="max-w-xl mx-auto w-full">
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="flex justify-center mb-8">
                         <div className="relative bg-pink-100 p-1.5 rounded-full flex w-full max-w-[320px]">
@@ -792,6 +795,7 @@ function AddTransactionScreen({
                         )}
                     </div>
                 </form>
+                </div>
             </main>
         </div>
     );

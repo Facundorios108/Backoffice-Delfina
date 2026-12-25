@@ -907,6 +907,7 @@ function AnalyticsScreen({ onClose, transactions, stockItems }) {
                                                 <p className={`text-lg font-extrabold ${style.amount} whitespace-nowrap tabular-nums`}>
                                                     ${pm.incomeAmount.toLocaleString()}
                                                 </p>
+                                                <p className={`text-[10px] font-semibold ${style.sub} mt-0.5`}>Total cobrado</p>
                                             </div>
                                         </div>
                                     </div>

@@ -223,18 +223,21 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
 
     return (
         <div className="fixed inset-0 z-50 bg-background-light flex flex-col animate-slide-up">
-            <header className="flex items-center justify-between px-6 pt-safe-6 pb-4 bg-background-light/95 backdrop-blur-md sticky top-0 z-20 border-b border-pink-100">
-                <button onClick={onClose} className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-pink-50 text-text-main transition-colors">
-                    <AppIcon name="arrow_back" size={22} />
-                </button>
-                <div className="text-center">
-                    <h2 className="text-text-main text-xl font-bold tracking-tight">To-Do List</h2>
-                    <p className="text-xs text-text-muted">Gestión de Producción</p>
+            <header className="bg-background-light/95 backdrop-blur-md sticky top-0 z-20 border-b border-pink-100/60">
+                <div className="max-w-xl mx-auto w-full flex items-center justify-between px-5 sm:px-6 pt-safe-4 pb-3.5">
+                    <button onClick={onClose} className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-pink-50 text-text-main transition-colors">
+                        <AppIcon name="arrow_back" size={22} />
+                    </button>
+                    <div className="text-center">
+                        <h2 className="text-text-main text-xl font-bold tracking-tight">To-Do List</h2>
+                        <p className="text-xs text-text-muted">Gestión de Producción</p>
+                    </div>
+                    <div className="w-10 h-10"></div>
                 </div>
-                <div className="w-10 h-10"></div>
             </header>
 
-            <main ref={scrollRef} className="flex-1 overflow-y-auto px-6 py-6 space-y-6 pb-32">
+            <main ref={scrollRef} className="flex-1 overflow-y-auto px-5 sm:px-6 py-5 pb-32">
+                <div className="max-w-xl mx-auto w-full space-y-6">
                 <section className="grid grid-cols-3 gap-2">
                     {FILTER_TILES.map((tile) => (
                         <button
@@ -315,6 +318,7 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                         })}
                     </section>
                 )}
+                </div>
             </main>
         </div>
     );
