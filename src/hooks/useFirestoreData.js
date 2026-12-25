@@ -12,11 +12,40 @@ import {
 } from '../firebase';
 import { useSettings } from '../context/SettingsContext';
 import { getLocalDateISO, getMonthKey, parseLocalDate } from '../utils/dates';
+import {
+    STOCK_SIZE_KEYS,
+    isSingleSizeItem,
+    getItemTotalStock,
+    formatStockSizeLabel,
+    findBestMatchingStock,
+    resolveColorInfo
+} from '../utils/stock';
 
 const COMMIT_TIMEOUT_MS = 2500;
 
+function getTransactionProducts(tx) {
+    if (!tx || tx.type !== 'income') return [];
+    const tracksStock = tx.category === 'online' || tx.deductStock === true;
+    if (!tracksStock) return [];
+
+    if (Array.isArray(tx.products) && tx.products.length > 0) {
+        return tx.products;
+    }
+    if (tx.productType) {
+        return [{
+            id: tx.id ? `legacy-${tx.id}` : '',
+            productType: tx.productType,
+            musculosaDesign: tx.musculosaDesign,
+            musculosaCustomDesign: tx.musculosaCustomDesign,
+            musculosaColor: tx.musculosaColor,
+            musculosaSize: tx.musculosaSize
+        }];
+    }
+    return [];
+}
+
 export default function useFirestoreData({ user, showStockHistoryModal, showToast }) {
-    const { productTypes, musculosaDesigns, musculosaColors } = useSettings();
+    const { productTypes, musculosaDesigns, musculosaColors, stockCategories } = useSettings();
 
     const [transactions, setTransactions] = useState([]);
     const [stockItems, setStockItems] = useState([]);
@@ -219,7 +248,10 @@ export default function useFirestoreData({ user, showStockHistoryModal, showToas
             draft.set(item.id, {
                 id: item.id,
                 name: item.name,
+                productTypeId: item.productTypeId || null,
+                collection: item.collection || '',
                 category: item.category,
+                stockMode: item.stockMode,
                 stock: { ...(item.stock || {}) },
                 dirty: false
             });
@@ -228,14 +260,14 @@ export default function useFirestoreData({ user, showStockHistoryModal, showToas
     }, [stockItems]);
 
     const findMatchingStockDraft = useCallback((draftMap, product) => {
-        const productTypeData = productTypes.find((p) => p.id === product.productType);
-        for (const draftItem of draftMap.values()) {
-            if (draftItem.name === productTypeData?.name && draftItem.category === product.musculosaColor) {
-                return draftItem;
-            }
-        }
-        return null;
-    }, [productTypes]);
+        return findBestMatchingStock(
+            Array.from(draftMap.values()),
+            product,
+            productTypes,
+            stockCategories,
+            musculosaColors
+        );
+    }, [productTypes, stockCategories, musculosaColors]);
 
     const flushDirtyStockDrafts = (batch, stockCol, draftMap) => {
         for (const draftItem of draftMap.values()) {
@@ -245,36 +277,46 @@ export default function useFirestoreData({ user, showStockHistoryModal, showToas
     };
 
     const queueRevertStockAndTasks = useCallback((batch, tx, stockDraftMap, tasksCol, historyCol) => {
-        if (!tx || tx.category !== 'online' || !tx.products) return [];
+        const txProducts = getTransactionProducts(tx);
+        const isOnline = tx?.category === 'online';
 
-        const relatedTasks = productionTasks
-            .filter((t) => t.transactionId === tx.id)
-            .sort((a, b) => {
-                const timeA = a.createdAt?.toMillis?.() || (a.createdAt?.seconds ? a.createdAt.seconds * 1000 : 0);
-                const timeB = b.createdAt?.toMillis?.() || (b.createdAt?.seconds ? b.createdAt.seconds * 1000 : 0);
-                return timeA - timeB;
+        let savedTasksMetadata = [];
+        if (isOnline && tx?.id) {
+            const relatedTasks = productionTasks
+                .filter((t) => t.transactionId === tx.id)
+                .sort((a, b) => {
+                    const timeA = a.createdAt?.toMillis?.() || (a.createdAt?.seconds ? a.createdAt.seconds * 1000 : 0);
+                    const timeB = b.createdAt?.toMillis?.() || (b.createdAt?.seconds ? b.createdAt.seconds * 1000 : 0);
+                    return timeA - timeB;
+                });
+
+            savedTasksMetadata = relatedTasks.map((taskData) => {
+                batch.delete(doc(tasksCol, taskData.id));
+                return {
+                    id: taskData.id,
+                    status: taskData.status,
+                    createdAt: taskData.createdAt || serverTimestamp(),
+                    notes: taskData.notes || '',
+                    productId: taskData.productId,
+                    productType: taskData.productType,
+                    color: taskData.color,
+                    size: taskData.size,
+                    design: taskData.design,
+                    customDesign: taskData.customDesign
+                };
             });
+        }
 
-        const savedTasksMetadata = relatedTasks.map((taskData) => {
-            batch.delete(doc(tasksCol, taskData.id));
-            return {
-                id: taskData.id,
-                status: taskData.status,
-                createdAt: taskData.createdAt || serverTimestamp(),
-                notes: taskData.notes || '',
-                productId: taskData.productId,
-                productType: taskData.productType,
-                color: taskData.color,
-                size: taskData.size,
-                design: taskData.design,
-                customDesign: taskData.customDesign
-            };
-        });
+        txProducts.forEach((product) => {
+            // No revertir si la venta original dejó constancia de que no descontó stock
+            if (product.stockDeducted === false) return;
 
-        tx.products.forEach((product) => {
             const matching = findMatchingStockDraft(stockDraftMap, product);
-            if (!matching || !product.musculosaSize) return;
-            const sizeKey = product.musculosaSize.toLowerCase();
+            if (!matching) return;
+            const single = isSingleSizeItem(matching);
+            const sizeKey = single ? 'unico' : String(product.musculosaSize || '').trim().toLowerCase();
+            if (!sizeKey) return;
+            const sizeLabel = single ? 'Único' : formatStockSizeLabel(product.musculosaSize);
             const currentStock = matching.stock[sizeKey] || 0;
             const newStock = currentStock + 1;
             matching.stock[sizeKey] = newStock;
@@ -283,14 +325,14 @@ export default function useFirestoreData({ user, showStockHistoryModal, showToas
             batch.set(doc(historyCol), {
                 action: 'update',
                 itemName: matching.name,
-                itemColor: product.musculosaColor,
+                itemColor: matching.category || product.musculosaColor,
                 changes: [{
-                    size: product.musculosaSize.toUpperCase(),
+                    size: sizeLabel,
                     oldValue: currentStock,
                     newValue: newStock,
                     difference: 1
                 }],
-                description: `Reversión por edición/eliminación de venta online (${tx.id})`,
+                description: `Reversión por edición/eliminación de ${isOnline ? 'venta online' : 'venta directa'} (${tx.id})`,
                 createdAt: serverTimestamp()
             });
         });
@@ -299,64 +341,124 @@ export default function useFirestoreData({ user, showStockHistoryModal, showToas
     }, [productionTasks, findMatchingStockDraft]);
 
     const queueApplyStockAndTasks = useCallback((batch, tx, savedTasksMetadata, stockDraftMap, tasksCol, historyCol) => {
-        if (!tx || tx.category !== 'online' || !tx.products) return;
+        const txProducts = getTransactionProducts(tx);
+        const stockWarnings = [];
+        const enrichedProducts = [];
 
-        tx.products.forEach((product, i) => {
+        if (txProducts.length === 0) {
+            return { stockWarnings, enrichedProducts };
+        }
+
+        const isOnline = tx.category === 'online';
+
+        txProducts.forEach((product, i) => {
             const designName = product.musculosaDesign === 'otro'
                 ? product.musculosaCustomDesign
-                : musculosaDesigns.find((d) => d.id === product.musculosaDesign)?.name;
+                : musculosaDesigns.find((d) => d.id === product.musculosaDesign)?.name || product.musculosaDesign || '';
             const productTypeData = productTypes.find((p) => p.id === product.productType);
-            const productName = productTypeData?.name || product.productType;
-            const colorName = musculosaColors.find((c) => c.id === product.musculosaColor)?.name || product.musculosaColor;
-            const sizeName = product.musculosaSize.toUpperCase();
-
-            let matchingTask = savedTasksMetadata.find((saved) => saved.productId && saved.productId === product.id);
-            if (!matchingTask) matchingTask = savedTasksMetadata[i];
-
-            batch.set(doc(tasksCol), {
-                status: matchingTask ? matchingTask.status : 'pendiente',
-                productType: product.productType,
-                productName,
-                design: product.musculosaDesign,
-                designName,
-                customDesign: product.musculosaCustomDesign || '',
-                color: product.musculosaColor,
-                colorName,
-                size: product.musculosaSize,
-                sizeName,
-                title: `${productName} ${colorName} - ${designName}`,
-                description: tx.description || 'Sin descripción',
-                notes: matchingTask ? matchingTask.notes : '',
-                transactionId: tx.id,
-                productId: product.id || null,
-                priority: 'media',
-                createdAt: matchingTask ? matchingTask.createdAt : serverTimestamp()
-            });
-
             const matchingStock = findMatchingStockDraft(stockDraftMap, product);
-            if (matchingStock && product.musculosaSize) {
-                const sizeKey = product.musculosaSize.toLowerCase();
-                const currentStock = matchingStock.stock[sizeKey] || 0;
-                const newStock = Math.max(0, currentStock - 1);
-                matchingStock.stock[sizeKey] = newStock;
-                matchingStock.dirty = true;
+            const productName = matchingStock?.name || productTypeData?.name || product.productType || 'Prenda';
+            const colorInfo = resolveColorInfo(matchingStock?.category || product.musculosaColor, stockCategories, musculosaColors);
+            const colorName = colorInfo.name;
+            const rawSize = matchingStock && isSingleSizeItem(matchingStock) ? 'unico' : product.musculosaSize;
+            const sizeLabel = rawSize ? formatStockSizeLabel(rawSize) : '';
 
-                batch.set(doc(historyCol), {
-                    action: 'sale',
-                    itemName: matchingStock.name,
-                    itemColor: product.musculosaColor,
-                    changes: [{
-                        size: product.musculosaSize.toUpperCase(),
-                        oldValue: currentStock,
-                        newValue: newStock,
-                        difference: -1
-                    }],
-                    description: `Venta online - ${designName}`,
-                    createdAt: serverTimestamp()
+            if (isOnline) {
+                let matchingTask = savedTasksMetadata.find((saved) => saved.productId && saved.productId === product.id);
+                if (!matchingTask) matchingTask = savedTasksMetadata[i];
+
+                batch.set(doc(tasksCol), {
+                    status: matchingTask ? matchingTask.status : 'pendiente',
+                    productType: product.productType,
+                    productName,
+                    design: product.musculosaDesign || '',
+                    designName,
+                    customDesign: product.musculosaCustomDesign || '',
+                    color: product.musculosaColor || matchingStock?.category || '',
+                    colorName,
+                    size: rawSize || '',
+                    sizeName: sizeLabel,
+                    title: `${productName} ${colorName}${designName ? ` - ${designName}` : ''}`,
+                    description: tx.description || 'Sin descripción',
+                    notes: matchingTask ? matchingTask.notes : '',
+                    transactionId: tx.id,
+                    productId: product.id || null,
+                    priority: 'media',
+                    createdAt: matchingTask ? matchingTask.createdAt : serverTimestamp()
                 });
             }
+
+            const itemLabel = `${productName}${colorName ? ` ${colorName}` : ''}${sizeLabel ? ` (${sizeLabel})` : ''}`;
+
+            if (!matchingStock) {
+                stockWarnings.push({ reason: 'not_found', label: itemLabel });
+                enrichedProducts.push({
+                    ...product,
+                    stockId: product.stockId || '',
+                    stockDeducted: false
+                });
+                return;
+            }
+
+            const single = isSingleSizeItem(matchingStock);
+            const sizeKey = single ? 'unico' : String(product.musculosaSize || '').trim().toLowerCase();
+            const resolvedSizeLabel = single ? 'Único' : formatStockSizeLabel(product.musculosaSize);
+
+            if (!sizeKey) {
+                stockWarnings.push({ reason: 'missing_size', label: itemLabel });
+                enrichedProducts.push({
+                    ...product,
+                    stockId: matchingStock.id,
+                    stockDeducted: false
+                });
+                return;
+            }
+
+            const currentStock = matchingStock.stock[sizeKey] || 0;
+            if (currentStock <= 0) {
+                stockWarnings.push({
+                    reason: 'insufficient',
+                    label: `${matchingStock.name} ${colorName} (${resolvedSizeLabel})`
+                });
+                enrichedProducts.push({
+                    ...product,
+                    stockId: matchingStock.id,
+                    musculosaSize: single ? 'unico' : product.musculosaSize,
+                    stockDeducted: false
+                });
+                return;
+            }
+
+            const newStock = currentStock - 1;
+            matchingStock.stock[sizeKey] = newStock;
+            matchingStock.dirty = true;
+
+            batch.set(doc(historyCol), {
+                action: 'sale',
+                itemName: matchingStock.name,
+                itemColor: matchingStock.category || product.musculosaColor,
+                changes: [{
+                    size: resolvedSizeLabel,
+                    oldValue: currentStock,
+                    newValue: newStock,
+                    difference: -1
+                }],
+                description: isOnline
+                    ? `Venta online - ${designName || 'Sin diseño'}`
+                    : `Venta directa - ${tx.title || 'Ingreso'}`,
+                createdAt: serverTimestamp()
+            });
+
+            enrichedProducts.push({
+                ...product,
+                stockId: matchingStock.id,
+                musculosaSize: single ? 'unico' : product.musculosaSize,
+                stockDeducted: true
+            });
         });
-    }, [musculosaDesigns, productTypes, musculosaColors, findMatchingStockDraft]);
+
+        return { stockWarnings, enrichedProducts };
+    }, [musculosaDesigns, productTypes, stockCategories, musculosaColors, findMatchingStockDraft]);
 
     const saveTransaction = useCallback(async (txData, editingTransaction) => {
         if (!user) {
@@ -379,35 +481,73 @@ export default function useFirestoreData({ user, showStockHistoryModal, showToas
         try {
             const batch = writeBatch(db);
             const stockDraftMap = createStockDraftMap();
+            let stockWarnings = [];
 
             if (editingTransaction) {
-                const txRef = doc(txCol, txData.id);
+                const txRef = doc(txCol, String(txData.id));
                 const oldTx = transactions.find((t) => t.id === txData.id) || editingTransaction;
                 const savedTasksMetadata = queueRevertStockAndTasks(batch, oldTx, stockDraftMap, tasksCol, historyCol);
 
                 const { id, createdAt, ...dataToUpdate } = cleanData;
-                batch.update(txRef, dataToUpdate);
+                const applyResult = queueApplyStockAndTasks(
+                    batch,
+                    { id: txData.id, ...dataToUpdate },
+                    savedTasksMetadata,
+                    stockDraftMap,
+                    tasksCol,
+                    historyCol
+                );
+                stockWarnings = applyResult.stockWarnings;
 
-                queueApplyStockAndTasks(batch, { id: txData.id, ...dataToUpdate }, savedTasksMetadata, stockDraftMap, tasksCol, historyCol);
+                const finalUpdate = applyResult.enrichedProducts.length > 0
+                    ? { ...dataToUpdate, products: applyResult.enrichedProducts }
+                    : dataToUpdate;
+
+                batch.update(txRef, finalUpdate);
             } else {
                 const txRef = doc(txCol);
                 const { id, ...newTxData } = cleanData;
-                batch.set(txRef, { ...newTxData, createdAt: serverTimestamp() });
+                const applyResult = queueApplyStockAndTasks(
+                    batch,
+                    { id: txRef.id, ...newTxData },
+                    [],
+                    stockDraftMap,
+                    tasksCol,
+                    historyCol
+                );
+                stockWarnings = applyResult.stockWarnings;
 
-                queueApplyStockAndTasks(batch, { id: txRef.id, ...newTxData }, [], stockDraftMap, tasksCol, historyCol);
+                const finalPayload = applyResult.enrichedProducts.length > 0
+                    ? { ...newTxData, products: applyResult.enrichedProducts }
+                    : newTxData;
+
+                batch.set(txRef, { ...finalPayload, createdAt: serverTimestamp() });
             }
 
             flushDirtyStockDrafts(batch, stockCol, stockDraftMap);
 
             const { queuedOffline } = await commitBatchOfflineSafe(batch);
-            showToast?.(
-                queuedOffline
-                    ? 'Guardado sin conexión · Se sincronizará al reconectar'
-                    : editingTransaction
-                        ? 'Movimiento actualizado'
-                        : 'Movimiento guardado',
-                queuedOffline ? 'info' : 'success'
-            );
+            if (stockWarnings.length > 0) {
+                const notFound = stockWarnings.filter((w) => w.reason === 'not_found').map((w) => w.label);
+                const insufficient = stockWarnings.filter((w) => w.reason === 'insufficient' || w.reason === 'missing_size').map((w) => w.label);
+                const parts = [];
+                if (notFound.length > 0) parts.push(`no encontrado en Stock: ${notFound.join(', ')}`);
+                if (insufficient.length > 0) parts.push(`sin stock disponible: ${insufficient.join(', ')}`);
+                showToast?.(
+                    `Venta guardada sin descontar (${parts.join(' | ')})${queuedOffline ? ' · Offline' : ''}`,
+                    'warning',
+                    6500
+                );
+            } else {
+                showToast?.(
+                    queuedOffline
+                        ? 'Guardado sin conexión · Se sincronizará al reconectar'
+                        : editingTransaction
+                            ? 'Movimiento actualizado'
+                            : 'Movimiento guardado',
+                    queuedOffline ? 'info' : 'success'
+                );
+            }
             setIsSavingTransaction(false);
             return true;
         } catch (e) {
@@ -467,7 +607,11 @@ export default function useFirestoreData({ user, showStockHistoryModal, showToas
 
         try {
             const batch = writeBatch(db);
-            const { id, createdAt, historyDescription, ...payload } = itemData;
+            const { id, createdAt, historyDescription, ...rawPayload } = itemData;
+            const payload = { ...rawPayload };
+            Object.keys(payload).forEach((key) => {
+                if (payload[key] === undefined) delete payload[key];
+            });
 
             if (editingStock) {
                 const stockRef = doc(stockCol, id);
@@ -477,18 +621,45 @@ export default function useFirestoreData({ user, showStockHistoryModal, showToas
 
                 if (oldData) {
                     const changes = [];
-                    ['s', 'm', 'l', 'xl'].forEach((size) => {
-                        const oldVal = oldData.stock?.[size] || 0;
-                        const newVal = itemData.stock?.[size] || 0;
+                    const oldSingle = isSingleSizeItem(oldData);
+                    const newSingle = isSingleSizeItem(itemData);
+
+                    if (oldSingle && newSingle) {
+                        const oldVal = oldData.stock?.unico || 0;
+                        const newVal = itemData.stock?.unico || 0;
                         if (oldVal !== newVal) {
                             changes.push({
-                                size: size.toUpperCase(),
+                                size: 'Único',
                                 oldValue: oldVal,
                                 newValue: newVal,
                                 difference: newVal - oldVal
                             });
                         }
-                    });
+                    } else if (!oldSingle && !newSingle) {
+                        STOCK_SIZE_KEYS.forEach((size) => {
+                            const oldVal = oldData.stock?.[size] || 0;
+                            const newVal = itemData.stock?.[size] || 0;
+                            if (oldVal !== newVal) {
+                                changes.push({
+                                    size: size.toUpperCase(),
+                                    oldValue: oldVal,
+                                    newValue: newVal,
+                                    difference: newVal - oldVal
+                                });
+                            }
+                        });
+                    } else {
+                        const oldTotal = getItemTotalStock(oldData);
+                        const newTotal = getItemTotalStock(itemData);
+                        if (oldTotal !== newTotal) {
+                            changes.push({
+                                size: newSingle ? 'Único' : 'Total',
+                                oldValue: oldTotal,
+                                newValue: newTotal,
+                                difference: newTotal - oldTotal
+                            });
+                        }
+                    }
 
                     if (changes.length > 0) {
                         batch.set(doc(historyCol), {
@@ -632,6 +803,7 @@ export default function useFirestoreData({ user, showStockHistoryModal, showToas
         const historyCol = collection(db, ...userBase, 'stockHistory');
 
         try {
+            const sizeLabel = formatStockSizeLabel(sizeKey);
             const batch = writeBatch(db);
             batch.update(doc(stockCol, item.id), { [`stock.${sizeKey}`]: newVal });
             batch.set(doc(historyCol), {
@@ -639,7 +811,7 @@ export default function useFirestoreData({ user, showStockHistoryModal, showToas
                 itemName: item.name,
                 itemColor: item.category,
                 changes: [{
-                    size: sizeKey.toUpperCase(),
+                    size: sizeLabel,
                     oldValue: oldVal,
                     newValue: newVal,
                     difference: newVal - oldVal
@@ -650,7 +822,7 @@ export default function useFirestoreData({ user, showStockHistoryModal, showToas
 
             const { queuedOffline } = await commitBatchOfflineSafe(batch);
             showToast?.(
-                `${item.name} (${sizeKey.toUpperCase()}): ${oldVal} → ${newVal}${queuedOffline ? ' · Offline' : ''}`,
+                `${item.name} (${sizeLabel}): ${oldVal} → ${newVal}${queuedOffline ? ' · Offline' : ''}`,
                 queuedOffline ? 'info' : 'success',
                 2200
             );

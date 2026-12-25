@@ -261,6 +261,7 @@ function AuthenticatedShell({
                         onSave={handleSaveTransaction}
                         onDelete={handleDeleteTransaction}
                         initialData={editingTransaction}
+                        stockItems={stockItems}
                         isSaving={isSavingTransaction}
                         showToast={showToast}
                         showCustomConfirm={showCustomConfirm}

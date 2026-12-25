@@ -1,4 +1,5 @@
 import { getLocalDateISO } from './dates';
+import { isSingleSizeItem, getItemTotalStock, hasValidMoney } from './stock';
 
 function escapeCsvCell(value) {
     const str = String(value ?? '').replace(/\r?\n/g, ' ');
@@ -78,20 +79,24 @@ export async function exportStockCSV(stockItems, stockCategories = [], { share =
     if (!stockItems || stockItems.length === 0) return { ok: false, empty: true };
 
     const rows = [
-        ['Articulo', 'Categoría', 'Precio', 'Talle S', 'Talle M', 'Talle L', 'Talle XL', 'Total Unidades']
+        ['Articulo', 'Categoría', 'Modo', 'Precio Venta', 'Costo Unitario', 'Talle S', 'Talle M', 'Talle L', 'Talle XL', 'Talle Único', 'Total Unidades']
     ];
 
     stockItems.forEach((item) => {
         const nombre = item.name || '';
         const cat = stockCategories.find((c) => c.id === item.category)?.name || item.category || '';
-        const precio = item.price ?? 0;
-        const s = item.stock?.s || 0;
-        const m = item.stock?.m || 0;
-        const l = item.stock?.l || 0;
-        const xl = item.stock?.xl || 0;
-        const total = s + m + l + xl;
+        const single = isSingleSizeItem(item);
+        const modo = single ? 'Talle único' : 'Por talles';
+        const precioVenta = hasValidMoney(item.salePrice) ? item.salePrice : (item.price ?? '');
+        const costoUnitario = hasValidMoney(item.unitCost) ? item.unitCost : '';
+        const s = single ? '' : (item.stock?.s || 0);
+        const m = single ? '' : (item.stock?.m || 0);
+        const l = single ? '' : (item.stock?.l || 0);
+        const xl = single ? '' : (item.stock?.xl || 0);
+        const unico = single ? (item.stock?.unico || 0) : '';
+        const total = getItemTotalStock(item);
 
-        rows.push([nombre, cat, precio, s, m, l, xl, total]);
+        rows.push([nombre, cat, modo, precioVenta, costoUnitario, s, m, l, xl, unico, total]);
     });
 
     const csv = rows.map((row) => row.map(escapeCsvCell).join(',')).join('\r\n') + '\r\n';

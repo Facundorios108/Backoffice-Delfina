@@ -4,8 +4,7 @@ import AppIcon from '../components/AppIcon';
 import { useSettings } from '../context/SettingsContext';
 import { exportStockCSV, canShareCsvFiles } from '../utils/csvExport';
 import { getColorHex, getColorLabel } from '../utils/colors';
-
-const SIZE_KEYS = ['s', 'm', 'l', 'xl'];
+import { STOCK_SIZE_KEYS, isSingleSizeItem, getItemTotalStock, hasValidMoney } from '../utils/stock';
 
 function StockView({ items, onItemClick, onOpenHistory, onQuickAdjust, showToast }) {
     const { stockCategories } = useSettings();
@@ -34,10 +33,7 @@ function StockView({ items, onItemClick, onOpenHistory, onQuickAdjust, showToast
 
     useEffect(() => {
         // Remover notificaciones leídas si el producto ya no tiene bajo stock
-        const currentLowStockIds = items.filter(item => {
-            const total = (item.stock?.s || 0) + (item.stock?.m || 0) + (item.stock?.l || 0) + (item.stock?.xl || 0);
-            return total <= 3;
-        }).map(i => i.id);
+        const currentLowStockIds = items.filter(item => getItemTotalStock(item) <= 3).map(i => i.id);
 
         setReadNotifications(prev => {
             const valid = prev.filter(id => currentLowStockIds.includes(id));
@@ -52,7 +48,7 @@ function StockView({ items, onItemClick, onOpenHistory, onQuickAdjust, showToast
     const unreadNotifications = useMemo(() => {
         const lowStockList = [];
         items.forEach(item => {
-            const itemTotal = (item.stock?.s || 0) + (item.stock?.m || 0) + (item.stock?.l || 0) + (item.stock?.xl || 0);
+            const itemTotal = getItemTotalStock(item);
             if (itemTotal <= 3) {
                 lowStockList.push({ ...item, totalStock: itemTotal });
             }
@@ -73,7 +69,7 @@ function StockView({ items, onItemClick, onOpenHistory, onQuickAdjust, showToast
     // Filtros de Stock por Color
     const filteredItems = useMemo(() => {
         return items.filter(item => {
-            const itemTotal = (item.stock?.s || 0) + (item.stock?.m || 0) + (item.stock?.l || 0) + (item.stock?.xl || 0);
+            const itemTotal = getItemTotalStock(item);
             const matchesSearch = item.name.toLowerCase().includes(search.toLowerCase());
             
             if (activeCategory === 'low_stock') {
@@ -91,7 +87,7 @@ function StockView({ items, onItemClick, onOpenHistory, onQuickAdjust, showToast
         let lowStockCount = 0;
 
         items.forEach(item => {
-            const itemTotal = (item.stock?.s || 0) + (item.stock?.m || 0) + (item.stock?.l || 0) + (item.stock?.xl || 0);
+            const itemTotal = getItemTotalStock(item);
             totalItems += itemTotal;
             if (itemTotal <= 3) lowStockCount++;
         });
@@ -239,8 +235,9 @@ function StockView({ items, onItemClick, onOpenHistory, onQuickAdjust, showToast
                         <p className="text-text-muted text-sm text-center py-10">No se encontraron prendas.</p>
                     ) : (
                         filteredItems.map(item => {
-                            // Calcular total para la tarjeta
-                            const totalStock = (item.stock?.s || 0) + (item.stock?.m || 0) + (item.stock?.l || 0) + (item.stock?.xl || 0);
+                            // Calcular total y modo para la tarjeta
+                            const isSingle = isSingleSizeItem(item);
+                            const totalStock = getItemTotalStock(item);
 
                             return (
                                 <div key={item.id} onClick={() => onItemClick(item)} className="bg-white p-3 rounded-2xl shadow-soft border border-pink-50 flex items-center gap-4 transition-transform active:scale-[0.99] cursor-pointer">
@@ -258,65 +255,106 @@ function StockView({ items, onItemClick, onOpenHistory, onQuickAdjust, showToast
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <div className="flex justify-between items-start">
-                                            <div className="flex items-center gap-2">
-                                                <div>
+                                            <div className="flex items-center gap-2 min-w-0">
+                                                <div className="min-w-0">
                                                     <h4 className="text-text-main font-bold text-base truncate pr-2">{item.name}</h4>
-                                                    <p className="text-text-muted text-xs mt-0.5">{item.collection}</p>
+                                                    <p className="text-text-muted text-xs mt-0.5 truncate tabular-nums">
+                                                        {item.collection}
+                                                        {hasValidMoney(item.salePrice) && (
+                                                            <span className="text-text-main/70 font-semibold"> · ${Math.round(item.salePrice).toLocaleString()}</span>
+                                                        )}
+                                                    </p>
                                                 </div>
                                                 {totalStock <= 3 && (
-                                                    <span className="bg-orange-100 text-orange-600 border border-orange-200 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center shadow-sm">
+                                                    <span className="bg-orange-100 text-orange-600 border border-orange-200 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center shadow-sm shrink-0">
                                                         <AppIcon name="warning" size={12} className="mr-0.5" />
                                                         BAJO
                                                     </span>
                                                 )}
                                             </div>
-                                            <button className="text-gray-300 hover:text-primary">
+                                            <button className="text-gray-300 hover:text-primary shrink-0">
                                                 <AppIcon name="edit" size={20} />
                                             </button>
                                         </div>
                                         <div className="flex items-center justify-between gap-2 mt-3">
-                                            {/* Ajuste rápido +1 / -1 por talle */}
-                                            <div className="grid grid-cols-4 gap-1.5 flex-1">
-                                                {SIZE_KEYS.map((sizeKey) => {
-                                                    const count = item.stock?.[sizeKey] || 0;
-                                                    return (
-                                                        <div
-                                                            key={sizeKey}
-                                                            onClick={(e) => e.stopPropagation()}
-                                                            className="flex flex-col items-center bg-gray-50/90 border border-gray-100 rounded-xl py-1 px-1"
+                                            {isSingle ? (
+                                                <div
+                                                    onClick={(e) => e.stopPropagation()}
+                                                    className="flex items-center justify-between gap-3 flex-1 bg-gray-50/90 border border-gray-100 rounded-xl py-2 px-3"
+                                                >
+                                                    <span className="text-[11px] font-bold uppercase tracking-wide text-text-muted">Talle único</span>
+                                                    <div className="flex items-center gap-2">
+                                                        <button
+                                                            type="button"
+                                                            disabled={totalStock <= 0 || !onQuickAdjust}
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                onQuickAdjust?.(item, 'unico', -1);
+                                                            }}
+                                                            className="w-7 h-7 rounded-lg bg-white border border-gray-200 flex items-center justify-center text-text-muted hover:text-rose-500 hover:border-rose-200 disabled:opacity-35 active:scale-90 transition-all"
+                                                            aria-label={`Restar 1 ${item.name} talle único`}
                                                         >
-                                                            <span className="text-[10px] font-bold uppercase text-text-muted leading-none mb-1">{sizeKey}</span>
-                                                            <div className="flex items-center justify-between w-full gap-0.5">
-                                                                <button
-                                                                    type="button"
-                                                                    disabled={count <= 0 || !onQuickAdjust}
-                                                                    onClick={(e) => {
-                                                                        e.stopPropagation();
-                                                                        onQuickAdjust?.(item, sizeKey, -1);
-                                                                    }}
-                                                                    className="w-5 h-5 rounded-md bg-white border border-gray-200 flex items-center justify-center text-text-muted hover:text-rose-500 hover:border-rose-200 disabled:opacity-35 active:scale-90 transition-all"
-                                                                    aria-label={`Restar 1 ${item.name} talle ${sizeKey.toUpperCase()}`}
-                                                                >
-                                                                    <AppIcon name="remove" size={11} />
-                                                                </button>
-                                                                <span className="text-xs font-extrabold text-text-main tabular-nums min-w-[14px] text-center">{count}</span>
-                                                                <button
-                                                                    type="button"
-                                                                    disabled={!onQuickAdjust}
-                                                                    onClick={(e) => {
-                                                                        e.stopPropagation();
-                                                                        onQuickAdjust?.(item, sizeKey, 1);
-                                                                    }}
-                                                                    className="w-5 h-5 rounded-md bg-white border border-pink-100 flex items-center justify-center text-primary hover:bg-pink-50 active:scale-90 transition-all"
-                                                                    aria-label={`Sumar 1 ${item.name} talle ${sizeKey.toUpperCase()}`}
-                                                                >
-                                                                    <AppIcon name="add" size={11} />
-                                                                </button>
+                                                            <AppIcon name="remove" size={14} />
+                                                        </button>
+                                                        <span className="text-sm font-extrabold text-text-main tabular-nums min-w-[20px] text-center">{totalStock}</span>
+                                                        <button
+                                                            type="button"
+                                                            disabled={!onQuickAdjust}
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                onQuickAdjust?.(item, 'unico', 1);
+                                                            }}
+                                                            className="w-7 h-7 rounded-lg bg-white border border-pink-100 flex items-center justify-center text-primary hover:bg-pink-50 active:scale-90 transition-all"
+                                                            aria-label={`Sumar 1 ${item.name} talle único`}
+                                                        >
+                                                            <AppIcon name="add" size={14} />
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            ) : (
+                                                /* Ajuste rápido +1 / -1 por talle */
+                                                <div className="grid grid-cols-4 gap-1.5 flex-1">
+                                                    {STOCK_SIZE_KEYS.map((sizeKey) => {
+                                                        const count = item.stock?.[sizeKey] || 0;
+                                                        return (
+                                                            <div
+                                                                key={sizeKey}
+                                                                onClick={(e) => e.stopPropagation()}
+                                                                className="flex flex-col items-center bg-gray-50/90 border border-gray-100 rounded-xl py-1 px-1"
+                                                            >
+                                                                <span className="text-[10px] font-bold uppercase text-text-muted leading-none mb-1">{sizeKey}</span>
+                                                                <div className="flex items-center justify-between w-full gap-0.5">
+                                                                    <button
+                                                                        type="button"
+                                                                        disabled={count <= 0 || !onQuickAdjust}
+                                                                        onClick={(e) => {
+                                                                            e.stopPropagation();
+                                                                            onQuickAdjust?.(item, sizeKey, -1);
+                                                                        }}
+                                                                        className="w-5 h-5 rounded-md bg-white border border-gray-200 flex items-center justify-center text-text-muted hover:text-rose-500 hover:border-rose-200 disabled:opacity-35 active:scale-90 transition-all"
+                                                                        aria-label={`Restar 1 ${item.name} talle ${sizeKey.toUpperCase()}`}
+                                                                    >
+                                                                        <AppIcon name="remove" size={11} />
+                                                                    </button>
+                                                                    <span className="text-xs font-extrabold text-text-main tabular-nums min-w-[14px] text-center">{count}</span>
+                                                                    <button
+                                                                        type="button"
+                                                                        disabled={!onQuickAdjust}
+                                                                        onClick={(e) => {
+                                                                            e.stopPropagation();
+                                                                            onQuickAdjust?.(item, sizeKey, 1);
+                                                                        }}
+                                                                        className="w-5 h-5 rounded-md bg-white border border-pink-100 flex items-center justify-center text-primary hover:bg-pink-50 active:scale-90 transition-all"
+                                                                        aria-label={`Sumar 1 ${item.name} talle ${sizeKey.toUpperCase()}`}
+                                                                    >
+                                                                        <AppIcon name="add" size={11} />
+                                                                    </button>
+                                                                </div>
                                                             </div>
-                                                        </div>
-                                                    );
-                                                })}
-                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+                                            )}
 
                                             {/* Badge de Total */}
                                             <div className={`flex flex-col items-center justify-center px-2.5 py-2 rounded-xl shrink-0 min-w-[42px] ${totalStock <= 3 ? 'bg-orange-50' : 'bg-emerald-50'}`}>

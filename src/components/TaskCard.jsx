@@ -2,6 +2,7 @@ import React from 'react';
 import AppIcon from './AppIcon';
 import { getColorHex } from '../utils/colors';
 import { formatDateTimeAR } from '../utils/dates';
+import { formatStockSizeLabel } from '../utils/stock';
 
 const PRIORITY_CONFIG = {
     alta: 'bg-red-500',
@@ -25,6 +26,11 @@ export default function TaskCard({
     const isCompleted = task.status === 'entregado';
     const colorHex = getColorHex(task.color, '#ccc');
     const priorityDot = PRIORITY_CONFIG[task.priority] || PRIORITY_CONFIG.media;
+    const rawSize = task.sizeName || task.size || '';
+    const formattedSize = rawSize ? formatStockSizeLabel(rawSize) : '';
+    const isSingleSize = formattedSize === 'Único';
+    const badgeSizeText = isSingleSize ? 'Ún' : formattedSize;
+    const subtitleSizeText = isSingleSize ? 'Talle único' : (formattedSize ? `Talle ${formattedSize}` : '');
 
     return (
         <div
@@ -37,7 +43,7 @@ export default function TaskCard({
                         style={{ backgroundColor: colorHex }}
                     >
                         <span className={`${task.color === 'blanco' ? 'text-gray-600' : 'text-white'} text-xs font-bold`}>
-                            {task.sizeName}
+                            {badgeSizeText}
                         </span>
                     </div>
                     <div className="flex-1 min-w-0">
@@ -45,8 +51,8 @@ export default function TaskCard({
                             {task.title}
                         </h4>
                         <p className="text-text-muted text-xs mt-0.5 line-clamp-1">
-                            {task.sizeName && <span className="font-semibold">Talle {task.sizeName}</span>}
-                            {task.sizeName && task.description && ' - '}
+                            {subtitleSizeText && <span className="font-semibold">{subtitleSizeText}</span>}
+                            {subtitleSizeText && task.description && ' - '}
                             {task.description || ''}
                         </p>
                     </div>

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import AppIcon from '../components/AppIcon';
 import { formatDateTimeAR } from '../utils/dates';
 import { getColorLabel } from '../utils/colors';
+import { formatStockSizeLabel } from '../utils/stock';
 
 function StockHistoryView({ onClose, history, isLoading = false }) {
     const [visibleCount, setVisibleCount] = useState(50);
@@ -89,28 +90,42 @@ function StockHistoryView({ onClose, history, isLoading = false }) {
 
                                     {entry.changes && entry.changes.length > 0 && (
                                         <div className="mt-2 space-y-1">
-                                            {entry.changes.map((change, idx) => (
+                                            {entry.changes.map((change, idx) => {
+                                                const normalizedLabel = formatStockSizeLabel(change.size);
+                                                const changePrefix = normalizedLabel === 'Único'
+                                                    ? 'Cantidad (Único):'
+                                                    : change.size === 'Total'
+                                                        ? 'Total:'
+                                                        : `Talle ${change.size}:`;
+                                                return (
                                                 <div key={idx} className="flex items-center gap-2 text-xs">
-                                                    <span className="font-medium text-text-main">Talle {change.size}:</span>
-                                                    <span className="text-text-muted">{change.oldValue}</span>
+                                                    <span className="font-medium text-text-main">{changePrefix}</span>
+                                                    <span className="text-text-muted tabular-nums">{change.oldValue}</span>
                                                     <AppIcon name="arrow_forward" size={14} className="text-primary" />
-                                                    <span className={`font-bold ${change.difference > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                                    <span className={`font-bold tabular-nums ${change.difference > 0 ? 'text-green-600' : 'text-red-600'}`}>
                                                         {change.newValue}
                                                     </span>
-                                                    <span className={`text-xs ${change.difference > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                                    <span className={`text-xs tabular-nums ${change.difference > 0 ? 'text-green-600' : 'text-red-600'}`}>
                                                         ({change.difference > 0 ? '+' : ''}{change.difference})
                                                     </span>
                                                 </div>
-                                            ))}
+                                                );
+                                            })}
                                         </div>
                                     )}
 
                                     {entry.stock && !entry.changes && (
-                                        <div className="mt-2 flex gap-2 text-xs text-text-muted">
-                                            <span>S: {entry.stock.s || 0}</span>
-                                            <span>M: {entry.stock.m || 0}</span>
-                                            <span>L: {entry.stock.l || 0}</span>
-                                            <span>XL: {entry.stock.xl || 0}</span>
+                                        <div className="mt-2 flex gap-2 text-xs text-text-muted tabular-nums">
+                                            {typeof entry.stock.unico === 'number' && !['s', 'm', 'l', 'xl'].some((k) => k in entry.stock) ? (
+                                                <span>Cantidad (Talle único): {entry.stock.unico}</span>
+                                            ) : (
+                                                <>
+                                                    <span>S: {entry.stock.s || 0}</span>
+                                                    <span>M: {entry.stock.m || 0}</span>
+                                                    <span>L: {entry.stock.l || 0}</span>
+                                                    <span>XL: {entry.stock.xl || 0}</span>
+                                                </>
+                                            )}
                                         </div>
                                     )}
 

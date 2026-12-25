@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useRef } from 'react';
 import AppIcon from '../components/AppIcon';
 import TaskCard from '../components/TaskCard';
+import { useSettings } from '../context/SettingsContext';
 
 const STATUS_SECTIONS = [
     {
@@ -119,12 +120,32 @@ const FILTER_TILES = [
 const NEXT_STATUS_MAP = Object.fromEntries(STATUS_SECTIONS.map((s) => [s.key, s.nextStatus]));
 
 function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, onDeleteTask, showCustomConfirm }) {
+    const { productTypes } = useSettings();
     const scrollRef = useRef(null);
     const [activeFilter, setActiveFilter] = useState('all');
     const [searchQuery, setSearchQuery] = useState('');
     const [productTypeFilter, setProductTypeFilter] = useState('all');
     const [editingNotes, setEditingNotes] = useState(null);
     const [notesValue, setNotesValue] = useState('');
+
+    const productFilterOptions = useMemo(() => {
+        const list = [{ id: 'all', label: 'Todas' }];
+        const seen = new Set(['all']);
+
+        productTypes.forEach((pt) => {
+            if (!pt?.id || seen.has(pt.id)) return;
+            seen.add(pt.id);
+            list.push({ id: pt.id, label: pt.name || pt.id });
+        });
+
+        tasks.forEach((task) => {
+            if (!task?.productType || seen.has(task.productType)) return;
+            seen.add(task.productType);
+            list.push({ id: task.productType, label: task.productName || task.productType });
+        });
+
+        return list;
+    }, [productTypes, tasks]);
 
     const filteredTasks = useMemo(() => {
         const q = searchQuery.toLowerCase();
@@ -240,16 +261,12 @@ function ProductionTasksScreen({ onClose, tasks, onUpdateStatus, onUpdateNotes, 
                     </div>
                 </section>
 
-                <section className="flex gap-3">
-                    {[
-                        { id: 'all', label: 'Todas' },
-                        { id: 'musculosa', label: 'Musculosas' },
-                        { id: 'remera', label: 'Remeras' }
-                    ].map((pt) => (
+                <section className="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
+                    {productFilterOptions.map((pt) => (
                         <button
                             key={pt.id}
                             onClick={() => setProductTypeFilter(pt.id)}
-                            className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all ${productTypeFilter === pt.id ? 'bg-primary text-white shadow-md' : 'bg-white text-text-muted border border-pink-100 hover:bg-pink-50'}`}
+                            className={`px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 transition-all ${productTypeFilter === pt.id ? 'bg-primary text-white shadow-md' : 'bg-white text-text-muted border border-pink-100 hover:bg-pink-50'}`}
                         >
                             {pt.label}
                         </button>
